@@ -2788,3 +2788,9 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
 .g-pill-glide > .g-pill-item-on .g-icon-wrap { animation-duration: .4s; animation-timing-function: ease-out; filter: brightness(.85) saturate(.9); }
 .g-pill-glide > .g-pill-item-on .g-icon-wrap::before, .g-pill-glide > .g-pill-item-on .g-icon-wrap::after { opacity: .45 !important; }
 .g-pill-glider { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.14), 0 6px 18px rgba(0,0,0,.25), 0 0 14px rgba(var(--g-accent-rgb), .16) !important; }
+
+/* Page change: slide only, no fade. Fading the page (opacity) switches off every glass blur inside it
+   until it ends, which flashed chip outlines blue and made the glass look wrong for a moment. */
+@keyframes g-page-in-r { from { transform: translateX(36px); } to { transform: none; } }
+@keyframes g-page-in-l { from { transform: translateX(-36px); } to { transform: none; } }
+@keyframes g-page-in-u { from { transform: translateY(14px); } to { transform: none; } }
