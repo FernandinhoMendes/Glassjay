@@ -2454,3 +2454,7 @@ div[class*="_loader_"]:not([style*="--size"]) { border-color: var(--g-accent) tr
    video area keeps the same 12px gaps with a rounded player, like the rest of the glass. */
 .g-video-docked > .g-video-sidebar { margin: 12px 0 12px 12px !important; flex-shrink: 0; }
 .g-video-docked .g-player-slot { border-radius: var(--g-radius-lg); overflow: hidden; }
+/* Docked theatre: the player spans the column, so the title, channel row, description and
+   recommendations line up with its edges instead of the standard layout's 40px inset. */
+.g-video-docked.g-video-theatre { --g-watch-gutter: 0px; }
+.g-video-docked.g-video-theatre [class*="_containerRight_"] { margin-right: 0 !important; }

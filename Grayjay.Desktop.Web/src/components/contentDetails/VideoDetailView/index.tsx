@@ -1849,7 +1849,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
             //"transition": transition(),
             "display": video?.state() === VideoState.Maximized || video?.state() === VideoState.Minimized || video?.state() === VideoState.Fullscreen ? "flex" : "none",
             "flex-direction": "row"
-        }} classList={{ [styles.minimized]: isMinimized(), "g-video-docked": docked() }} use:focusScope={{
+        }} classList={{ [styles.minimized]: isMinimized(), "g-video-docked": docked(), "g-video-theatre": mode() === VideoMode.Theatre }} use:focusScope={{
             id: SCOPE_ID,
             initialMode: 'off',
             defaultFocus: () => videoContainer 
