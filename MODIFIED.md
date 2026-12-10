@@ -69,3 +69,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - File picker (Save/Open, .g-fp): Explorer layout kept; panes see-through, glass pill address bar/search/inputs, capsule rows and places, accent Save, glass Cancel; light-mode variants.
 - Floating pill: ScrollContainer pages (Downloads, ...) get 104px of room at the end, so the last row isn't hidden under the pill and scrolling appears only when needed.
 - Downloads storage panel compact: size, path (ellipsis) and counts in one flexible row, tighter padding, so a row of videos fits above the pill without scrolling.
+- Downloads grid: minimum card width 420px (was 300), so cards are bigger and fill the page down to the pill.

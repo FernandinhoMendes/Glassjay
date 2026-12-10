@@ -337,7 +337,7 @@ const DownloadsPage: Component = () => {
         <Show when={videoType$() != "playlist"}>          
           <VirtualGrid outerContainerRef={scrollContainerRef}
               items={data!}
-              itemWidth={300}
+              itemWidth={420 /* Glass build: bigger cards (was 300) */}
               calculateHeight={(width) => {
                   const aspectRatio = 16 / 9;
                   const thumbnailHeight = width / aspectRatio;
