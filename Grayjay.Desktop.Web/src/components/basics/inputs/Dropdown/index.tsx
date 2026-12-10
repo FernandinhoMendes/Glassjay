@@ -59,7 +59,21 @@ const Dropdown: Component<DropdownProps> = (props) => {
         });
     }
 
+    // Glass build: open upwards when the list would not fit below (above the floating pill, if
+    // there is one, else the window bottom) and there is more room above.
+    const [autoUp$, setAutoUp] = createSignal(false);
+    function pickDirection() {
+        if (!selectElement) return;
+        const r = selectElement.getBoundingClientRect();
+        const pill = document.querySelector('.g-pill') as HTMLElement | null;
+        const bottomLimit = (pill && pill.offsetParent !== null ? pill.getBoundingClientRect().top : window.innerHeight) - 8;
+        const needed = Math.min(props.options.length * 48 + 24, 360);
+        const below = bottomLimit - r.bottom, above = r.top - 8;
+        setAutoUp(below < needed && above > below);
+    }
+
     function open(inputSource: InputSource) {
+        pickDirection();
         setShowOptions({ show: true, inputSource });
         registerGlobalClose();
     }
@@ -73,6 +87,7 @@ const Dropdown: Component<DropdownProps> = (props) => {
         setShowOptions((prev) => {
             const nextShow = !prev.show;
             if (nextShow) {
+                pickDirection();
                 registerGlobalClose();
             } else {
                 StateGlobal.onGlobalClick.unregister(clickKey as any);
@@ -131,7 +146,7 @@ const Dropdown: Component<DropdownProps> = (props) => {
                 <div
                     classList={{
                         [styles.optionsContainer]: true,
-                        [styles.upwards]: props.direction === "up"
+                        [styles.upwards]: props.direction === "up" || (props.direction === undefined && autoUp$())
                     }}
                     ref={optionsElement}
                     use:focusScope={{

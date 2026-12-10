@@ -58,3 +58,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Pop-up menus: liquid glass (see-through, blur 34px + saturate, sheen, bright rim, pop-in animation), dark and light.
 - Buttons (Grayjay Button with --btn-bg): label centred with inline-flex (fixed glass heights left it low, e.g. source page Logout/Import).
 - Light mode: off toggles have a grey track and a shadowed knob.
+- Dropdowns open upwards when the list would not fit below (above the floating pill or the window bottom) and there is more room above.
