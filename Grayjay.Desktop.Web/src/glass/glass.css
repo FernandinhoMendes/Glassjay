@@ -2054,7 +2054,7 @@ div[class*="_loader_"]:not([style*="--size"]) { border-color: var(--g-accent) tr
 [class*="_menuButton_"]:hover > img[class*="_icon_"] { transform: translateY(-1px) scale(1.06); }
 
 /* ---- Downloads list view: the table becomes one glass card with soft rows. ---- */
-[class*="_containerScroll_"]:has(table) {
+.g-datatable {
   border-radius: 24px; padding: 8px 10px; box-sizing: border-box;
   background: rgba(var(--g-base), var(--g-fill-alpha)) !important; border: 1px solid var(--g-outline-color);
   -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate)); backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));

@@ -48,7 +48,7 @@ const DataTable: Component<DataTableProps> = (props) => {
             props.onSelectionChanged!(selected);
     }
     return (
-        <div class={styles.containerScroll} style={props.style}>
+        <div class={styles.containerScroll + " g-datatable"} style={props.style}>
             <div>
                 <table>
                     <tbody>

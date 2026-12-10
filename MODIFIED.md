@@ -65,3 +65,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - FocusProvider.isEditable: non-text inputs (range, checkbox, ...) aren't editable, so WASD keeps navigating after focusing the Glass clarity slider.
 - Controller/keyboard button hints (.g-ctrl-hints): glass bar, lifted above the floating pill.
 - Floating pill reachable by keyboard/controller: its buttons form the 'sidebar' focus group (the sidebar is hidden in pill mode), horizontal, remembers last; left off a page's edge enters it, up returns to the page.
+- Downloads list view: the glass card targets the table box (.g-datatable) instead of [containerScroll]:has(table), which also matched the page's scroll area and shrank the whole page in list view.
