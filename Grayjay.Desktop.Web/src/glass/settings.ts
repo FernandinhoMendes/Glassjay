@@ -116,6 +116,7 @@ export function startGlass() {
       root.dataset.glassRefraction = glass.refraction ? 'on' : 'off';
       root.dataset.glassTheme = resolvedTheme();
       root.dataset.glassAmoled = glass.theme === 'amoled' ? 'on' : 'off';
+      try { localStorage.setItem('g-amoled', glass.theme === 'amoled' ? '1' : '0'); } catch {} // read by the boot splash in index.html
       root.dataset.glassLayout = glass.layout;
       root.dataset.glassKeepSidebar = glass.keepSidebar && glass.nav === 'sidebar' ? 'on' : 'off';
     });
