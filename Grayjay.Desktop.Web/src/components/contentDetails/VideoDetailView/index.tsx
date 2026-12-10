@@ -1788,6 +1788,8 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
         video?.actions.openVideoByUrl(raid.targetUrl);
     };
 
+    // Glass setting "Keep sidebar while watching" (sidebar navigation only, not in controller mode).
+    const keepSideBar = createMemo(() => glass.keepSidebar && glass.nav === 'sidebar' && !focus.isControllerMode());
     // Glass build: the floating glass sidebar is wider than Grayjay's 48px, so measure where it actually ends.
     const [miniSideBarRight$, setMiniSideBarRight] = createSignal(48);
     onMount(() => {
@@ -1809,8 +1811,8 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
 
     const scrollContainerWidth = createMemo(() => {
         if (video?.state() === VideoState.Maximized) {
-            if (video?.desiredMode() === VideoMode.Standard) {
-                return `calc(100vw - ${miniSideBarRight$()}px)`;
+            if (video?.desiredMode() === VideoMode.Standard || keepSideBar()) {
+                return `calc(100vw - ${miniSideBarRight$() + (keepSideBar() ? 10 : 0)}px)`;
             } else {
                 return "100vw";
             }
@@ -1852,12 +1854,17 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
             defaultFocus: () => videoContainer 
         }}>
             <AmbientGlow host={() => containerRef} active={() => video?.state() === VideoState.Maximized && !isMinimized()} />
-            <Show when={video?.state() === VideoState.Maximized && video?.desiredMode() === VideoMode.Standard}>
+            <Show when={video?.state() === VideoState.Maximized && keepSideBar()}>
+                {/* Glass "Keep sidebar while watching": the full sidebar, docked; the page shrinks beside it. */}
+                <SideBar onNavigate={() => minimize()} classList={{ "g-video-sidebar": true }}></SideBar>
+            </Show>
+            <Show when={video?.state() === VideoState.Maximized && video?.desiredMode() === VideoMode.Standard && !keepSideBar()}>
                 <SideBar alwaysMinimized={true} onNavigate={() => minimize()}></SideBar>
             </Show>
             <ScrollContainer ref={scrollContainerRef} scrollToTopButton={true} scrollStyle={{ 
                 "overflow-y": isMinimized() ? "hidden" : "scroll", 
-                width: scrollContainerWidth()
+                width: scrollContainerWidth(),
+                "margin-left": keepSideBar() && video?.state() === VideoState.Maximized ? "10px" : undefined
             }}>
                 <Show when={video?.state() !== VideoState.Minimized && mode() !== VideoMode.Theatre}>
                     <div style="display: flex; flex-direction: row; justify-content: center; align-items: center">
@@ -2514,7 +2521,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                     </Show>
                 </div>
             </Show>
-            <Show when={video?.state() === VideoState.Maximized && video?.desiredMode() === VideoMode.Theatre}>
+            <Show when={video?.state() === VideoState.Maximized && video?.desiredMode() === VideoMode.Theatre && !keepSideBar()}>
                 <div style={{ "position": "absolute", "left": "0px", "top": "0px", "z-index": 2, "width": sideBarHidden$() ? "10px" : undefined, "cursor": sideBarAutoHidden$() && sideBarHidden$() ? "none" : undefined }} onMouseMove={handleSideBarMove} onMouseLeave={handleSideBarMouseLeave}>
                     <SideBar alwaysMinimized={true} onNavigate={() => minimize()} style={{ "transition": "transform 0.3s ease-in-out" }} classList={{ [styles.sideBarHidden]: sideBarHidden$() }} onMoreOpened={() => setSideBarHidden(true)}></SideBar>
                 </div>

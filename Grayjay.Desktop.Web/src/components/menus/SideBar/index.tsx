@@ -418,7 +418,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
             <div class="g-tabs-rail"><SideBarTabs compact /></div>
           </Show>
         }>
-          <div class={styles.buttonListFill}>
+          <div class={styles.buttonListFill + " g-sb-fill"}>
             <div class="g-sb-switch" role="tablist">
               <div role="tab" classList={{ 'g-sb-switch-on': section$() === 'tabs' }} onClick={() => setSection('tabs')}>
                 Tabs<Show when={tabs().length}><span class="g-sb-count">{tabs().length}</span></Show>

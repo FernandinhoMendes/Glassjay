@@ -1,5 +1,5 @@
 // "Appearance" section of Settings for the glass skin. Changes apply live.
-import { Component, For, JSX } from 'solid-js';
+import { Component, For, JSX, Show } from 'solid-js';
 import { ACCENTS, Backdrop, LayoutMode, NavStyle, ThemeMode, glass, resetGlass, setGlass } from './settings';
 import { focusable } from '../focusable'; void focusable;
 import Toggle from '../components/basics/inputs/Toggle';
@@ -94,6 +94,11 @@ const GlassAppearance: Component = () => {
           { value: 'sidebar', label: 'Sidebar' },
           { value: 'pill', label: 'Floating pill' },
         ]} />
+        <Show when={glass.nav === 'sidebar'}>
+          <Row inline title="Keep sidebar while watching" description="Shows the full sidebar next to a playing video instead of hiding it. The video and comments shrink to fit beside it. Fullscreen still hides it.">
+            <div class="ga-toggle-wrap" use:focusable={{ onPress: () => setGlass('keepSidebar', !glass.keepSidebar) }}><Toggle value={glass.keepSidebar} onToggle={(v) => setGlass('keepSidebar', v)} /></div>
+          </Row>
+        </Show>
       </div>
 
       <div class="ga-label ga-label-out">Layout</div>

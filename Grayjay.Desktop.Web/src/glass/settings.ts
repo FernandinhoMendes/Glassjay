@@ -28,6 +28,8 @@ export interface GlassSettings {
   ambient: boolean;
   /** 'tv': bigger, controller-friendly layout for watching from the couch. */
   layout: LayoutMode;
+  /** Keep the full sidebar docked next to a playing video instead of hiding it. */
+  keepSidebar: boolean;
 }
 
 export const ACCENTS = ['#FF453A', '#FF9F0A', '#30D158', '#64D2FF', '#0A84FF', '#BF5AF2', '#FF375F', '#019BE7'];
@@ -42,6 +44,7 @@ const DEFAULTS: GlassSettings = {
   refraction: true,
   ambient: true,
   layout: 'standard',
+  keepSidebar: false,
 };
 
 const KEY = 'glassAppearance';
@@ -86,6 +89,7 @@ function sanitize(raw: any): Partial<GlassSettings> {
   if (typeof raw.refraction === 'boolean') out.refraction = raw.refraction;
   if (typeof raw.ambient === 'boolean') out.ambient = raw.ambient;
   if (['standard', 'tv'].includes(raw.layout)) out.layout = raw.layout;
+  if (typeof raw.keepSidebar === 'boolean') out.keepSidebar = raw.keepSidebar;
   return out;
 }
 
@@ -108,6 +112,7 @@ export function startGlass() {
       root.dataset.glassRefraction = glass.refraction ? 'on' : 'off';
       root.dataset.glassTheme = resolvedTheme();
       root.dataset.glassLayout = glass.layout;
+      root.dataset.glassKeepSidebar = glass.keepSidebar && glass.nav === 'sidebar' ? 'on' : 'off';
     });
 
     // TV layout: real page zoom through Grayjay's window. Only touched once the saved
