@@ -85,3 +85,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Collapsed sidebar: nav icons take priority; the tab rail uses only the leftover space (min one thumbnail) and scrolls.
 - Sidebar tab list (rail and expanded): smooth eased wheel scrolling, same as the top-bar row.
 - Expanded sidebar: tab list clipped to its area and scrolls, fading out above the bottom buttons instead of overlapping Buy Grayjay.
+- Sidebar tabs wheel: glides whichever element actually scrolls (list or parent), slower step and easing vertically.

@@ -36,19 +36,29 @@ const SideBarTabs: Component<{ compact?: boolean; row?: boolean }> = (props) => 
   // Row mode: the wheel eases the row towards a target instead of jumping per notch;
   // notches that come in while it is moving add to the same target.
   let glideTarget = 0, glideFrame = 0;
+  // The element that actually scrolls: the list itself, or (vertical) the nearest scrolling parent.
+  const scroller = (): HTMLElement | undefined => {
+    if (props.row) return listRef;
+    let el: HTMLElement | null | undefined = listRef;
+    for (let i = 0; el && i < 4; i++, el = el.parentElement) {
+      const oy = getComputedStyle(el).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) return el;
+    }
+    return undefined;
+  };
   const glide = (delta: number) => {
-    const el = listRef; if (!el) return;
+    const el = scroller(); if (!el) return;
     const max = props.row ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
     const pos = () => (props.row ? el.scrollLeft : el.scrollTop);
     const setPos = (v: number) => { if (props.row) el.scrollLeft = v; else el.scrollTop = v; };
     if (!glideFrame) glideTarget = pos();
-    glideTarget = Math.max(0, Math.min(max, glideTarget + delta * 1.2));
+    glideTarget = Math.max(0, Math.min(max, glideTarget + delta * (props.row ? 1.2 : 0.55)));
     if (glideFrame) return;
     const step = () => {
       const d = glideTarget - pos();
       if (Math.abs(d) < 0.5) { setPos(glideTarget); glideFrame = 0; return; }
       const before = pos();
-      setPos(before + d * 0.18);
+      setPos(before + d * (props.row ? 0.18 : 0.14));
       if (pos() === before) { setPos(glideTarget); glideFrame = 0; return; }
       glideFrame = requestAnimationFrame(step);
     };
@@ -84,7 +94,7 @@ const SideBarTabs: Component<{ compact?: boolean; row?: boolean }> = (props) => 
 
   return (
     <div class="g-tabs" classList={{ 'g-tabs-compact': !!props.compact, 'g-tabs-row': !!props.row }} ref={listRef}
-      onWheel={(e) => { if (listRef && (props.row || listRef.scrollHeight > listRef.clientHeight + 1) && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); glide(e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY); } }}
+      onWheel={(e) => { if (listRef && scroller() && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); glide(e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY); } }}
       onDragOver={(e) => { if (accepts(e)) { e.preventDefault(); if (!tabs().length) setDropAt(0); } }}
       onDragLeave={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) setDropAt(undefined); }}
       onDrop={(e) => onDrop(e, tabs().length)}>
