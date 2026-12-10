@@ -79,3 +79,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Pill: softer icon hop and lens squash; selected icon dimmed (brightness .85, glow .45), lens glow reduced.
 - Page slide-in: no opacity fade (it disabled glass blur inside the page for its duration, flashing chip outlines).
 - Light mode: Subscriptions filter chips styled like the pill (light glass, selected = white lens with accent text).
+- Light mode pill: frosted white bar, subtle accent-tinted lens, selected item in accent.
