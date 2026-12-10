@@ -783,9 +783,21 @@ namespace Grayjay.Desktop
                                 // (it would replace this one). Instead, when the glass updater is set up
                                 // (GlassUpdater.json next to the app), "Update" rebuilds the new official
                                 // version with the glass changes on top and installs that.
+                                var glassChangelog = hasUpdates ? Updater.GetTargetChangelog() : null;
+                                // FUTO's check also reports an "update" when app files differ from the official
+                                // ones, which the glass files always do. Only a newer version number counts.
+                                if (hasUpdates && glassChangelog != null)
+                                {
+                                    try
+                                    {
+                                        using var verDoc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "AppVersion.json")));
+                                        if (glassChangelog.Version <= verDoc.RootElement.GetProperty("Version").GetInt32())
+                                            hasUpdates = false;
+                                    }
+                                    catch (Exception ex) { Logger.w(nameof(Program), "Glass: could not read AppVersion.json", ex); }
+                                }
                                 if (hasUpdates)
                                 {
-                                    var glassChangelog = Updater.GetTargetChangelog();
                                     string? glassScript = null;
                                     try
                                     {
