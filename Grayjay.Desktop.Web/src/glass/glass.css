@@ -2853,3 +2853,8 @@ body:not([data-input-source="pointer"]) .g-pill-item:focus-visible { background:
   mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent);
   padding-bottom: 24px;
 }
+
+/* Scroll-to-top/bottom button: pops in and fades out instead of appearing instantly. */
+.g-stt { opacity: 0; transform: translateY(8px) scale(.85); pointer-events: none; transition: opacity .22s ease, transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+.g-stt.g-stt-on { opacity: 1; transform: none; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .g-stt { transition: opacity .15s ease; transform: none; } }

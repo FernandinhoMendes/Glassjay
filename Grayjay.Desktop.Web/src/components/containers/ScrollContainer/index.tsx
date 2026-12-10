@@ -64,8 +64,9 @@ const ScrollContainer: Component<ScrollContainerProps> = (p) => {
             <div class={styles.scrollWrapper} style={props.wrapperStyle}>
                 <div ref={props.ref} class={styles.containerScroll} onScroll={handleScroll} style={props.scrollStyle}>
                     {props.children}
-                    <Show when={buttonVisible() && focus?.isControllerMode() !== true}>
-                        <div class={styles.scrollButton} onClick={handleButtonClick}>
+                    {/* Glass build: always mounted so it can animate in and out (g-stt / g-stt-on). */}
+                    <Show when={focus?.isControllerMode() !== true}>
+                        <div class={styles.scrollButton + " g-stt"} classList={{ 'g-stt-on': buttonVisible() }} onClick={handleButtonClick} aria-hidden={!buttonVisible()}>
                             <IconButton
                                 icon={props.scrollToTopButton ? ic_arrowUp : ic_arrowDown}
                                 style={{ border: "1px solid #454545" }}

@@ -92,3 +92,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Backdrop glow only re-places on page scrolls (not sidebar/list scrolls). smoothWheel: one notch moves at most a third of the visible list.
 - Sidebar subscriptions smooth scroll: host is now a real box (display:contents hosts can't block native wheel scrolling in Chromium, so the list jumped and the glide stacked on top).
 - Sidebar subscriptions: scroll-to-top arrow only appears at the end of the list (ScrollContainer scrollToTopAtEnd).
+- Scroll-to-top/bottom buttons stay mounted and animate: pop in (springy scale + rise), fade out.
