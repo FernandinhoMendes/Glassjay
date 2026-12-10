@@ -794,6 +794,8 @@ namespace Grayjay.Desktop
                                         {
                                             using var cfg = System.Text.Json.JsonDocument.Parse(File.ReadAllText(cfgPath));
                                             var s = cfg.RootElement.GetProperty("script").GetString();
+                                            if (!string.IsNullOrEmpty(s) && !Path.IsPathRooted(s))
+                                                s = Path.Combine(AppContext.BaseDirectory, s);
                                             if (!string.IsNullOrEmpty(s) && File.Exists(s))
                                                 glassScript = s;
                                         }
