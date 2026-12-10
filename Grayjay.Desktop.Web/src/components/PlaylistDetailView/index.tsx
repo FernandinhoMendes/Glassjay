@@ -18,6 +18,8 @@ import Anchor, { AnchorStyle } from '../../utility/Anchor';
 import iconQueue from '../../assets/icons/icon_add_to_queue.svg';
 import iconAddToPlaylist from '../../assets/icons/icon_add_to_playlist.svg';
 import iconDownload from '../../assets/icons/icon24_download.svg';
+import iconWatchLater from '../../assets/icons/icon24_watch_later.svg';
+import { WatchLaterBackend } from '../../backend/WatchLaterBackend';
 import iconTrash from '../../assets/icons/icon_trash.svg';
 import UIOverlay from '../../state/UIOverlay';
 import { IPlatformVideo } from '../../backend/models/content/IPlatformVideo';
@@ -72,6 +74,8 @@ const PlaylistDetailView: Component<PlaylistDetailViewProps> = (props) => {
       items: [
         ...(tabsEnabled() ? [new MenuItemButton("Open in new tab", iconNewTab, undefined, () => openInTab(content))] : []),
         new MenuItemButton("Add to queue", iconQueue, undefined, () => props.onAddToQueue(content)),
+        // Glass build: Watch later was missing from playlist menus (not offered on Watch Later itself).
+        ...(props.type !== "Watch Later" ? [new MenuItemButton("Watch later", iconWatchLater, undefined, async () => { await WatchLaterBackend.add(content); })] : []),
         new MenuItemButton("Add to playlist", iconAddToPlaylist, undefined, async () => {
           await UIOverlay.overlayAddToPlaylist(content, () => props.refetch?.());
         }),
