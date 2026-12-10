@@ -2583,3 +2583,7 @@ body > div > [class*="_menu_"] {
 }
 @keyframes g-menu-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
 body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"]) { border-radius: 14px; }
+
+/* Grayjay buttons put the label 16px from the top; with the glass fixed heights that sat it low.
+   Centre the label (and icon) vertically and horizontally instead. */
+[class*="_container_"][style*="--btn-bg"] { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; }
