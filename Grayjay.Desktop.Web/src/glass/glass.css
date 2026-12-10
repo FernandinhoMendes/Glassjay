@@ -2499,7 +2499,7 @@ div[class*="_loader_"]:not([style*="--size"]) { border-color: var(--g-accent) tr
 
 /* Light mode icons: Grayjay's icons are white SVGs; darken them outside the video player.
    Full-colour icons (Buy Grayjay, source logos) keep their colours. */
-:root[data-glass-theme="light"] img[src*="svg"]:not(.g-player-slot *, [class*="_videoPlayer"] *, [class*="_minimized_"] *, .g-topbar-buy *, .g-icon-color *, [class*="_logo"], [class*="_grayjay_"] *) {
+:root[data-glass-theme="light"] img[src*="svg"]:not(.g-player-slot *, [class*="_videoPlayer"] *, [class*="_minimized_"] *, .g-topbar-buy *, .g-icon-color *, [class*="_logo"], [class*="_grayjay_"] *, [class*="_placeholderIcon_"]) {
   filter: brightness(0) opacity(.72) !important;
 }
 :root[data-glass-theme="light"] [class*="_containerInputText_"] input::placeholder { color: var(--g-text-dim) !important; }
@@ -2514,3 +2514,30 @@ div[class*="_loader_"]:not([style*="--size"]) { border-color: var(--g-accent) tr
 /* Light mode: Grayjay's default text colour (body) is white; make the default dark, except over video. */
 :root[data-glass-theme="light"] body { color: var(--g-text) !important; }
 :root[data-glass-theme="light"] :is(.g-player-slot, [class*="_videoPlayer"], [class*="_minimized_"]) { color: #fff; }
+
+/* Loading placeholders: glass shapes with a soft light sweep instead of Grayjay's dark blocks.
+   The sweep moves with transform (no layout per frame). */
+[class*="_skeletonBox_"] {
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + .08)) !important;
+  box-shadow: var(--g-edge), inset 0 0 0 1px var(--g-hair);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
+  border-radius: inherit;
+}
+[class*="_skeletonBox_"]::before {
+  left: 0 !important; width: 60% !important;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.10), transparent) !important;
+  animation: g-skel 2s ease-in-out infinite !important; will-change: transform;
+}
+:root[data-glass-theme="light"] [class*="_skeletonBox_"]::before { background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent) !important; }
+@keyframes g-skel { 0%, 15% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+
+[class*="_placeholderThumbnail_"] { border-radius: 18px !important; }
+[class*="_placeholderThumbnail_"] + [class*="_title_"] { height: 16px; margin-top: 16px !important; border-radius: 999px !important; overflow: hidden; width: 85%; }
+[class*="_placeholderThumbnail_"] ~ [class*="_bottomRow_"] { margin-top: 18px !important; }
+[class*="_placeholderThumbnail_"] ~ [class*="_bottomRow_"] [class*="_authorName_"],
+[class*="_placeholderThumbnail_"] ~ [class*="_bottomRow_"] [class*="_metadata_"] { flex-grow: 0 !important; height: 10px !important; border-radius: 999px; overflow: hidden; }
+[class*="_placeholderThumbnail_"] ~ [class*="_bottomRow_"] [class*="_authorName_"] { width: 40%; margin-bottom: 8px !important; }
+[class*="_placeholderThumbnail_"] ~ [class*="_bottomRow_"] [class*="_metadata_"] { width: 60%; }
+/* Source logo in the middle: its own colours, softly. */
+img[class*="_placeholderIcon_"] { opacity: .5 !important; filter: saturate(.85) !important; }
+:root[data-glass-theme="light"] img[class*="_placeholderIcon_"] { filter: saturate(.85) !important; opacity: .55 !important; }
