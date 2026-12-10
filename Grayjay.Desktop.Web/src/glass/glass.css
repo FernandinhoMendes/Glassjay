@@ -2824,3 +2824,11 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
 :root[data-glass-theme="light"] .g-pill-glide > .g-pill-item-on { color: var(--g-accent) !important; }
 :root[data-glass-theme="light"] .g-pill-glide > .g-pill-item-on .g-icon-wrap { filter: none; }
 :root[data-glass-theme="light"] .g-pill-item { color: rgba(20,24,36,.72); }
+
+/* ===== AMOLED: dark theme on near-black. Same glass, the colour glow behind it is mostly dimmed. ===== */
+:root[data-glass-amoled="on"] { --g-base: 0, 0, 0; }
+:root[data-glass-amoled="on"] body, :root[data-glass-amoled="on"] .g-backdrop { background: #000 !important; }
+:root[data-glass-amoled="on"] .g-backdrop-gradient,
+:root[data-glass-amoled="on"] .g-backdrop-layer,
+:root[data-glass-amoled="on"] .g-backdrop-video { opacity: .22 !important; }
+:root[data-glass-amoled="on"] .g-backdrop-shade { background: rgba(0,0,0,.55) !important; }

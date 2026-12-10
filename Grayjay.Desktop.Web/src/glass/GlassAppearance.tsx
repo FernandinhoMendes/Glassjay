@@ -125,8 +125,9 @@ const GlassAppearance: Component = () => {
           { value: 'system', label: 'System' },
           { value: 'light', label: 'Light' },
           { value: 'dark', label: 'Dark' },
+          { value: 'amoled', label: 'AMOLED' },
         ]} />
-        <div class="ga-hint">Light mode is an early preview: some screens are still dark.</div>
+        <div class="ga-hint">AMOLED is near-black, for OLED screens and dark rooms. Light mode is an early preview: some screens are still dark.</div>
       </div>
 
       <button class="ga-reset" onClick={() => resetGlass()} use:focusable={{ onPress: () => resetGlass() }}>Reset appearance</button>
