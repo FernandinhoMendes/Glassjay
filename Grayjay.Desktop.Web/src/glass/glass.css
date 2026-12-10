@@ -2496,3 +2496,10 @@ div[class*="_loader_"]:not([style*="--size"]) { border-color: var(--g-accent) tr
   background: linear-gradient(180deg, rgba(var(--g-accent-rgb), .32), rgba(var(--g-accent-rgb), .18));
   border-color: rgba(var(--g-accent-rgb), .45);
 }
+
+/* Light mode icons: Grayjay's icons are white SVGs; darken them outside the video player.
+   Full-colour icons (Buy Grayjay, source logos) keep their colours. */
+:root[data-glass-theme="light"] img[src*="svg"]:not(.g-player-slot *, [class*="_videoPlayer"] *, [class*="_minimized_"] *, .g-topbar-buy *, .g-icon-color *, [class*="_logo"], [class*="_grayjay_"] *) {
+  filter: brightness(0) opacity(.72) !important;
+}
+:root[data-glass-theme="light"] [class*="_containerInputText_"] input::placeholder { color: var(--g-text-dim) !important; }

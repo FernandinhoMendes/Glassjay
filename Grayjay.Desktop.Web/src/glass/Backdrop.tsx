@@ -4,6 +4,7 @@ import { Component, Match, Show, Switch, createEffect, createMemo, createSignal,
 import { glass } from './settings';
 import { useVideo, VideoState } from '../contexts/VideoProvider';
 import './glass.css';
+import './light.css';
 
 function bestThumb(sources?: { url: string; quality: number }[]): string | undefined {
   if (!sources?.length) return undefined;
