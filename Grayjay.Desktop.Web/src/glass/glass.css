@@ -2561,3 +2561,25 @@ img[class*="_placeholderIcon_"] { opacity: .5 !important; filter: saturate(.85) 
 }
 :root[data-glass-theme="light"] body > div > [class*="_menu_"] [class*="_separator_"] { background: rgba(0,0,0,.08) !important; }
 :root[data-glass-theme="light"] body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"]):hover { background-color: rgba(0,0,0,.06) !important; }
+
+/* Pop-up menus as liquid glass: see-through with a heavy blur, a top-left sheen, bright rim
+   and a short pop when they open. */
+body > div > [class*="_menu_"] {
+  background:
+    linear-gradient(155deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.02) 40%, rgba(255,255,255,0) 60%),
+    rgba(14, 16, 24, .62) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(1.9) !important; backdrop-filter: blur(34px) saturate(1.9) !important;
+  border: 1px solid rgba(255,255,255,.14) !important;
+  box-shadow: 0 24px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.05) !important;
+  transform-origin: top right;
+  animation: g-menu-pop .22s cubic-bezier(.2, 1.4, .4, 1);
+}
+:root[data-glass-theme="light"] body > div > [class*="_menu_"] {
+  background:
+    linear-gradient(155deg, rgba(255,255,255,.75) 0%, rgba(255,255,255,.35) 45%, rgba(255,255,255,.25) 100%),
+    rgba(246, 248, 252, .35) !important;
+  border: 1px solid rgba(255,255,255,.85) !important;
+  box-shadow: 0 24px 60px rgba(30,40,70,.18), 0 2px 8px rgba(30,40,70,.08), inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.35) !important;
+}
+@keyframes g-menu-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"]) { border-radius: 14px; }

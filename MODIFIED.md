@@ -55,3 +55,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Light mode: default text colour (body, white in Grayjay) is dark; the player keeps white.
 - Loading placeholders: glass shapes (rounded thumbnail, pill text bars) with a soft transform-based sweep, light/dark aware; source logo keeps its colours.
 - Solid icon buttons (card ⋯, scroll-to-top) are glass circles in both modes; light mode: pop-up menus are light glass (player menus stay dark).
+- Pop-up menus: liquid glass (see-through, blur 34px + saturate, sheen, bright rim, pop-in animation), dark and light.
