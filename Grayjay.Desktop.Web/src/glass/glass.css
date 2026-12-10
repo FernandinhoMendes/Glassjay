@@ -2720,3 +2720,8 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
 .g-settings .g-set-rows > :not(:empty) > * { padding-top: 10px !important; padding-bottom: 10px !important; }
 .g-settings .g-set-rows [class*="_title_"] { font-size: 15px !important; line-height: 20px !important; }
 .g-settings .g-set-rows [class*="_descriptor_"] [class*="_description_"] { font-size: 12.5px !important; }
+
+/* Settings: the content column starts level with the menu panel on the left (14px from the top). */
+.g-settings [class*="_settingsContainer_"] { top: 14px !important; height: calc(100% - 28px) !important; }
+.g-settings [class*="_settingsContainer_"] [class*="_container_"] > div[style*="margin: 24px"] { margin-top: 0 !important; }
+.g-settings .ga-h { margin-top: 0; line-height: 1.1; }

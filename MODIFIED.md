@@ -73,3 +73,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Playlist page item menu: added 'Watch later' (not shown on the Watch Later page itself).
 - Playlists page: no Watch Later row with the floating pill (it has its own Watch Later button).
 - Settings compact pass: smaller headings and menu items, 34px swatches, slimmer clarity preview and slider, tighter cards and rows; same look and layout.
+- Settings: content column starts 14px from the top, level with the menu panel; no extra gap above the first heading.
