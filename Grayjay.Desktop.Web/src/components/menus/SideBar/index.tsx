@@ -237,7 +237,9 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
       // Glass tabs: keep room for the Tabs/Subscriptions section (or the thumbnail rail when
       // collapsed); buttons that no longer fit go under "More" instead of hiding the tabs.
       const controller = focus?.isControllerMode() === true;
-      const reserve = controller ? 0 : (collapsed() ? (tabs().length ? 120 : 0) : 190);
+      // Collapsed rail: 44px thumbnails + 6px gaps + ~32px divider/margins, room for up to 4 before it scrolls.
+      const railTabs = Math.min(tabs().length, 4);
+      const reserve = controller ? 0 : (collapsed() ? (railTabs ? railTabs * 50 + 32 : 0) : 190);
       const topButtonsVisible = Math.max(1, Math.min(Math.floor((availableSidebarTopButtonsHeight - reserve + 6 /* gap */) / (44 + 6 /* gap */)), topButtonCount));
 
       if (useMoreButton) {
@@ -275,7 +277,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
   };
   createEffect(on(topButtons$, () => handleResize()));
   createEffect(on(bottomButtons$, () => handleResize()));
-  createEffect(on([collapsed, () => tabs().length > 0], () => handleResize(), { defer: true }));
+  createEffect(on([collapsed, () => tabs().length], () => handleResize(), { defer: true }));
 
   onMount(() => {
     window.addEventListener('resize', handleResize);

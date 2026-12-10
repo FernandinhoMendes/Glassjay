@@ -2458,3 +2458,7 @@ div[class*="_loader_"]:not([style*="--size"]) { border-color: var(--g-accent) tr
    recommendations line up with its edges instead of the standard layout's 40px inset. */
 .g-video-docked.g-video-theatre { --g-watch-gutter: 0px; }
 .g-video-docked.g-video-theatre [class*="_containerRight_"] { margin-right: 0 !important; }
+
+/* Collapsed rail: no scrollbar in the thin strip (the wheel still scrolls it). */
+.g-tabs.g-tabs-compact { scrollbar-width: none !important; }
+.g-tabs.g-tabs-compact:not(#\#)::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; }
