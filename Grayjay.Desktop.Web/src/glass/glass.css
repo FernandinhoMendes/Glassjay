@@ -2794,3 +2794,15 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
 @keyframes g-page-in-r { from { transform: translateX(36px); } to { transform: none; } }
 @keyframes g-page-in-l { from { transform: translateX(-36px); } to { transform: none; } }
 @keyframes g-page-in-u { from { transform: translateY(14px); } to { transform: none; } }
+
+/* Light mode: Subscriptions filter chips match the pill (light frosted glass; selected = white lens, accent text). */
+:root[data-glass-theme="light"] [class*="_filters_"] > [class*="_filter_"] {
+  background: rgba(255,255,255,.35) !important; border-color: rgba(255,255,255,.7) !important;
+  color: rgba(20,24,36,.55); box-shadow: 0 2px 8px rgba(30,40,70,.08);
+}
+:root[data-glass-theme="light"] [class*="_filters_"] > [class*="_filter_"]:hover { background: rgba(255,255,255,.55) !important; color: var(--g-text); }
+:root[data-glass-theme="light"] [class*="_filters_"] > [class*="_filter_"][class*="_active_"] {
+  background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.6)) !important;
+  border-color: rgba(255,255,255,.95) !important; color: var(--g-accent);
+  box-shadow: inset 0 1px 0 #fff, 0 3px 10px rgba(30,40,70,.14);
+}
