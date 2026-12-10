@@ -1,5 +1,6 @@
 
 import { Component, For, Match, Show, Switch, batch, createEffect, createMemo, createResource, createSignal, onCleanup, onMount } from 'solid-js';
+import { smoothWheel } from '../../glass/smoothWheel';
 import styles from './index.module.css';
 import chevron_right from '../../../../assets/icons/icon_chevron_right.svg';
 import UIOverlay from '../../state/UIOverlay';
@@ -29,7 +30,7 @@ const OverlaySettings: Component<OverlaySettingsProps> = (props: OverlaySettings
 
     return (
       <OverlayCustomDialog onRootClick={()=>{onClosed(); UIOverlay.dismiss();}} onCloseClick={()=>UIOverlay.dismiss()}>
-        <div class="g-settings" style="margin-top: -90px; width: min(980px, calc(100vw - 80px)); height: 84vh; max-height: 800px" onClick={(ev)=>ev.stopPropagation()} onMouseDown={(ev) => ev.stopPropagation()} use:focusScope={{
+        <div class="g-settings" ref={(el) => smoothWheel(el)} style="margin-top: -90px; width: min(980px, calc(100vw - 80px)); height: 84vh; max-height: 800px" onClick={(ev)=>ev.stopPropagation()} onMouseDown={(ev) => ev.stopPropagation()} use:focusScope={{
           initialMode: 'trap'
         }}>
           <SettingsPage settingsContainerStyle={{top: '80px', height: 'calc(100% - 80px)'}} onClosingEvent={onCloseEvent} />
