@@ -2622,3 +2622,14 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
 
 /* Source page: room above the first button so its TV focus glow isn't clipped by the panel edge. */
 [class*="_panelRight_"] [class*="_settings_"] { padding-top: 10px; box-sizing: border-box; }
+
+/* Controller/keyboard button hints: glass, and lifted above the floating pill so it can't hide them. */
+.g-ctrl-hints {
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + .3)) !important;
+  border: 1px solid var(--g-outline-color) !important; border-radius: 999px !important; padding: 8px 14px !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6) !important; backdrop-filter: blur(24px) saturate(1.6) !important;
+  box-shadow: var(--g-shadow), var(--g-edge) !important; color: var(--g-text);
+}
+.g-ctrl-hints [class*="_buttonImage_"] { border-radius: 999px !important; min-width: 22px; padding: 3px 8px !important; font-weight: 700; font-size: 12px; }
+:root[data-glass-nav="pill"] .g-ctrl-hints { position: relative; z-index: 51; transform: translateY(-104px); }
+:root[data-glass-nav="pill"][data-glass-video="max"] .g-ctrl-hints { transform: translateY(-84px); }

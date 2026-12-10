@@ -20,7 +20,7 @@ const ControllerOverlay: Component<ControllerOverlayProps> = (props) => {
     return (
         <Show when={isVisible$()}>
             <Show when={focus?.lastInputSource() === "keyboard"}>
-                <div class={styles.container}>
+                <div class={styles.container + " g-ctrl-hints"}>
                     <Show when={focus?.getFocusedNode()?.opts.onPress !== undefined}><div class={styles.button}><div class={styles.buttonImage} style={"background: " + colorPress}>Enter</div> {focus?.getFocusedNode()?.opts.onPressLabel ?? "Activate"}</div></Show>
                     <Show when={focus?.getFocusedNode()?.opts.onOptions !== undefined}><div class={styles.button}><div class={styles.buttonImage} style={"background: " + colorOptions}>O</div> {focus?.getFocusedNode()?.opts.onOptionsLabel ?? "Options"}</div></Show>
                     <Show when={focus?.getFocusedNode()?.opts.onAction !== undefined}><div class={styles.button}><div class={styles.buttonImage} style={"background: " + colorAction}>P</div> {focus?.getFocusedNode()?.opts.onActionLabel ?? "Action"}</div></Show>
@@ -29,7 +29,7 @@ const ControllerOverlay: Component<ControllerOverlayProps> = (props) => {
                 </div>
             </Show>
             <Show when={focus?.lastInputSource() === "gamepad"}>
-                <div class={styles.container}>
+                <div class={styles.container + " g-ctrl-hints"}>
                     <Show when={focus?.getFocusedNode()?.opts.onPress !== undefined}><div class={styles.button}><div class={styles.buttonImage} style={"background: " + colorPress}>A</div> {focus?.getFocusedNode()?.opts.onPressLabel ?? "Activate"}</div></Show>
                     <Show when={focus?.getFocusedNode()?.opts.onOptions !== undefined}><div class={styles.button}><div class={styles.buttonImage} style={"background: " + colorOptions}>X</div> {focus?.getFocusedNode()?.opts.onOptionsLabel ?? "Options"}</div></Show>
                     <Show when={focus?.getFocusedNode()?.opts.onAction !== undefined}><div class={styles.button}><div class={styles.buttonImage} style={"background: " + colorAction}>Y</div> {focus?.getFocusedNode()?.opts.onActionLabel ?? "Action"}</div></Show>
