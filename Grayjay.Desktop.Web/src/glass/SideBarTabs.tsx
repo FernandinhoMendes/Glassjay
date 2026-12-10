@@ -38,16 +38,18 @@ const SideBarTabs: Component<{ compact?: boolean; row?: boolean }> = (props) => 
   let glideTarget = 0, glideFrame = 0;
   const glide = (delta: number) => {
     const el = listRef; if (!el) return;
-    const max = el.scrollWidth - el.clientWidth;
-    if (!glideFrame) glideTarget = el.scrollLeft;
+    const max = props.row ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
+    const pos = () => (props.row ? el.scrollLeft : el.scrollTop);
+    const setPos = (v: number) => { if (props.row) el.scrollLeft = v; else el.scrollTop = v; };
+    if (!glideFrame) glideTarget = pos();
     glideTarget = Math.max(0, Math.min(max, glideTarget + delta * 1.2));
     if (glideFrame) return;
     const step = () => {
-      const d = glideTarget - el.scrollLeft;
-      if (Math.abs(d) < 0.5) { el.scrollLeft = glideTarget; glideFrame = 0; return; }
-      const before = el.scrollLeft;
-      el.scrollLeft += d * 0.18;
-      if (el.scrollLeft === before) { el.scrollLeft = glideTarget; glideFrame = 0; return; }
+      const d = glideTarget - pos();
+      if (Math.abs(d) < 0.5) { setPos(glideTarget); glideFrame = 0; return; }
+      const before = pos();
+      setPos(before + d * 0.18);
+      if (pos() === before) { setPos(glideTarget); glideFrame = 0; return; }
       glideFrame = requestAnimationFrame(step);
     };
     glideFrame = requestAnimationFrame(step);
@@ -82,7 +84,7 @@ const SideBarTabs: Component<{ compact?: boolean; row?: boolean }> = (props) => 
 
   return (
     <div class="g-tabs" classList={{ 'g-tabs-compact': !!props.compact, 'g-tabs-row': !!props.row }} ref={listRef}
-      onWheel={(e) => { if (props.row && listRef && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); glide(e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY); } }}
+      onWheel={(e) => { if (listRef && (props.row || listRef.scrollHeight > listRef.clientHeight + 1) && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); glide(e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY); } }}
       onDragOver={(e) => { if (accepts(e)) { e.preventDefault(); if (!tabs().length) setDropAt(0); } }}
       onDragLeave={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) setDropAt(undefined); }}
       onDrop={(e) => onDrop(e, tabs().length)}>
