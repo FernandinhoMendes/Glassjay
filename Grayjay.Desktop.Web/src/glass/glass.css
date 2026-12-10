@@ -2665,3 +2665,9 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
 .g-fp [class*="_btnPrimary_"]:hover { filter: brightness(1.1); }
 :root[data-glass-theme="light"] .g-fp :is([class*="_crumb_"]:hover, [class*="_crumb_"][class*="_active_"], [class*="_navItem_"]:hover, [class*="_row_"]:hover) { background: rgba(0,0,0,.05) !important; }
 :root[data-glass-theme="light"] .g-fp [class*="_btn_"]:not([class*="_btnPrimary_"]) { background: rgba(255,255,255,.7) !important; }
+
+/* Floating pill: pages built on ScrollContainer (Downloads, ...) also end above the pill, so the
+   last row is never hidden under it; the page only scrolls when it is really taller. */
+:root[data-glass-nav="pill"] .root-content [class*="_scrollWrapper_"] > [class*="_containerScroll_"]::after {
+  content: ""; display: block; height: 104px; flex-shrink: 0;
+}

@@ -67,3 +67,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Floating pill reachable by keyboard/controller: its buttons form the 'sidebar' focus group (the sidebar is hidden in pill mode), horizontal, remembers last; left off a page's edge enters it, up returns to the page.
 - Downloads list view: the glass card targets the table box (.g-datatable) instead of [containerScroll]:has(table), which also matched the page's scroll area and shrank the whole page in list view.
 - File picker (Save/Open, .g-fp): Explorer layout kept; panes see-through, glass pill address bar/search/inputs, capsule rows and places, accent Save, glass Cancel; light-mode variants.
+- Floating pill: ScrollContainer pages (Downloads, ...) get 104px of room at the end, so the last row isn't hidden under the pill and scrolling appears only when needed.
