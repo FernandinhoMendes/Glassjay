@@ -90,3 +90,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - smoothWheel rewritten: tracks its own float position (no stall/snap from pixel rounding), attaches once per element, yields to scrollbar drags; used by sidebar tabs (both axes) and sidebar subscriptions.
 - smoothWheel: time-based easing (same feel at low frame rates, e.g. right after launch), follows layout drift instead of stopping, pointerdown ends the glide.
 - Backdrop glow only re-places on page scrolls (not sidebar/list scrolls). smoothWheel: one notch moves at most a third of the visible list.
+- Sidebar subscriptions smooth scroll: host is now a real box (display:contents hosts can't block native wheel scrolling in Chromium, so the list jumped and the glide stacked on top).

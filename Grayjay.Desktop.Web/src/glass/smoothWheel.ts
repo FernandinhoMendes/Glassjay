@@ -69,3 +69,6 @@ export function smoothWheel(host: HTMLElement, opts: Opts = {}) {
   host.addEventListener('wheel', onWheel, { passive: false });
   onCleanup(() => { host.removeEventListener('wheel', onWheel); host.removeEventListener('pointerdown', stop, true); cancelAnimationFrame(frame); h.__gSmooth = false; });
 }
+
+// Note: attach to an element that has a layout box. Chromium only blocks native scrolling for wheel listeners
+// inside a box; on a display:contents host the native scroll runs first and the glide stacks on top of it.
