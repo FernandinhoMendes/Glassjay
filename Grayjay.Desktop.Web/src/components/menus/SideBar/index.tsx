@@ -41,6 +41,7 @@ import { focusScope } from '../../../focusScope'; void focusScope;
 import { focusable } from "../../../focusable"; void focusable;
 import { useFocus } from '../../../FocusProvider';
 import SideBarTabs from '../../../glass/SideBarTabs';
+import { smoothWheel } from '../../../glass/smoothWheel';
 import { tabs as allTabs, lastAdded, tabsEnabled } from '../../../glass/tabs';
 // Glass: with the Tabs setting off the sidebar behaves as if there are none.
 const tabs = () => (tabsEnabled() ? allTabs() : []);
@@ -444,6 +445,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
                     <SideBarTabs />
                   </Match>
                   <Match when={expandType$() == "subs"}>
+                    <div style="display:contents" ref={(el) => smoothWheel(el)}>
                     <ScrollContainer ref={scrollContainerRef}>
                       <FlexibleArrayList outerContainerRef={scrollContainerRef} 
                         items={subscriptions$()}
@@ -457,6 +459,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
                           }} icon={item$()?.channel?.thumbnail} name={item$()?.channel?.name} selected={false} />
                         } />
                     </ScrollContainer>
+                    </div>
                   </Match>
                 </Switch>
               </div>
