@@ -1,4 +1,4 @@
-import { setSidebarOpen } from '../../../glass/layoutState';
+import { setSidebarOpen, sidebarOpen } from '../../../glass/layoutState';
 import { createSignal, type Component, Show, Switch, Match, createResource, createEffect, onMount, onCleanup, batch, JSX, createMemo, on, For, Accessor } from 'solid-js';
 
 import styles from './index.module.css';
@@ -45,6 +45,8 @@ import { tabs, lastAdded } from '../../../glass/tabs';
 
 export interface SideBarProps {
   alwaysMinimized?: boolean;
+  /** Glass: start collapsed/open the same as the main sidebar (the one docked beside a video). */
+  followMain?: boolean;
   classList?: { [k: string]: boolean | undefined; };
   style?: JSX.CSSProperties;
   onNavigate?: (path: string) => void;
@@ -63,7 +65,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
 
   const defaultCanToggleCollapse = props.alwaysMinimized === true ? false : true;
   const [canToggleCollapse, setCanToggleCollapse] = createSignal(defaultCanToggleCollapse);
-  const [collapsed, setCollapsed] = createSignal(props.alwaysMinimized === true);
+  const [collapsed, setCollapsed] = createSignal(props.alwaysMinimized === true || (props.followMain === true && !sidebarOpen()));
   let wasAutoCollapsed = false;
   const handleCollapse = () => {
     setCollapsed(!collapsed());

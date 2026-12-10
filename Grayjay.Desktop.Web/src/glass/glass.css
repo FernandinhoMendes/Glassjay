@@ -2449,3 +2449,8 @@ div[class*="_loader_"]:not([style*="--size"]) { border-color: var(--g-accent) tr
 
 /* Tabs edition: the section under the buttons uses its whole height (Grayjay leaves 48px empty). */
 .g-sb-fill { padding-bottom: 0 !important; margin-bottom: 6px !important; }
+
+/* Keep sidebar while watching: the docked sidebar sits where it does on other pages, and the
+   video area keeps the same 12px gaps with a rounded player, like the rest of the glass. */
+.g-video-docked > .g-video-sidebar { margin: 12px 0 12px 12px !important; flex-shrink: 0; }
+.g-video-docked .g-player-slot { border-radius: var(--g-radius-lg); overflow: hidden; }
