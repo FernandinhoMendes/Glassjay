@@ -31,18 +31,25 @@ export function smoothWheel(host: HTMLElement, opts: Opts = {}) {
     return undefined;
   };
 
-  const tick = () => {
+  // Time-based easing: the same feel at any frame rate (the app is busy right after it opens,
+  // and per-frame easing then stuttered and lurched).
+  let last = 0;
+  const tick = (now: number) => {
     const el = active;
     if (!el) { frame = 0; return; }
-    // Someone else moved it (scrollbar drag, scroll-to-top): follow them and stop.
-    if (Math.abs(get(el) - cur) > 3) { frame = 0; return; }
+    // The list moved under us (images loading above, scroll anchoring): carry the glide along.
+    const drift = get(el) - cur;
+    if (Math.abs(drift) > 3) { cur += drift; target = Math.max(0, Math.min(max(el), target + drift)); }
+    const dt = Math.min(64, last ? now - last : 16); last = now;
     const d = target - cur;
-    if (Math.abs(d) < 0.3) { cur = target; set(el, cur); frame = 0; return; }
-    cur += d * ease;
+    if (Math.abs(d) < 0.3) { cur = target; set(el, cur); frame = 0; last = 0; return; }
+    cur += d * (1 - Math.pow(1 - ease, dt / 16.67));
     set(el, cur);
     frame = requestAnimationFrame(tick);
   };
-
+  // Grabbing the scrollbar or touching the list ends the glide.
+  const stop = () => { cancelAnimationFrame(frame); frame = 0; last = 0; };
+  host.addEventListener('pointerdown', stop, true);
   const onWheel = (e: WheelEvent) => {
     if (e.defaultPrevented || e.ctrlKey) return;
     const main = x ? Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX : e.deltaY;
@@ -51,11 +58,11 @@ export function smoothWheel(host: HTMLElement, opts: Opts = {}) {
     if (!el) return;
     e.preventDefault();
     const delta = e.deltaMode === 1 ? main * 40 : e.deltaMode === 2 ? main * el.clientHeight : main;
-    if (!frame || active !== el) { cancelAnimationFrame(frame); frame = 0; active = el; cur = get(el); target = cur; }
+    if (!frame || active !== el) { stop(); active = el; cur = get(el); target = cur; }
     target = Math.max(0, Math.min(max(el), target + delta * stepMul));
     if (!frame) frame = requestAnimationFrame(tick);
   };
 
   host.addEventListener('wheel', onWheel, { passive: false });
-  onCleanup(() => { host.removeEventListener('wheel', onWheel); cancelAnimationFrame(frame); h.__gSmooth = false; });
+  onCleanup(() => { host.removeEventListener('wheel', onWheel); host.removeEventListener('pointerdown', stop, true); cancelAnimationFrame(frame); h.__gSmooth = false; });
 }

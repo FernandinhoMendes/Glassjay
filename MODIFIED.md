@@ -88,3 +88,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Sidebar tabs wheel: glides whichever element actually scrolls (list or parent), slower step and easing vertically.
 - Expanded sidebar Subscriptions list: same eased wheel scrolling (glass/smoothWheel.ts).
 - smoothWheel rewritten: tracks its own float position (no stall/snap from pixel rounding), attaches once per element, yields to scrollbar drags; used by sidebar tabs (both axes) and sidebar subscriptions.
+- smoothWheel: time-based easing (same feel at low frame rates, e.g. right after launch), follows layout drift instead of stopping, pointerdown ends the glide.
