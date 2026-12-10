@@ -97,3 +97,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Settings window: smooth eased wheel scrolling (smoothWheel on .g-settings, covers the content and the side menu).
 - Settings scrolling perf: no backdrop-filter on content inside the settings window (it sits on the frosted window already); the clarity preview keeps its glass but pauses it while scrolling (.g-scrolling).
 - smoothWheel now drives Chromium's native smooth scroll (scrollTo behavior:'smooth', compositor thread) with an accumulated target, instead of a JS per-frame glide that stuttered whenever the main thread was busy. Applies to Settings, sidebar subscriptions and all tab lists.
+- Settings window perf: frosted glass moved to a ::before layer behind the content (.g-settings-dialog) so scrolling doesn't redo the 44px blur each frame; background animations paused while Settings is open (:root.g-modal-open).

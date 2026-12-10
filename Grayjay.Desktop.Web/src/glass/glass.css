@@ -2867,3 +2867,27 @@ body:not([data-input-source="pointer"]) .g-pill-item:focus-visible { background:
 .g-settings [class*="_settingsContainer_"] *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .g-settings.g-scrolling .ga-preview-bar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .g-settings [class*="_settingsContainer_"] [class*="_containerScroll_"] { will-change: scroll-position; }
+
+/* Settings window performance: the frosted glass lives on its own layer (::before) behind the
+   content, so scrolling the content no longer forces the 44px blur to be redone every frame.
+   While any settings window is open the animated background behind it is paused, so the blur
+   can be reused instead of recomputed each frame. */
+.root-container > [class*="_root_"] [class*="_dialog_"].g-settings-dialog {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  z-index: 0;
+}
+.g-settings-dialog::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background:
+    radial-gradient(120% 60% at 15% 0%, rgba(255,255,255,.10), transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 30%),
+    rgba(14, 17, 27, .56);
+  -webkit-backdrop-filter: blur(44px) saturate(1.9) brightness(.85);
+  backdrop-filter: blur(44px) saturate(1.9) brightness(.85);
+}
+:root[data-glass-theme="light"] .g-settings-dialog::before { background: rgba(246, 248, 252, .62); }
+:root.g-modal-open .g-blob,
+:root.g-modal-open .g-backdrop-layer *,
+:root.g-modal-open .g-backdrop * { animation-play-state: paused !important; }
+.g-settings [class*="_settingsContainer_"] [class*="_containerScroll_"] { will-change: scroll-position; contain: paint; }
