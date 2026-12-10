@@ -1383,6 +1383,8 @@ export function FocusProvider(props: { children: JSX.Element }) {
     function isEditable(el: EventTarget | null): el is HTMLInputElement | HTMLTextAreaElement | HTMLElement {
         if (!el || !(el as HTMLElement).tagName) return false;
         const t = el as HTMLElement;
+        // Glass build: sliders, checkboxes etc. are inputs but take no typing, so WASD still navigates.
+        if (t.tagName === 'INPUT' && ['range','checkbox','radio','button','submit','reset','color','file','image'].includes(((t as HTMLInputElement).type || '').toLowerCase())) return false;
         return t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable === true;
     }
 
