@@ -75,3 +75,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Settings compact pass: smaller headings and menu items, 34px swatches, slimmer clarity preview and slider, tighter cards and rows; same look and layout.
 - Settings: content column starts 14px from the top, level with the menu panel; no extra gap above the first heading.
 - Navigation animation: the pill's selection is one glass capsule (.g-pill-glider) that glides springily to the clicked item, whose icon hops; pages slide in from the direction moved along the nav (or rise in), 0.34s, transform/opacity only; off with reduced motion.
+- Pill highlight restyled as a liquid-glass lens (frosted fill, specular edge, accent glow, squash-and-settle as it moves). Background glow now follows thumbnails every frame during the page slide-in, so it no longer lags.

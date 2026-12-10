@@ -70,7 +70,14 @@ const GlassNav: Component = () => {
   const [glider, setGlider] = createSignal<{ x: number; w: number; h: number; y: number } | undefined>();
   const placeGlider = () => {
     const on = navRef?.querySelector('.g-pill-item-on') as HTMLElement | null;
-    setGlider(on ? { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight } : undefined);
+    const next = on ? { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight } : undefined;
+    const prev = glider();
+    // Moving to another item: replay the squash-and-settle on the lens.
+    if (prev && next && Math.abs(prev.x - next.x) > 2) {
+      const g = navRef?.querySelector('.g-pill-glider');
+      g?.classList.remove('g-pill-glider-move'); void (g as HTMLElement | null)?.offsetWidth; g?.classList.add('g-pill-glider-move');
+    }
+    setGlider(next);
   };
   createEffect(on(() => [location.pathname, glass.nav, glass.layout], () => requestAnimationFrame(placeGlider)));
   onMount(() => {

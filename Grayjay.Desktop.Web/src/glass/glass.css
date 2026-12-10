@@ -2754,3 +2754,30 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
   .g-pill-glider { transition: none; }
   .g-pill-glide > .g-pill-item-on .g-icon-wrap, .root-content[class*="g-page-in-"] { animation: none; }
 }
+
+/* Pill selection as a liquid-glass lens (replaces the dark capsule): bright frosted fill,
+   specular top edge, light rim and a soft accent glow; squashes and settles as it travels. */
+.g-pill-glider {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.10) 42%, rgba(255,255,255,.04) 60%, rgba(255,255,255,.12) 100%) !important;
+  border: 1px solid rgba(255,255,255,.30) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(1.8) brightness(1.15); backdrop-filter: blur(6px) saturate(1.8) brightness(1.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 -1px 0 rgba(255,255,255,.18),
+    inset 0 0 14px rgba(255,255,255,.10),
+    0 6px 18px rgba(0,0,0,.25),
+    0 0 22px rgba(var(--g-accent-rgb), .30) !important;
+}
+.g-pill-glider::after {
+  content: ""; position: absolute; left: 18%; right: 18%; top: 3px; height: 34%; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0)); pointer-events: none;
+}
+.g-pill-glider-move { animation: g-glider-squash .5s cubic-bezier(.3, 1.3, .5, 1); }
+@keyframes g-glider-squash { 0% { scale: 1 1; } 30% { scale: 1.08 .86; } 65% { scale: .97 1.04; } 100% { scale: 1 1; } }
+:root[data-glass-theme="light"] .g-pill-glider {
+  background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.55)) !important;
+  border-color: rgba(255,255,255,.9) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 14px rgba(30,40,70,.16), 0 0 18px rgba(var(--g-accent-rgb), .22) !important;
+}
+@media (prefers-reduced-motion: reduce) { .g-pill-glider-move { animation: none; } }

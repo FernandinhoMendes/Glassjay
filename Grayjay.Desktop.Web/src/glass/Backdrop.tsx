@@ -95,6 +95,15 @@ const ThumbMirror: Component<{ onCount: (n: number) => void }> = (props) => {
     mo.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
     const onLoad = (e: Event) => { if ((e.target as HTMLElement)?.tagName === 'IMG') soon(); };
     document.addEventListener('load', onLoad, true);
+    // Page slide-in (GlassNav): thumbnails move for its duration, so follow them every frame.
+    const onAnim = (e: AnimationEvent) => {
+      if (!(e.target as Element)?.classList?.contains('root-content')) return;
+      liveUntil = performance.now() + 450;
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+    document.addEventListener('animationstart', onAnim, true);
+    document.addEventListener('animationend', onAnim, true);
+    onCleanup(() => { document.removeEventListener('animationstart', onAnim, true); document.removeEventListener('animationend', onAnim, true); });
     // Safety net for anything the above misses.
     const id = window.setInterval(place, 1000);
     onCleanup(() => {
