@@ -242,7 +242,10 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
       const controller = focus?.isControllerMode() === true;
       // Collapsed rail: 44px thumbnails + 6px gaps + ~32px divider/margins, room for up to 4 before it scrolls.
       const railTabs = Math.min(tabs().length, 4);
-      const reserve = controller ? 0 : (collapsed() ? (railTabs ? railTabs * 50 + 32 : 0) : 190);
+      // Nav icons come first: the rail only takes the space they leave (at least one thumbnail), and scrolls past that.
+      const allButtonsHeight = topButtonCount * 50 - 6;
+      const railSpare = Math.max(82, availableSidebarTopButtonsHeight - allButtonsHeight);
+      const reserve = controller ? 0 : (collapsed() ? (railTabs ? Math.min(railTabs * 50 + 32, railSpare) : 0) : 190);
       const topButtonsVisible = Math.max(1, Math.min(Math.floor((availableSidebarTopButtonsHeight - reserve + 6 /* gap */) / (44 + 6 /* gap */)), topButtonCount));
 
       if (useMoreButton) {

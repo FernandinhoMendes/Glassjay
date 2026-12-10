@@ -82,3 +82,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Light mode pill: frosted white bar, subtle accent-tinted lens, selected item in accent.
 - Theme: new AMOLED option (dark styles on pure black, glass tint black, background glow at 22%).
 - AMOLED darker (no colour blobs, glow 8%, boot splash black via localStorage flag). Sidebar/pill buttons: no browser focus ring; keyboard focus shown as soft accent fill.
+- Collapsed sidebar: nav icons take priority; the tab rail uses only the leftover space (min one thumbnail) and scrolls.
