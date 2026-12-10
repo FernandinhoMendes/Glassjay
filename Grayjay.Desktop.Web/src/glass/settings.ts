@@ -32,6 +32,8 @@ export interface GlassSettings {
   keepSidebar: boolean;
   /** Browser-style video tabs (sidebar list, top-bar row with the pill, fullscreen panel). */
   tabs: boolean;
+  /** Interface language (glass/i18n). */
+  language: 'en' | 'pt-PT' | 'es';
 }
 
 export const ACCENTS = ['#FF453A', '#FF9F0A', '#30D158', '#64D2FF', '#0A84FF', '#BF5AF2', '#FF375F', '#019BE7'];
@@ -48,6 +50,7 @@ const DEFAULTS: GlassSettings = {
   layout: 'standard',
   keepSidebar: false,
   tabs: true,
+  language: 'en',
 };
 
 const KEY = 'glassAppearance';
@@ -94,6 +97,7 @@ function sanitize(raw: any): Partial<GlassSettings> {
   if (['standard', 'tv'].includes(raw.layout)) out.layout = raw.layout;
   if (typeof raw.keepSidebar === 'boolean') out.keepSidebar = raw.keepSidebar;
   if (typeof raw.tabs === 'boolean') out.tabs = raw.tabs;
+  if (['en', 'pt-PT', 'es'].includes(raw.language)) out.language = raw.language;
   return out;
 }
 

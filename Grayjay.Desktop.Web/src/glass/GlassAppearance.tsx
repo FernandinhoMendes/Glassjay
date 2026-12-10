@@ -119,6 +119,17 @@ const GlassAppearance: Component = () => {
         </div>
       </div>
 
+      <div class="ga-label ga-label-out">Language</div>
+      <div class="ga-card">
+        <div class="g-no-i18n">{/* language names stay in their own language */}
+        <Segmented<'en' | 'pt-PT' | 'es'> value={glass.language} onChange={(v) => setGlass('language', v)} options={[
+          { value: 'en', label: 'English' },
+          { value: 'pt-PT', label: 'Português' },
+          { value: 'es', label: 'Español' },
+        ]} />
+        </div>
+        <div class="ga-hint">Changes the app's own text. Video titles, channels and comments stay as they are.</div>
+      </div>
       <div class="ga-label ga-label-out">Theme</div>
       <div class="ga-card">
         <Segmented<ThemeMode> value={glass.theme} onChange={(v) => setGlass('theme', v)} options={[

@@ -2,6 +2,7 @@
 // colourful back here, glass just reads as grey.
 import { Component, Match, Show, Switch, createEffect, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
 import { glass } from './settings';
+import { useInterfaceLanguage } from './i18n';
 import { useVideo, VideoState } from '../contexts/VideoProvider';
 import './glass.css';
 import './light.css';
@@ -86,7 +87,7 @@ const ThumbMirror: Component<{ onCount: (n: number) => void }> = (props) => {
   onMount(() => {
     place();
     // Only page scrolls move thumbnails; sidebar/list scrolls don't need the glow redone every frame.
-    const onScroll = (e: Event) => { const t = e.target as Element | null; if (t === document || (t instanceof Element && t.closest('.root-content'))) wake(); };
+    const onScroll = (e: Event) => { const t = e.target as Element | null; if ((e.target as unknown) === document || (t instanceof Element && t.closest('.root-content'))) wake(); };
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     window.addEventListener('resize', wake);
     // React straight away when the page changes or a thumbnail loads (instead of waiting for the next check).
@@ -163,6 +164,7 @@ function dismissBootCover() {
 }
 
 const Backdrop: Component = () => {
+  useInterfaceLanguage();
   onMount(dismissBootCover);
   const video = useVideo();
   const [thumbCount, setThumbCount] = createSignal(0);
