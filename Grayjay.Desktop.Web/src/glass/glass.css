@@ -2858,3 +2858,12 @@ body:not([data-input-source="pointer"]) .g-pill-item:focus-visible { background:
 .g-stt { opacity: 0; transform: translateY(8px) scale(.85); pointer-events: none; transition: opacity .22s ease, transform .3s cubic-bezier(.3, 1.4, .5, 1); }
 .g-stt.g-stt-on { opacity: 1; transform: none; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .g-stt { transition: opacity .15s ease; transform: none; } }
+
+/* Settings scrolling: the content sits on the already-frosted window, so its own glass layers
+   (re-blurred every scroll frame) add cost but almost no look. Only the clarity preview keeps
+   its glass, and that pauses while scrolling. */
+.g-settings [class*="_settingsContainer_"] *:not(.ga-preview-bar),
+.g-settings [class*="_settingsContainer_"] *::before,
+.g-settings [class*="_settingsContainer_"] *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.g-settings.g-scrolling .ga-preview-bar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.g-settings [class*="_settingsContainer_"] [class*="_containerScroll_"] { will-change: scroll-position; }

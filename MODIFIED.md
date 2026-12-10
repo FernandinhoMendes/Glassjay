@@ -95,3 +95,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Scroll-to-top/bottom buttons stay mounted and animate: pop in (springy scale + rise), fade out.
 - Interface language (Settings > Appearance > Language: English / Português (Portugal) / Español). glass/i18n translates on-screen text (text nodes + placeholder/title/aria-label) by exact match against glass/i18n/words.ts (~560 entries incl. Grayjay's backend setting names), plus patterns for view/subscriber counts and 'x ago'. Instant switch, restores English; video titles/channels/comments untouched (.g-no-i18n opts out).
 - Settings window: smooth eased wheel scrolling (smoothWheel on .g-settings, covers the content and the side menu).
+- Settings scrolling perf: no backdrop-filter on content inside the settings window (it sits on the frosted window already); the clarity preview keeps its glass but pauses it while scrolling (.g-scrolling).
