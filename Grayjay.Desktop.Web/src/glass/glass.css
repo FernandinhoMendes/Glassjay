@@ -2844,3 +2844,12 @@ body:not([data-input-source="pointer"]) .g-pill-item:focus-visible { background:
 :root[data-glass-amoled="on"] .g-backdrop-layer,
 :root[data-glass-amoled="on"] .g-backdrop-video { opacity: .08 !important; }
 :root[data-glass-amoled="on"] .g-backdrop-shade { background: rgba(0,0,0,.75) !important; }
+
+/* Expanded sidebar: the tab list stays inside its area and scrolls, fading out above the bottom buttons. */
+.g-sb-fill { min-height: 0 !important; overflow: hidden !important; display: flex; flex-direction: column; }
+.g-sb-fill > [class*="_expandItems_"] { flex: 1 1 0; min-height: 0 !important; overflow: hidden !important; }
+.g-sb-fill .g-tabs:not(.g-tabs-compact) {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 28px), transparent);
+  padding-bottom: 24px;
+}

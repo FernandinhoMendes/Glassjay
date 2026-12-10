@@ -84,3 +84,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - AMOLED darker (no colour blobs, glow 8%, boot splash black via localStorage flag). Sidebar/pill buttons: no browser focus ring; keyboard focus shown as soft accent fill.
 - Collapsed sidebar: nav icons take priority; the tab rail uses only the leftover space (min one thumbnail) and scrolls.
 - Sidebar tab list (rail and expanded): smooth eased wheel scrolling, same as the top-bar row.
+- Expanded sidebar: tab list clipped to its area and scrolls, fading out above the bottom buttons instead of overlapping Buy Grayjay.
