@@ -59,7 +59,10 @@ export function smoothWheel(host: HTMLElement, opts: Opts = {}) {
     e.preventDefault();
     const delta = e.deltaMode === 1 ? main * 40 : e.deltaMode === 2 ? main * el.clientHeight : main;
     if (!frame || active !== el) { stop(); active = el; cur = get(el); target = cur; }
-    target = Math.max(0, Math.min(max(el), target + delta * stepMul));
+    // Short lists: one notch never moves more than a third of what's visible.
+    const view = x ? el.clientWidth : el.clientHeight;
+    const step = Math.sign(delta) * Math.min(Math.abs(delta * stepMul), Math.max(40, view * 0.34));
+    target = Math.max(0, Math.min(max(el), target + step));
     if (!frame) frame = requestAnimationFrame(tick);
   };
 

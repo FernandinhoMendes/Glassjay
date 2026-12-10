@@ -85,7 +85,9 @@ const ThumbMirror: Component<{ onCount: (n: number) => void }> = (props) => {
 
   onMount(() => {
     place();
-    document.addEventListener('scroll', wake, { capture: true, passive: true });
+    // Only page scrolls move thumbnails; sidebar/list scrolls don't need the glow redone every frame.
+    const onScroll = (e: Event) => { const t = e.target as Element | null; if (t === document || (t instanceof Element && t.closest('.root-content'))) wake(); };
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     window.addEventListener('resize', wake);
     // React straight away when the page changes or a thumbnail loads (instead of waiting for the next check).
     let pending = 0;
@@ -112,7 +114,7 @@ const ThumbMirror: Component<{ onCount: (n: number) => void }> = (props) => {
       document.removeEventListener('load', onLoad, true);
       window.clearInterval(id);
       cancelAnimationFrame(raf);
-      document.removeEventListener('scroll', wake, { capture: true } as any);
+      document.removeEventListener('scroll', onScroll, { capture: true } as any);
       window.removeEventListener('resize', wake);
     });
   });
