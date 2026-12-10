@@ -1,43 +1,61 @@
-// Glass build: eased wheel scrolling for a vertical list. Attach to a host element; wheel
-// events inside it glide the nearest scrolling element (between the target and the host)
-// towards a target instead of jumping per notch. Notches during a glide add to the target.
+// Glass build: eased wheel scrolling. Attach to a host element; wheel events inside it glide
+// the nearest scrolling element (between the target and the host) towards a target instead of
+// jumping per notch. Notches during a glide add to the same target.
+// Position is tracked as a float of our own: reading scrollTop back each frame rounds to device
+// pixels, which made the glide stall and snap (the "fast and jittery" feel).
 import { onCleanup } from 'solid-js';
 
-export function smoothWheel(host: HTMLElement, opts: { step?: number; ease?: number } = {}) {
-  const stepMul = opts.step ?? 0.55, ease = opts.ease ?? 0.14;
-  let target = 0, frame = 0, active: HTMLElement | undefined;
+type Opts = { axis?: 'x' | 'y'; step?: number; ease?: number };
+
+export function smoothWheel(host: HTMLElement, opts: Opts = {}) {
+  const h = host as HTMLElement & { __gSmooth?: boolean };
+  if (h.__gSmooth) return;           // never attach twice to the same element
+  h.__gSmooth = true;
+  const x = opts.axis === 'x';
+  const stepMul = opts.step ?? (x ? 1.2 : 0.6), ease = opts.ease ?? (x ? 0.18 : 0.16);
+  let target = 0, cur = 0, frame = 0, active: HTMLElement | undefined;
+
+  const get = (el: HTMLElement) => (x ? el.scrollLeft : el.scrollTop);
+  const set = (el: HTMLElement, v: number) => { if (x) el.scrollLeft = v; else el.scrollTop = v; };
+  const max = (el: HTMLElement) => (x ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight);
 
   const scrollerFor = (from: EventTarget | null): HTMLElement | undefined => {
     let el = from as HTMLElement | null;
     while (el) {
-      const oy = getComputedStyle(el).overflowY;
-      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) return el;
+      const st = getComputedStyle(el);
+      const o = x ? st.overflowX : st.overflowY;
+      if ((o === 'auto' || o === 'scroll') && max(el) > 1) return el;
       if (el === host) break;
       el = el.parentElement;
     }
     return undefined;
   };
 
-  const onWheel = (e: WheelEvent) => {
-    if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    const el = scrollerFor(e.target);
-    if (!el) return;
-    e.preventDefault();
-    const delta = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
-    if (!frame || active !== el) { cancelAnimationFrame(frame); frame = 0; active = el; target = el.scrollTop; }
-    target = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, target + delta * stepMul));
-    if (frame) return;
-    const tick = () => {
-      const d = target - el.scrollTop;
-      if (Math.abs(d) < 0.5) { el.scrollTop = target; frame = 0; return; }
-      const before = el.scrollTop;
-      el.scrollTop = before + d * ease;
-      if (el.scrollTop === before) { el.scrollTop = target; frame = 0; return; }
-      frame = requestAnimationFrame(tick);
-    };
+  const tick = () => {
+    const el = active;
+    if (!el) { frame = 0; return; }
+    // Someone else moved it (scrollbar drag, scroll-to-top): follow them and stop.
+    if (Math.abs(get(el) - cur) > 3) { frame = 0; return; }
+    const d = target - cur;
+    if (Math.abs(d) < 0.3) { cur = target; set(el, cur); frame = 0; return; }
+    cur += d * ease;
+    set(el, cur);
     frame = requestAnimationFrame(tick);
   };
 
+  const onWheel = (e: WheelEvent) => {
+    if (e.defaultPrevented || e.ctrlKey) return;
+    const main = x ? Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX : e.deltaY;
+    if (!x && Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const el = scrollerFor(e.target);
+    if (!el) return;
+    e.preventDefault();
+    const delta = e.deltaMode === 1 ? main * 40 : e.deltaMode === 2 ? main * el.clientHeight : main;
+    if (!frame || active !== el) { cancelAnimationFrame(frame); frame = 0; active = el; cur = get(el); target = cur; }
+    target = Math.max(0, Math.min(max(el), target + delta * stepMul));
+    if (!frame) frame = requestAnimationFrame(tick);
+  };
+
   host.addEventListener('wheel', onWheel, { passive: false });
-  onCleanup(() => { host.removeEventListener('wheel', onWheel); cancelAnimationFrame(frame); });
+  onCleanup(() => { host.removeEventListener('wheel', onWheel); cancelAnimationFrame(frame); h.__gSmooth = false; });
 }
