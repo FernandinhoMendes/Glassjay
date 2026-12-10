@@ -15,6 +15,8 @@ export interface ScrollContainerProps {
     scrollToTopButton?: boolean;
     scrollToBottomButton?: boolean;
     scrollSmooth?: boolean;
+    /** Glass build: show the scroll-to-top button only once scrolled to the end. */
+    scrollToTopAtEnd?: boolean;
     onScroll?: (e: Event) => void
 };
 
@@ -36,7 +38,7 @@ const ScrollContainer: Component<ScrollContainerProps> = (p) => {
         const clientHeight = scrollingElement.clientHeight;
 
         if (props.scrollToTopButton) {
-            setButtonVisible(scrollTop > 0);
+            setButtonVisible(props.scrollToTopAtEnd ? scrollTop > 0 && scrollHeight - scrollTop - clientHeight < 4 : scrollTop > 0);
         }
 
         if (props.scrollToBottomButton) {

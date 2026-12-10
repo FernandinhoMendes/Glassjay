@@ -446,7 +446,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
                   </Match>
                   <Match when={expandType$() == "subs"}>
                     <div style="height:100%;width:100%;min-height:0" ref={(el) => smoothWheel(el)}>
-                    <ScrollContainer ref={scrollContainerRef}>
+                    <ScrollContainer ref={scrollContainerRef} scrollToTopAtEnd>
                       <FlexibleArrayList outerContainerRef={scrollContainerRef} 
                         items={subscriptions$()}
                         builder={(_, item$) => 
