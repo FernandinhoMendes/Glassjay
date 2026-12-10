@@ -2541,3 +2541,23 @@ div[class*="_loader_"]:not([style*="--size"]) { border-color: var(--g-accent) tr
 /* Source logo in the middle: its own colours, softly. */
 img[class*="_placeholderIcon_"] { opacity: .5 !important; filter: saturate(.85) !important; }
 :root[data-glass-theme="light"] img[class*="_placeholderIcon_"] { filter: saturate(.85) !important; opacity: .55 !important; }
+
+/* Solid icon buttons (⋯ on cards, scroll-to-top, ...): glass circles instead of Grayjay's #212122. */
+[class*="_container_"][class*="_solid_"]:not(.g-player-slot *, [class*="_videoPlayer"] *, [class*="_minimized_"] *) {
+  --ib-bg: rgba(var(--g-base), calc(var(--g-fill-alpha) + .12));
+  box-shadow: inset 0 0 0 1px var(--g-hair), var(--g-edge);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
+}
+:root[data-glass-theme="light"] [class*="_container_"][class*="_solid_"]:not(.g-player-slot *, [class*="_videoPlayer"] *, [class*="_minimized_"] *) {
+  --ib-bg: rgba(255, 255, 255, .7);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.07), 0 2px 8px rgba(30,40,70,.10);
+}
+:root[data-glass-theme="light"] [class*="_container_"][class*="_ghost_"]:not(.g-player-slot *, [class*="_videoPlayer"] *, [class*="_minimized_"] *) { --ib-bg: rgba(0, 0, 0, .05); }
+
+/* Light mode: pop-up menus (⋯ on cards) are light glass; the player's own menus stay dark. */
+:root[data-glass-theme="light"] body > div > [class*="_menu_"] {
+  background: rgba(246, 248, 252, .92) !important;
+  box-shadow: var(--g-shadow), inset 0 0 0 1px rgba(0,0,0,.06) !important;
+}
+:root[data-glass-theme="light"] body > div > [class*="_menu_"] [class*="_separator_"] { background: rgba(0,0,0,.08) !important; }
+:root[data-glass-theme="light"] body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"]):hover { background-color: rgba(0,0,0,.06) !important; }
