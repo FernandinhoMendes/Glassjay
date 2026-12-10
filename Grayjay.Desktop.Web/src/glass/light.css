@@ -304,6 +304,8 @@
 :root[data-glass-theme="light"] .g-settings .g-set-desc:not(.g-player-slot *, [class*="_videoPlayer"] *, [class*="_minimized_"] *) { color: var(--g-text-dim) !important; }
 :root[data-glass-theme="light"] .g-settings .g-set-rows [class*="_descriptor_"] [class*="_description_"]:not(.g-player-slot *, [class*="_videoPlayer"] *, [class*="_minimized_"] *) { color: var(--g-text-dim) !important; }
 :root[data-glass-theme="light"] .g-settings .g-set-rows .g-set-head:not(.g-player-slot *, [class*="_videoPlayer"] *, [class*="_minimized_"] *) { color: var(--g-text-dim) !important; }
+:root[data-glass-theme="light"] [class*="_videoPlayer"]:not(.g-player-slot *, [class*="_videoPlayer"] *, [class*="_minimized_"] *),
+:root[data-glass-theme="light"] [class*="_minimized_"]):not(.g-player-slot *, [class*="_videoPlayer"] *, [class*="_minimized_"] *) { color: var(--g-text) !important; }
 
 /* overlays/OverlayDialog/index.module.css */
 :root[data-glass-theme="light"] [class*="_title_"]:not(.g-player-slot *, [class*="_videoPlayer"] *, [class*="_minimized_"] *) { color: var(--g-text) !important; }

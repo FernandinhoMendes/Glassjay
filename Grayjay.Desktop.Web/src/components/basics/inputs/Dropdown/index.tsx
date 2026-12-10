@@ -1,4 +1,5 @@
 import { Component, createSignal, onCleanup, Show, Index, JSX, createMemo } from "solid-js";
+import { Portal } from "solid-js/web";
 import styles from './index.module.css';
 import { AnchorStyle } from "../../../../utility/Anchor";
 import chevDown from "../../../../assets/icons/icon_chrevron_down.svg"
@@ -61,16 +62,32 @@ const Dropdown: Component<DropdownProps> = (props) => {
 
     // Glass build: open upwards when the list would not fit below (above the floating pill, if
     // there is one, else the window bottom) and there is more room above.
-    const [autoUp$, setAutoUp] = createSignal(false);
+    // The list is drawn in the page's top layer (Portal) at the button's position, so scrolling
+    // panels and sticky bars can't clip or cover it. It opens downwards unless there is more
+    // room above, and is capped to the room it has (above the floating pill, if any).
+    const [floatStyle$, setFloatStyle] = createSignal<JSX.CSSProperties>({});
     function pickDirection() {
         if (!selectElement) return;
         const r = selectElement.getBoundingClientRect();
         const pill = document.querySelector('.g-pill') as HTMLElement | null;
         const bottomLimit = (pill && pill.offsetParent !== null ? pill.getBoundingClientRect().top : window.innerHeight) - 8;
         const needed = Math.min(props.options.length * 48 + 24, 360);
-        const below = bottomLimit - r.bottom, above = r.top - 8;
-        setAutoUp(below < needed && above > below);
+        const below = bottomLimit - r.bottom - 6, above = r.top - 8 - 6;
+        const up = props.direction === "up" || (props.direction !== "down" && below < needed && above > below);
+        const room = Math.max(120, Math.min(360, up ? above : below));
+        const width = Math.max(r.width, 240);
+        const left = Math.max(8, Math.min(r.right - width, window.innerWidth - width - 8));
+        setFloatStyle({
+            position: "fixed", left: `${left}px`, right: "auto", width: `${width}px`, "max-height": `${room}px`,
+            top: up ? "auto" : `${r.bottom + 6}px`,
+            bottom: up ? `${window.innerHeight - r.top + 6}px` : "auto",
+            "z-index": 100000
+        });
     }
+    const onScrollOrResize = () => { if (showOptions$().show) pickDirection(); };
+    window.addEventListener("scroll", onScrollOrResize, true);
+    window.addEventListener("resize", onScrollOrResize);
+    onCleanup(() => { window.removeEventListener("scroll", onScrollOrResize, true); window.removeEventListener("resize", onScrollOrResize); });
 
     function open(inputSource: InputSource) {
         pickDirection();
@@ -116,6 +133,7 @@ const Dropdown: Component<DropdownProps> = (props) => {
     return (
         <div
             class={styles.selectContainer}
+            classList={{ "g-dd-open": showOptions$().show }}
             onClick={() => toggle("pointer")}
             style={props.style}
             use:focusable={{
@@ -143,11 +161,14 @@ const Dropdown: Component<DropdownProps> = (props) => {
             </div>
 
             <Show when={showOptions$().show}>
+              <Portal>
                 <div
                     classList={{
                         [styles.optionsContainer]: true,
-                        [styles.upwards]: props.direction === "up" || (props.direction === undefined && autoUp$())
+                        "g-dd-float": true
                     }}
+                    style={floatStyle$()}
+                    onClick={(e) => e.stopPropagation()}
                     ref={optionsElement}
                     use:focusScope={{
                         id: "dropdown",
@@ -183,6 +204,7 @@ const Dropdown: Component<DropdownProps> = (props) => {
                         )}
                     </Index>
                 </div>
+              </Portal>
             </Show>
         </div>
     );

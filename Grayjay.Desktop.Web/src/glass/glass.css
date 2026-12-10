@@ -2593,3 +2593,22 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
   background-color: rgba(16, 19, 26, .16) !important; box-shadow: inset 0 1px 2px rgba(0,0,0,.08);
 }
 :root[data-glass-theme="light"] [class*="_toggle_"] > [class*="_thumb_"] { box-shadow: 0 1px 3px rgba(0,0,0,.25), 0 0 0 .5px rgba(0,0,0,.06); }
+
+/* Dropdown lists now float in the page's top layer (.g-dd-float), outside their button. */
+.g-dd-float {
+  background: rgba(16, 19, 30, .78) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.6) !important; backdrop-filter: blur(28px) saturate(1.6) !important;
+  border: 1px solid rgba(255,255,255,.14) !important; border-radius: 22px !important; padding: 6px !important;
+  box-shadow: 0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12) !important;
+  box-sizing: border-box; overflow-y: auto;
+  animation: g-menu-pop .2s cubic-bezier(.2, 1.4, .4, 1);
+}
+:root[data-glass-theme="light"] .g-dd-float {
+  background: linear-gradient(155deg, rgba(255,255,255,.8), rgba(255,255,255,.45)), rgba(246,248,252,.5) !important;
+  border: 1px solid rgba(255,255,255,.85) !important;
+  box-shadow: 0 24px 60px rgba(30,40,70,.18), inset 0 1px 0 #fff !important;
+}
+:root[data-glass-theme="light"] .g-dd-float [class*="_option_"]:hover { background: rgba(0,0,0,.06) !important; }
+.g-settings [class*="_selectContainer_"].g-dd-open {
+  background: var(--lg-fill), rgba(var(--g-accent-rgb), .22) !important; box-shadow: var(--lg-rim) !important; border-radius: 999px !important;
+}

@@ -59,3 +59,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Buttons (Grayjay Button with --btn-bg): label centred with inline-flex (fixed glass heights left it low, e.g. source page Logout/Import).
 - Light mode: off toggles have a grey track and a shadowed knob.
 - Dropdowns open upwards when the list would not fit below (above the floating pill or the window bottom) and there is more room above.
+- Dropdown lists render in a Portal (.g-dd-float, position fixed at the button): open down or up by available room (above the floating pill), height capped with scrolling, follow scroll/resize; no longer clipped or covered by panels. Open button gets .g-dd-open.
