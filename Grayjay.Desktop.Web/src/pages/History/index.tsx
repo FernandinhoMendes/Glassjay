@@ -1,4 +1,4 @@
-import { openInTab } from '../../glass/tabs';
+import { openInTab, tabsEnabled } from '../../glass/tabs';
 import iconNewTab from '../../glass/icon_new_tab.svg';
 import { createResource, type Component, createSignal, onMount, createMemo, createEffect, untrack, batch, Match, Switch, Show, on } from 'solid-js';
 import { useVideo, VideoState } from '../../contexts/VideoProvider';
@@ -130,7 +130,7 @@ const HistoryPage: Component = () => {
       return {
           title: "",
           items: [
-            new MenuItemButton("Open in new tab", iconNewTab, undefined, () => { setShow(false); openInTab(content.video); }),
+            ...(tabsEnabled() ? [new MenuItemButton("Open in new tab", iconNewTab, undefined, () => { setShow(false); openInTab(content.video); })] : []),
             new MenuItemButton("Add to queue", iconQueue, undefined, () => {
               setShow(false);
               video?.actions.addToQueue(content.video);

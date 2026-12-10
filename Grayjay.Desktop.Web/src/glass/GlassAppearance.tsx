@@ -99,6 +99,11 @@ const GlassAppearance: Component = () => {
             <div class="ga-toggle-wrap" use:focusable={{ onPress: () => setGlass('keepSidebar', !glass.keepSidebar) }}><Toggle value={glass.keepSidebar} onToggle={(v) => setGlass('keepSidebar', v)} /></div>
           </Row>
         </Show>
+        <Row inline title="Tabs" description={glass.nav === 'pill'
+          ? 'Browser-style tabs for videos, shown in the top bar and in fullscreen. Open one with middle-click or ⋯ → Open in new tab. Turning this off hides them; your tabs are kept.'
+          : 'Browser-style tabs for videos, shown in the sidebar and in fullscreen. Open one with middle-click or ⋯ → Open in new tab. Turning this off hides them; your tabs are kept.'}>
+          <div class="ga-toggle-wrap" use:focusable={{ onPress: () => setGlass('tabs', !glass.tabs) }}><Toggle value={glass.tabs} onToggle={(v) => setGlass('tabs', v)} /></div>
+        </Row>
       </div>
 
       <div class="ga-label ga-label-out">Layout</div>

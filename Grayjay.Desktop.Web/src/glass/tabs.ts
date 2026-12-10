@@ -5,6 +5,7 @@ import { createSignal } from 'solid-js';
 import { Backend } from '../backend/Backend';
 import { SettingsBackend } from '../backend/SettingsBackend';
 import { IPlatformVideo } from '../backend/models/content/IPlatformVideo';
+import { glass } from './settings';
 
 const KEY = 'glassTabs';
 
@@ -31,9 +32,12 @@ function slim(v: IPlatformVideo): IPlatformVideo {
   return { id, name, url, backendUrl, thumbnails, author, duration, datetime, contentType, isLive, viewCount } as any;
 }
 
+/** The Appearance setting "Tabs": when off, nothing shows tabs or adds to them (saved tabs are kept). */
+export const tabsEnabled = () => glass.tabs;
+
 export function openInTab(v: IPlatformVideo | undefined) {
   const url = tabUrl(v);
-  if (!v || !url) return;
+  if (!v || !url || !glass.tabs) return;
   if (!tabs().some(t => tabUrl(t) === url)) setTabs([...tabs(), slim(v)]);
   setLastAdded({ url, at: Date.now() });
 }

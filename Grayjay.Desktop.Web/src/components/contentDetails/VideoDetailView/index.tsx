@@ -2098,7 +2098,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                                 <img src={ic_close} class={styles.close} alt="close" onClick={onClose} onDblClick={(e) => e.stopPropagation()} />
                             </Show>
                             {/* Glass tabs: inside the player, because only the player is drawn in fullscreen. */}
-                            <Show when={video?.state() === VideoState.Fullscreen}>
+                            <Show when={video?.state() === VideoState.Fullscreen && glass.tabs}>
                                 <FullscreenTabs />
                             </Show>
                             <Show when={isMinimized()}>

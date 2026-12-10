@@ -41,7 +41,9 @@ import { focusScope } from '../../../focusScope'; void focusScope;
 import { focusable } from "../../../focusable"; void focusable;
 import { useFocus } from '../../../FocusProvider';
 import SideBarTabs from '../../../glass/SideBarTabs';
-import { tabs, lastAdded } from '../../../glass/tabs';
+import { tabs as allTabs, lastAdded, tabsEnabled } from '../../../glass/tabs';
+// Glass: with the Tabs setting off the sidebar behaves as if there are none.
+const tabs = () => (tabsEnabled() ? allTabs() : []);
 
 export interface SideBarProps {
   alwaysMinimized?: boolean;
@@ -113,7 +115,8 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
   const [expand$, setExpand] = createSignal(true);
   const [expandType$, setExpandType] = createSignal("subs");
   // Glass: the section under the buttons shows either the tabs or the subscriptions.
-  const [section$, setSectionSignal] = createSignal<'tabs' | 'subs'>(localStorage.getItem('glassSidebarSection') === 'subs' ? 'subs' : 'tabs');
+  const [savedSection$, setSectionSignal] = createSignal<'tabs' | 'subs'>(localStorage.getItem('glassSidebarSection') === 'subs' ? 'subs' : 'tabs');
+  const section$ = () => (tabsEnabled() ? savedSection$() : 'subs');
   const setSection = (s: 'tabs' | 'subs') => { setSectionSignal(s); try { localStorage.setItem('glassSidebarSection', s); } catch { } };
   createEffect(on(lastAdded, (a) => { if (a) setSection('tabs'); }, { defer: true }));
   createEffect(() => setExpandType(section$() === 'subs' ? 'subs' : 'none'));
@@ -277,7 +280,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
   };
   createEffect(on(topButtons$, () => handleResize()));
   createEffect(on(bottomButtons$, () => handleResize()));
-  createEffect(on([collapsed, () => tabs().length], () => handleResize(), { defer: true }));
+  createEffect(on([collapsed, () => tabs().length, tabsEnabled], () => handleResize(), { defer: true }));
 
   onMount(() => {
     window.addEventListener('resize', handleResize);
@@ -423,12 +426,14 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
           </Show>
         }>
           <div class={styles.buttonListFill + " g-sb-fill"}>
+            <Show when={tabsEnabled()}>
             <div class="g-sb-switch" role="tablist">
               <div role="tab" classList={{ 'g-sb-switch-on': section$() === 'tabs' }} onClick={() => setSection('tabs')}>
                 Tabs<Show when={tabs().length}><span class="g-sb-count">{tabs().length}</span></Show>
               </div>
               <div role="tab" classList={{ 'g-sb-switch-on': section$() === 'subs' }} onClick={() => setSection('subs')}>Subscriptions</div>
             </div>
+            </Show>
             <Show when={expand$()}>
               <div class={styles.expandItems}>
                 <Switch>

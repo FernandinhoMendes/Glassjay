@@ -59,7 +59,7 @@ const NavigationBar: Component<NavigationBarProps> = (props) => {
       </Show>
 
       {/* Glass build: with the floating pill there is no sidebar, so the tabs sit in the top bar. */}
-      <Show when={glass.nav === 'pill' && focus?.isControllerMode() !== true} fallback={<div style={{"flex-grow": 1}}></div>}>
+      <Show when={glass.nav === 'pill' && glass.tabs && focus?.isControllerMode() !== true} fallback={<div style={{"flex-grow": 1}}></div>}>
         <div class="g-topbar-tabs"><SideBarTabs row /></div>
       </Show>
       <Show when={props.childrenAfter}>

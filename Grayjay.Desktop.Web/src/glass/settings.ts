@@ -30,6 +30,8 @@ export interface GlassSettings {
   layout: LayoutMode;
   /** Keep the full sidebar docked next to a playing video instead of hiding it. */
   keepSidebar: boolean;
+  /** Browser-style video tabs (sidebar list, top-bar row with the pill, fullscreen panel). */
+  tabs: boolean;
 }
 
 export const ACCENTS = ['#FF453A', '#FF9F0A', '#30D158', '#64D2FF', '#0A84FF', '#BF5AF2', '#FF375F', '#019BE7'];
@@ -45,6 +47,7 @@ const DEFAULTS: GlassSettings = {
   ambient: true,
   layout: 'standard',
   keepSidebar: false,
+  tabs: true,
 };
 
 const KEY = 'glassAppearance';
@@ -90,6 +93,7 @@ function sanitize(raw: any): Partial<GlassSettings> {
   if (typeof raw.ambient === 'boolean') out.ambient = raw.ambient;
   if (['standard', 'tv'].includes(raw.layout)) out.layout = raw.layout;
   if (typeof raw.keepSidebar === 'boolean') out.keepSidebar = raw.keepSidebar;
+  if (typeof raw.tabs === 'boolean') out.tabs = raw.tabs;
   return out;
 }
 

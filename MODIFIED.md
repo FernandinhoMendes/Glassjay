@@ -49,3 +49,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Sidebar icon hover: the glow copy now lines up with the icon (its wrapper was stretched to the button height, so the copy sat ~4px lower and looked like a duplicate).
 - Floating pill: tabs show as a row of chips in the top bar, right of the search (SideBarTabs row mode in NavigationBar; wheel scrolls sideways, drag to reorder or drop a video in; search keeps at least 260px).
 - Top-bar tab row: mouse-wheel scrolling eases to its target (requestAnimationFrame) instead of jumping per notch.
+- Appearance > Navigation > Tabs (on by default): off hides the sidebar tabs/rail, the pill top-bar row, the fullscreen panel, the Open in new tab menu entries and middle-click; saved tabs are kept (glass.tabs, tabsEnabled() in glass/tabs.ts).
