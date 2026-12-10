@@ -61,3 +61,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Dropdowns open upwards when the list would not fit below (above the floating pill or the window bottom) and there is more room above.
 - Dropdown lists render in a Portal (.g-dd-float, position fixed at the button): open down or up by available room (above the floating pill), height capped with scrolling, follow scroll/resize; no longer clipped or covered by panels. Open button gets .g-dd-open.
 - Focused buttons (TV/controller) keep a readable label (white; dark in light mode) instead of Grayjay's #141414.
+- Source page: 10px room above the first button so the TV focus glow isn't clipped.

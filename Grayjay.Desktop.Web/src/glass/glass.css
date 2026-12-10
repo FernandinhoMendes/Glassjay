@@ -2619,3 +2619,6 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
 [class*="_container_"][style*="--btn-bg"]:is(:focus, :focus-visible) * { color: #fff !important; }
 :root[data-glass-theme="light"] [class*="_container_"][style*="--btn-bg"]:not([style*="--btn-bg: #019BE7" i]):is(:focus, :focus-visible),
 :root[data-glass-theme="light"] [class*="_container_"][style*="--btn-bg"]:not([style*="--btn-bg: #019BE7" i]):is(:focus, :focus-visible) * { color: var(--g-text) !important; }
+
+/* Source page: room above the first button so its TV focus glow isn't clipped by the panel edge. */
+[class*="_panelRight_"] [class*="_settings_"] { padding-top: 10px; box-sizing: border-box; }
