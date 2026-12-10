@@ -72,3 +72,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Downloads grid: minimum card width 420px (was 300), so cards are bigger and fill the page down to the pill.
 - Playlist page item menu: added 'Watch later' (not shown on the Watch Later page itself).
 - Playlists page: no Watch Later row with the floating pill (it has its own Watch Later button).
+- Settings compact pass: smaller headings and menu items, 34px swatches, slimmer clarity preview and slider, tighter cards and rows; same look and layout.

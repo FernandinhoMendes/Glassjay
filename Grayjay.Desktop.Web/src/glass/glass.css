@@ -2686,3 +2686,37 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
   position: static !important; display: flex; gap: 16px; margin-left: auto !important;
 }
 [class*="_storageContainer_"] [class*="_storageIndicator_"] { margin-top: 12px !important; }
+
+/* ===== Settings, compact pass: same look and layout, less bulk. ===== */
+.g-settings [class*="_settingsMenu_"] h1 { font-size: 24px !important; margin: 0 10px 10px !important; }
+.g-settings [class*="_settingsMenuItem_"] { height: 36px !important; min-height: 36px; margin: 1px 0; font-size: 14.5px !important; padding-left: 14px !important; }
+.g-settings [class*="_bottomMenu_"] [class*="_advanced_"] > div:first-child { font-size: 14px !important; }
+.g-settings [class*="_bottomMenu_"] > div[style*="margin-top"] > * { height: 40px !important; min-height: 0 !important; }
+.ga-h { font-size: 26px; margin: 4px 0 12px; }
+.ga-card { padding: 16px 18px 14px; }
+.ga-label { font-size: 13.5px; margin: 0 0 10px 2px; }
+.ga-label-out { margin: 20px 0 8px 6px; font-size: 16px; }
+.ga-hint { font-size: 12.5px; margin: 8px 4px 0; }
+.ga-swatches { gap: 8px; margin-bottom: 16px; }
+.ga-swatch { width: 34px; height: 34px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 10px rgba(0,0,0,.3); }
+.ga-swatch svg { width: 16px; height: 16px; }
+.ga-swatch-on { outline-width: 2px; outline-offset: 2px; }
+.ga-row { margin: 4px 0 8px; gap: 2px; }
+.ga-row-inline { margin-top: 12px; gap: 14px; }
+.ga-row-title { font-size: 16px; }
+.ga-row-desc { font-size: 13px; line-height: 1.4; }
+.ga-preview { padding: 12px 16px; margin: 4px 0 10px; border-radius: 18px; }
+.ga-preview-bar { height: 42px; padding: 0 16px; gap: 10px; font-size: 16px; }
+.ga-preview-bar img { width: 20px; height: 20px; }
+.ga-slider input[type=range] { height: 24px; }
+.ga-slider input[type=range]::-webkit-slider-runnable-track { height: 6px; }
+.ga-slider input[type=range]::-webkit-slider-thumb { width: 40px; height: 24px; margin-top: -9px; }
+.ga-ticks { top: 14px; left: 12px; right: 12px; }
+.ga-slider-ends { font-size: 12.5px; margin-top: 4px; }
+.ga-seg-item { padding-top: 8px !important; padding-bottom: 8px !important; font-size: 14px; }
+.g-settings .g-set-group { padding: 0 0 18px !important; }
+.g-settings .g-set-head { font-size: 18px !important; margin: 0 6px 4px; }
+.g-settings .g-set-desc { font-size: 12.5px !important; margin: 0 6px 8px !important; }
+.g-settings .g-set-rows > :not(:empty) > * { padding-top: 10px !important; padding-bottom: 10px !important; }
+.g-settings .g-set-rows [class*="_title_"] { font-size: 15px !important; line-height: 20px !important; }
+.g-settings .g-set-rows [class*="_descriptor_"] [class*="_description_"] { font-size: 12.5px !important; }
