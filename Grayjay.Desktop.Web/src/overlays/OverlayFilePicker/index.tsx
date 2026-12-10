@@ -468,7 +468,7 @@ const OverlayFilePicker: Component<OverlayFilePickerProps> = (props) => {
     <div class={styles.root} onMouseDown={() => dismiss()} use:focusScope={{
         initialMode: 'trap'
     }}>
-      <div class={styles.dialog} onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()}>
+      <div class={styles.dialog + " g-fp"} onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()}>
         <div class={styles.dialogHeader}>
           <div class={styles.titleRow}>
             <div class={styles.dialogTitle}>{isSaveMode() ? 'Save' : 'Open'}</div>

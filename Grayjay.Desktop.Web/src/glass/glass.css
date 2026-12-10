@@ -2633,3 +2633,35 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
 .g-ctrl-hints [class*="_buttonImage_"] { border-radius: 999px !important; min-width: 22px; padding: 3px 8px !important; font-weight: 700; font-size: 12px; }
 :root[data-glass-nav="pill"] .g-ctrl-hints { position: relative; z-index: 51; transform: translateY(-104px); }
 :root[data-glass-nav="pill"][data-glass-video="max"] .g-ctrl-hints { transform: translateY(-84px); }
+
+/* File picker (Save / Open): same Explorer layout, glass materials. The panes let the dialog's
+   glass through; address bar and search are glass pills; rows are soft capsules. */
+.g-fp [class*="_sidebar_"], .g-fp [class*="_main_"] { background: transparent !important; }
+.g-fp [class*="_sidebar_"] { border-right: 1px solid var(--g-hair) !important; }
+.g-fp [class*="_dialogHeader_"], .g-fp [class*="_tableHeader_"], .g-fp [class*="_footer_"] { border-color: var(--g-hair) !important; }
+.g-fp [class*="_breadcrumb_"], .g-fp [class*="_search_"], .g-fp [class*="_input_"], .g-fp select[class*="_select_"] {
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + .15)) !important;
+  border: 1px solid var(--g-outline-color) !important; border-radius: 999px !important;
+  box-shadow: var(--g-edge);
+}
+.g-fp [class*="_breadcrumb_"] { padding: 0 14px !important; }
+.g-fp [class*="_crumb_"] { border-radius: 999px !important; padding: 3px 8px; }
+.g-fp [class*="_crumb_"]:hover, .g-fp [class*="_crumb_"][class*="_active_"] { background: rgba(255,255,255,.08) !important; border-color: transparent !important; }
+.g-fp [class*="_navItem_"] { border-radius: 999px !important; border-color: transparent !important; }
+.g-fp [class*="_navItem_"]:hover { background: rgba(255,255,255,.06) !important; }
+.g-fp [class*="_navItem_"][class*="_active_"] { background: rgba(var(--g-accent-rgb), .16) !important; box-shadow: inset 0 0 0 1px rgba(var(--g-accent-rgb), .35); }
+.g-fp [class*="_row_"] { border-radius: 12px; margin: 1px 8px; }
+.g-fp [class*="_row_"]:hover { background: rgba(255,255,255,.06) !important; }
+.g-fp [class*="_row_"][class*="_selected_"] { background: rgba(var(--g-accent-rgb), .18) !important; outline: 1px solid rgba(var(--g-accent-rgb), .4) !important; }
+.g-fp [class*="_btn_"] {
+  border-radius: 999px !important; padding: 0 20px !important;
+  background: rgba(255,255,255,.08) !important; border: 1px solid var(--g-outline-color) !important; color: var(--g-text) !important;
+}
+.g-fp [class*="_btn_"]:hover { background: rgba(255,255,255,.14) !important; }
+.g-fp [class*="_btnPrimary_"] {
+  background: var(--g-accent) !important; border-color: transparent !important; color: #fff !important;
+  box-shadow: 0 6px 18px rgba(var(--g-accent-rgb), .35), inset 0 1px 0 rgba(255,255,255,.25) !important;
+}
+.g-fp [class*="_btnPrimary_"]:hover { filter: brightness(1.1); }
+:root[data-glass-theme="light"] .g-fp :is([class*="_crumb_"]:hover, [class*="_crumb_"][class*="_active_"], [class*="_navItem_"]:hover, [class*="_row_"]:hover) { background: rgba(0,0,0,.05) !important; }
+:root[data-glass-theme="light"] .g-fp [class*="_btn_"]:not([class*="_btnPrimary_"]) { background: rgba(255,255,255,.7) !important; }
