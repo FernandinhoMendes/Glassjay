@@ -1,3 +1,5 @@
+import { sidebarOpen } from '../../../glass/layoutState';
+import { glass } from '../../../glass/settings';
 import { Component, createSignal, createMemo, Show, Switch, Match, batch, createEffect, onCleanup, onMount, Accessor } from "solid-js";
 import styles from './index.module.css';
 import { Pager } from "../../../backend/models/pagers/Pager";
@@ -269,7 +271,7 @@ const ContentGrid: Component<ContentGridProps> = (props) => {
                     addedItems={props.pager?.addedFilteredItemsEvent}
                     modifiedItems={props.pager?.modifiedFilteredItemsEvent}
                     removedItems={props.pager?.removedFilteredItemsEvent}
-                    itemWidth={300}
+                    itemWidth={sidebarOpen() && glass.nav !== 'pill' ? 340 : 300}
                     overscan={2}
                     calculateHeight={(width) => {
                         const aspectRatio = 16 / 9;

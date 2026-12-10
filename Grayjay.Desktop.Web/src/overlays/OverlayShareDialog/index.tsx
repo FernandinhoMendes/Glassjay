@@ -38,7 +38,7 @@ const OverlayShareDialog: Component<OverlayShareDialogProps> = (props: OverlaySh
       }, 800);
     }
     return (
-      <div class={styles.container} use:focusScope={{
+      <div class={styles.container + " g-share"} use:focusScope={{
           initialMode: 'trap'
       }} onClick={(ev) => ev.stopPropagation()} onMouseDown={(ev) => ev.stopPropagation()}> 
         <div class={styles.dialogHeader}>
@@ -53,7 +53,7 @@ const OverlayShareDialog: Component<OverlayShareDialogProps> = (props: OverlaySh
           </div>
         </div>
           <div style="position: relative;">
-            <div class={styles.copyText}>{props.text}</div>
+            <div class={styles.copyText} onClick={copyText} title="Click to copy">{props.text}</div>
             <Button text='Copy' onClick={copyText} style={{"margin-top": "10px", "width": "100%"}} focusableOpts={{ onPress: copyText, onBack: () => (UIOverlay.dismiss(), true) }}></Button>
             <div class={styles.copyLabel} classList={{[styles.visible]: didCopy$()}}>
               Copied to clipboard

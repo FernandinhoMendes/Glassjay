@@ -29,6 +29,12 @@ import LoaderGameExamplePage from './pages/LoaderGameExamplePage';
 import { FocusProvider } from './FocusProvider';
 import { focusScope } from './focusScope';import ControllerOverlay from './components/ControllerOverlay';
  void focusScope;
+// Glass skin (personal modified build)
+import Backdrop from './glass/Backdrop';
+import GlassDefs from './glass/GlassDefs';
+import GlassNav from './glass/GlassNav';
+import { startGlass } from './glass/settings';
+startGlass();
 
 const HomePage = lazy(() => import('./pages/Home'));
 const SubscriptionsPage = lazy(() => import('./pages/Subscriptions'));
@@ -116,9 +122,13 @@ const App: Component<RouteSectionProps> = (props) => {
       }
     }
 
-    return <div class="root-container" use:focusScope={{ id: 'root-container' }}>
+    return <>
+    <GlassDefs />
+    <Backdrop />
+    <div class="root-container" use:focusScope={{ id: 'root-container' }}>
       <CastingProvider>
         <SideBar />
+        <GlassNav />
           <Show when={useVideo()?.state() !== VideoState.Maximized && useVideo()?.state() !== VideoState.Fullscreen}>
             <div class="root-content">
               {props.children}
@@ -140,7 +150,8 @@ const App: Component<RouteSectionProps> = (props) => {
       <div style="position: absolute; bottom: 8px; right: 20px; z-index: 5;">
         <ControllerOverlay />
       </div>
-    </div>;
+    </div>
+    </>;
   };
 
   return <>  

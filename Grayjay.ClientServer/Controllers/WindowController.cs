@@ -1,4 +1,4 @@
-﻿using Grayjay.ClientServer.States;
+using Grayjay.ClientServer.States;
 using Grayjay.Desktop.POC;
 using Grayjay.Desktop.POC.Port.States;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -60,6 +60,19 @@ namespace Grayjay.ClientServer.Controllers
                 StateWindow.RemoveState(id);
         }
 
+        // Glass build: TV layout page zoom (1 = normal).
+        [HttpGet]
+        public async Task<bool> SetZoom(double zoom)
+        {
+            if (double.IsNaN(zoom)) return false;
+            zoom = Math.Clamp(zoom, 0.5, 3.0);
+            foreach (var w in GrayjayServer.Instance.AppWindows)
+            {
+                try { await w.SetZoomAsync(zoom); }
+                catch (Exception e) { Logger.e(nameof(WindowController), "Failed to set zoom.", e); }
+            }
+            return true;
+        }
         [HttpGet]
         public async Task<bool> Delay(int ms)
         {

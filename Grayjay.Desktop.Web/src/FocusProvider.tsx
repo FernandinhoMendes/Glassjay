@@ -1575,17 +1575,40 @@ export function FocusProvider(props: { children: JSX.Element }) {
 
     const padState: PadState = { pressed: new Set() };
 
+    let lastPollAt = performance.now();
+    function mergePads(pads: Gamepad[]): { axes: number[]; buttons: { pressed: boolean }[] } {
+        // Use the stick that is pushed furthest, and treat a button as pressed if any pad presses it.
+        let best = pads[0];
+        let bestMag = -1;
+        for (const p of pads) {
+            const m = Math.max(Math.abs(p.axes[0] ?? 0), Math.abs(p.axes[1] ?? 0));
+            if (m > bestMag) { bestMag = m; best = p; }
+        }
+        const count = Math.max(...pads.map(p => p.buttons.length));
+        const buttons = Array.from({ length: count }, (_, i) => ({ pressed: pads.some(p => p.buttons[i]?.pressed) }));
+        return { axes: [best.axes[0] ?? 0, best.axes[1] ?? 0], buttons };
+    }
+
     function pollGamepads(ts: number) {
         if (!running) return;
+        lastPollAt = performance.now();
+        try { pollGamepadsInner(ts); }
+        catch (e) { console.error('gamepad poll failed', e); resetPadState(); }
+        if (running) raf = requestAnimationFrame(pollGamepads);
+    }
 
-        if (!document.hasFocus() || document.visibilityState === 'hidden') {
+    function pollGamepadsInner(ts: number) {
+        // Glass build: only skip while the window is hidden. document.hasFocus() can stay false in CEF after the
+        // Steam overlay or another native window took focus, which used to leave the controller dead.
+        if (document.visibilityState === 'hidden') {
             resetPadState();
-            if (running) raf = requestAnimationFrame(pollGamepads);
             return;
         }
 
-        const pads = navigator.getGamepads?.() ?? [];
-        const gp = pads.find(Boolean);
+        // Glass build: read every connected pad and merge them. With Steam Input there are often two (the hidden
+        // physical pad, which never changes, and Steam's virtual one), and their order can change.
+        const pads = (Array.from(navigator.getGamepads?.() ?? []).filter(Boolean) as Gamepad[]).filter(p => p.connected !== false);
+        const gp = pads.length ? mergePads(pads) : undefined;
 
         if (gp) {
             const lx = gp.axes[0] ?? 0;
@@ -1650,8 +1673,6 @@ export function FocusProvider(props: { children: JSX.Element }) {
             if (startBtn && !padState.pressed.has(btn.START)) { padState.pressed.add(btn.START); }
             if (!startBtn) padState.pressed.delete(btn.START);
         }
-
-        if (running) raf = requestAnimationFrame(pollGamepads);
     }
 
     function onFocusIn(e: FocusEvent) {
@@ -1711,19 +1732,24 @@ export function FocusProvider(props: { children: JSX.Element }) {
         setLastInputSource("pointer");
     };
 
+    // Glass build: the loop no longer stops on blur or on a 'disconnected' count reaching zero. Steam Input swaps
+    // controllers in a way that made the count drift to zero, and the 'focus' event that restarted it doesn't always
+    // arrive in CEF (Steam overlay, notifications). The loop just keeps running; pollGamepads() already ignores input
+    // while the window isn't focused, and checks navigator.getGamepads() itself every frame.
     const onGamepadConnected = (_e: GamepadEvent) => {
-        connectedPads++;
-        if (document.hasFocus()) startGamepadLoop();
+        connectedPads = (navigator.getGamepads?.() ?? []).filter(Boolean).length;
+        startGamepadLoop();
     };
     const onGamepadDisconnected = (_e: GamepadEvent) => {
-        connectedPads = Math.max(0, connectedPads - 1);
-        if (connectedPads === 0) stopGamepadLoop();
+        connectedPads = (navigator.getGamepads?.() ?? []).filter(Boolean).length;
+        resetPadState();
     };
     const onWindowFocus = () => {
-        if (connectedPads > 0) startGamepadLoop();
+        resetPadState();
+        startGamepadLoop();
     };
     const onWindowBlur = () => {
-        stopGamepadLoop();
+        resetPadState();
     };
 
     createEffect(() => {
@@ -1731,7 +1757,15 @@ export function FocusProvider(props: { children: JSX.Element }) {
         window.addEventListener("focusin", onFocusIn, { capture: true });
         window.addEventListener("pointermove", onPointerMove, { passive: true });
         connectedPads = (navigator.getGamepads?.() ?? []).filter(Boolean).length;
-        if (document.hasFocus() && connectedPads > 0) startGamepadLoop();
+        startGamepadLoop();
+        // Watchdog: if the frame loop ever stops while the window is visible, bring it back.
+        const watchdog = window.setInterval(() => {
+            if (performance.now() - lastPollAt > 2000 && document.visibilityState === 'visible') {
+                console.warn('gamepad loop stalled; restarting');
+                running = false; cancelAnimationFrame(raf); startGamepadLoop();
+            }
+        }, 1000);
+        onCleanup(() => window.clearInterval(watchdog));
 
         window.addEventListener("gamepadconnected", onGamepadConnected as any);
         window.addEventListener("gamepaddisconnected", onGamepadDisconnected as any);

@@ -19,6 +19,8 @@ import ScrollContainer from '../../components/containers/ScrollContainer';
 import { IHistoryVideo } from '../../backend/models/content/IHistoryVideo';
 import { getVideoProgressPercentage, proxyImage, toHumanNowDiffStringMinDay, toHumanNumber } from '../../utility';
 import { DateTime, Duration } from 'luxon';
+// Glass build: shown when a creator's picture is missing or fails to load.
+const AVATAR_FALLBACK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23ffffff' fill-opacity='.12'/%3E%3Ccircle cx='16' cy='13' r='5' fill='%23ffffff' fill-opacity='.7'/%3E%3Cpath d='M7 26c1.5-4.5 5-6.5 9-6.5s7.5 2 9 6.5' fill='%23ffffff' fill-opacity='.7'/%3E%3C/svg%3E";
 import IconButton from '../../components/buttons/IconButton';
 import SettingsMenu, { Menu, MenuItemButton, MenuSeperator } from '../../components/menus/Overlays/SettingsMenu';
 import Anchor, { AnchorStyle } from '../../utility/Anchor';
@@ -278,7 +280,9 @@ const HistoryPage: Component = () => {
             
                     const date = historyVideo()?.video.dateTime;
                     if (date) {
-                        tokens.push(toHumanNowDiffStringMinDay(date));
+                        // Glass build: skip dates the formatter can't express (it returned "undefined").
+                        const when = toHumanNowDiffStringMinDay(date);
+                        if (when && !when.includes('undefined')) tokens.push(when);
                     }
             
                     return tokens.join(" • ");
@@ -327,7 +331,7 @@ const HistoryPage: Component = () => {
                       <div class={styles.videoTitle} onClick={() => openVideo()}>{historyVideo()?.video.name}</div>
                       <div style="flex-grow: 1"></div>
                       <div style="display: flex; flex-direction: row; align-items: center;">
-                        <img src={historyVideo()?.video.author.thumbnail} style={{"height": "26px", "width": "26px", "object-fit": "cover", "border-radius": "50%", "cursor": "pointer"}} onClick={openAuthor} referrerPolicy='no-referrer' />
+                        <img src={historyVideo()?.video.author.thumbnail || AVATAR_FALLBACK} onError={(e) => { if (e.currentTarget.src !== AVATAR_FALLBACK) e.currentTarget.src = AVATAR_FALLBACK; }} style={{"height": "26px", "width": "26px", "object-fit": "cover", "border-radius": "50%", "cursor": "pointer"}} onClick={openAuthor} referrerPolicy='no-referrer' />
                         <div style="display: flex; flex-direction: column; height: 100%; margin-left: 8px; gap: 1px;">
                           <div class={styles.authorTitle} onClick={openAuthor}>{historyVideo()?.video.author.name}</div>
                           <div class={styles.authorMetadata} onClick={openAuthor}>{metadata()}</div>
@@ -337,7 +341,7 @@ const HistoryPage: Component = () => {
                     <div style="flex-grow: 1"></div>
                     <Show when={focus?.isControllerMode() !== true} fallback={<div class="menu-anchor"></div>}>
                       <IconButton icon={ic_more}
-                        style={{"flex-shrink": 0}}
+                        style={{"flex-shrink": 0, "--g-more": "1"}}
                         ref={refMoreButton} 
                         onClick={(e) => {
                           contentAnchor.setElement(e.target as HTMLElement);

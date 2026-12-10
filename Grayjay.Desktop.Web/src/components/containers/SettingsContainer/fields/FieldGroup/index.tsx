@@ -24,16 +24,16 @@ interface FieldGroupProps {
 const FieldGroup: Component<FieldGroupProps> = (props) => {
 
     return (
-        <div class={styles.container}>
-            <div class={styles.header}>
+        <div class={styles.container + " g-set-group"}>
+            <div class={styles.header + " g-set-head"}>
                 {props.field.title}
             </div>
             <Show when={props.field.description}>
-                <div class={styles.description}>
+                <div class={styles.description + " g-set-desc"}>
                     {props.field.description}
                 </div>
             </Show>
-            <div>
+            <div class="g-set-rows">
                 <For each={props.field.fields}>{ field =>
                     <Field field={field}
                         container={props.container}

@@ -1724,6 +1724,8 @@ const VideoPlayerView: Component<VideoProps> = (props) => {
         }
     };
 
+    let padSeekTarget: number | undefined;
+    let padSeekAt = 0;
     const focusableOpts: Accessor<FocusableOptions | undefined> = createMemo(() => {
         if (!props.focusable)
             return undefined;
@@ -1732,14 +1734,21 @@ const VideoPlayerView: Component<VideoProps> = (props) => {
             onPress: togglePlay,
             onPressLabel: "Toggle Playback",
             onOptions: props.onOptions,
+            onOptionsLabel: "Quality & settings",
             onDirection: (el, dir, inputSource) => {
                 switch (dir) {
                     case 'left':
-                        void seek(Duration.fromMillis(Math.max(Math.min(duration().toMillis(), position().toMillis() - 5000), 0)));
+                    case 'right': {
+                        // Glass build: keep the progress bar on screen while seeking with a controller/keyboard,
+                        // and add up quick repeated skips from the last target (the reported position lags behind).
+                        const now = performance.now();
+                        const base = (padSeekTarget !== undefined && now - padSeekAt < 1500) ? padSeekTarget : position().toMillis();
+                        const target = Math.max(Math.min(duration().toMillis(), base + (dir === 'left' ? -5000 : 5000)), 0);
+                        padSeekTarget = target; padSeekAt = now;
+                        showControls();
+                        void seek(Duration.fromMillis(target));
                         return true;
-                    case 'right':
-                        void seek(Duration.fromMillis(Math.max(Math.min(duration().toMillis(), position().toMillis() + 5000), 0)));
-                        return true;
+                    }
                     case 'down':
                         console.info("isFullscreen", isFullscreen());
                         if (isFullscreen()) {

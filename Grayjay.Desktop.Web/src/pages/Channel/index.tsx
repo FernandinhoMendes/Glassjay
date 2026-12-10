@@ -1,4 +1,4 @@
-import { createResource, type Component, Show, createMemo, createSignal, Switch, Match, createEffect, on, untrack, onMount, onCleanup } from 'solid-js';
+import { createResource, type Component, type JSX, For, Show, createMemo, createSignal, Switch, Match, createEffect, on, untrack, onMount, onCleanup } from 'solid-js';
 import { createResourceDefault, toHumanNumber } from '../../utility';
 import { ChannelBackend } from '../../backend/ChannelBackend';
 import { useLocation, useParams, useSearchParams } from '@solidjs/router';
@@ -48,6 +48,7 @@ interface ChannelTopBarProps {
   onActiveTabChanged?: (tab: string) => void;
   suggestionsVisible?: boolean;
   onInit?: (init: ChannelTopBarInit) => void;
+  tabExtra?: JSX.Element;
 }
 
 const ChannelTopBar: Component<ChannelTopBarProps> = (props) => {
@@ -114,7 +115,12 @@ const ChannelTopBar: Component<ChannelTopBarProps> = (props) => {
       </div>
       <div class={styles.containerTopBarControls}>
         <NavigationBar id="" suggestionsVisible={props.suggestionsVisible} />
-        <div style="flex-grow: 1"></div>
+        {/* Glass build: the banner sits in the flow under the top bar and takes the spare height. */}
+        <div class="g-ch-banner" style={{opacity: 1 - p()}}>
+          <Show when={props.bannerUrl && props.bannerUrl.length}>
+            <img src={props.bannerUrl} alt="" />
+          </Show>
+        </div>
         <div class={styles.containerActions} style={{opacity: 1 - p()}}>
           <div class={styles.containerCreator}>
             <Show when={props.thumbnailUrl && props.thumbnailUrl.length}>
@@ -172,6 +178,7 @@ const ChannelTopBar: Component<ChannelTopBarProps> = (props) => {
         <div class={styles.containerTabButtons}>
           <ButtonGroup defaultSelectedItem={props.activeTab ?? "Videos"} items={props.tabs ?? ["Videos"/*, "Channels", "Support"*/, "About"]}
           style={{opacity: 1 - p(), "flex-shrink": 0}} onItemChanged={(item) => props.onActiveTabChanged?.(item)} focusableOpts={{}} />
+          <div class="g-ch-tab-extra">{props.tabExtra}</div>
         </div>
       </div>
       <Portal>
@@ -355,6 +362,27 @@ const ChannelPage: Component = () => {
     scrollContainerRef?.removeEventListener('scroll', handleScroll);
   });
 
+  const aboutLinks$ = createMemo(() => {
+    const links: any = (channel$() as any)?.links;
+    if (!links) return [] as { name: string, url: string }[];
+    if (Array.isArray(links)) return links.map((x: any) => typeof x === 'string' ? { name: 'Link', url: x } : { name: x.name ?? x.key ?? 'Link', url: x.url ?? x.value ?? '' }).filter((x: any) => x.url);
+    return Object.entries(links).map(([name, url]) => ({ name, url: String(url) })).filter(x => x.url);
+  });
+
+  const channelSearch = () => (
+                <Show when={canSearchChannel$() && activeTab$() === "Videos"}>
+                <InputText icon={ic_search} placeholder={"Search channel"}
+                  value={query$()}
+                  showClearButton={true}
+                  onTextChanged={(v) => setQuery(v)}
+                  onSubmit={() => {
+                    console.log("Channel Search Submit");
+                    updatePager(query$(), channel$()?.url ?? params.url)
+                    }} 
+                  focusable={true} />
+                </Show>
+  );
+
   return (
     <div class={styles.container}>
       <LoaderContainer isLoading={!isReady$()} loadingText={"Loading Channel"} loadingSubText={params.url} loader={
@@ -377,13 +405,15 @@ const ChannelPage: Component = () => {
       }>
           <ScrollContainer ref={scrollContainerRef}>
             <StickyShrinkOnScrollContainer outerContainerRef={scrollContainerRef}
-                minimumHeight={focus?.lastInputSource() === 'pointer' ? 136 : 540} 
-                maximumHeight={540}
+                minimumHeight={focus?.lastInputSource() === 'pointer' ? 136 : 600} 
+                maximumHeight={600}
                 heightChanged={(h) => setSuggestionsVisible(h > 500)}>
               <ChannelTopBar bannerUrl={channel$()?.banner ?? authorSummary$()?.banner} 
                 thumbnailUrl={channel$()?.thumbnail ?? authorSummary$()?.thumbnail}
                 metadata={(((channel$()?.subscribers ?? 0) > 0) ? (toHumanNumber(channel$()?.subscribers) + " subscribers") : "")}
                 name={channel$()?.name ?? authorSummary$()?.name}
+                description={channel$()?.description}
+                tabExtra={channelSearch()}
                 authorUrl={channel$()?.url ?? authorSummary$()?.url}
                 activeTab={activeTab$()}
                 tabs={tabs$()}
@@ -396,25 +426,9 @@ const ChannelPage: Component = () => {
                   topBarInit = init;
                 }} />
             </StickyShrinkOnScrollContainer>
-            <div>
+            <div class="g-channel-body">
               <Show when={activeTab$() === "Videos"}>
-                <Show when={canSearchChannel$()}>
-                <InputText icon={ic_search} placeholder={"Search channel"}
-                  value={query$()}
-                  showClearButton={true}
-                  onTextChanged={(v) => setQuery(v)}
-                  style={{
-                    "margin-left": "24px",
-                    "margin-right": "24px",
-                    "margin-bottom": "24px",
-                    "width": "calc(100% - 48px)"
-                  }}
-                  onSubmit={() => {
-                    console.log("Channel Search Submit");
-                    updatePager(query$(), channel$()?.url ?? params.url)
-                    }} 
-                  focusable={true} />
-                </Show>
+
                       
                 <Show when={error$()}>
                   <div style="text-align: center;">
@@ -464,25 +478,37 @@ const ChannelPage: Component = () => {
                 </Show>
               </Show>
               <Show when={activeTab$() === "About"}>
-                <div class={styles.aboutTab}>
-                  <div style="position: relative">
-                    <img class={styles.aboutLogo} src={channel$()?.thumbnail} />
-                    <div class={styles.aboutTextContainer}>
-                      <div class={styles.aboutTitle}>
-                        {channel$()?.name}
-                      </div>
+                {/* Glass build: YouTube-style About - wide description card plus a details column. */}
+                <div class="g-about">
+                  <div class="g-about-card g-about-main">
+                    <div class="g-about-h">Description</div>
+                    <Show when={channel$()?.description} fallback={<div class="g-about-empty">This channel has no description.</div>}>
+                      <div class="g-about-desc">{channel$()?.description}</div>
+                    </Show>
+                  </div>
+                  <div class="g-about-side">
+                    <div class="g-about-card">
+                      <div class="g-about-h">Details</div>
                       <Show when={channel$()?.subscribers && channel$()!.subscribers > 0}>
-                        <div class={styles.aboutMeta}>
-                          {toHumanNumber(channel$()?.subscribers)} subscribers
+                        <div class="g-about-row"><span class="g-about-k">Subscribers</span><span>{toHumanNumber(channel$()?.subscribers)}</span></div>
+                      </Show>
+                      <Show when={channel$()?.url}>
+                        <div class="g-about-row g-about-link" title="Click to copy" onClick={() => { navigator.clipboard.writeText(channel$()!.url); UIOverlay.toast("Channel link copied"); }}>
+                          <span class="g-about-k">Channel</span><span class="g-about-url">{channel$()?.url?.replace(/^https?:\/\/(www\.)?/, "")}</span>
                         </div>
                       </Show>
                     </div>
+                    <Show when={aboutLinks$().length > 0}>
+                      <div class="g-about-card">
+                        <div class="g-about-h">Links</div>
+                        <For each={aboutLinks$()}>{(l) =>
+                          <div class="g-about-row g-about-link" title="Click to copy" onClick={() => { navigator.clipboard.writeText(l.url); UIOverlay.toast("Link copied"); }}>
+                            <span class="g-about-k">{l.name}</span><span class="g-about-url">{l.url.replace(/^https?:\/\/(www\.)?/, "")}</span>
+                          </div>
+                        }</For>
+                      </div>
+                    </Show>
                   </div>
-                  <Show when={channel$()?.description}>
-                    <div class={styles.aboutDescription}>
-                      {channel$()?.description}
-                    </div>
-                  </Show>
                 </div>
               </Show>
             </div>

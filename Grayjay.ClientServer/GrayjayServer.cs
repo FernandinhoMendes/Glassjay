@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using Grayjay.ClientServer.ExceptionHandlers;
 using Grayjay.ClientServer.Proxy;
 using Grayjay.ClientServer.States;
@@ -235,8 +235,13 @@ namespace Grayjay.ClientServer
             _tokens.TryAdd(token, null);
         }
 
+        // Glass build: app windows, so the TV layout can zoom them.
+        private readonly List<IWindow> _appWindows = new List<IWindow>();
+        public IWindow[] AppWindows { get { lock (_appWindows) return _appWindows.ToArray(); } }
         public async Task RegisterTokenWindow(IWindow window)
         {
+            lock (_appWindows) _appWindows.Add(window);
+            window.OnClosed += () => { lock (_appWindows) _appWindows.Remove(window); };
             var modifierToken = Guid.NewGuid().ToString();
             RegisterToken(modifierToken);
             await window.SetRequestModifier((req) =>

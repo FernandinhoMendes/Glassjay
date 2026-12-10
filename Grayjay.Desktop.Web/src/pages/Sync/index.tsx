@@ -99,7 +99,7 @@ const SyncPage: Component = () => {
     return (
       <div style="width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center;">
         <div class={styles.container} style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
-          <div class={styles.dialogHeader} style={{"margin-left": "0px"}}>
+          <div class={styles.dialogHeader + " g-sync-head"} style={{"margin-left": "0px"}}>
             <div class={styles.headerText}  style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
               Please enable sync to use this feature
               <ButtonFlex style={{ width: "170px", "margin-top": "20px" }} small={true} text="Enable" color="#019BE7" onClick={enableSync} focusableOpts={{
@@ -132,8 +132,8 @@ const SyncPage: Component = () => {
         "width": "100%",
         "align-items": "safe center"
       }} scrollToTopButton={false}>
-        <div class={styles.container}>
-          <div class={styles.dialogHeader} style={{"margin-left": "0px"}}>
+        <div class={styles.container + " g-sync-card"}>
+          <div class={styles.dialogHeader + " g-sync-head"} style={{"margin-left": "0px"}}>
             <div class={styles.headerText}>
               Link new device
             </div>
@@ -143,7 +143,7 @@ const SyncPage: Component = () => {
           </div>
           <Show when={!pairingUrl$.loading && !qrCode$.loading} fallback={<CenteredLoader />}>
             <div>
-              <img src={qrCode$()} style="width: 100%" />
+              <img class="g-sync-qr" src={qrCode$()} style="width: 100%" />
             </div>
             <Show when={pairingUrl$() && (pairingUrl$()?.length ?? 0) > 0} fallback={
               <div style="color: red">

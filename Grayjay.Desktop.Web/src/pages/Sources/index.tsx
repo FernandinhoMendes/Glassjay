@@ -212,7 +212,7 @@ const SourcesPage: Component = () => {
                   }
                 </For>
               </div>
-              <div
+              <div class="g-src-install"
                 style={{
                   "margin-top": "24px",
                   "margin-bottom": "24px",

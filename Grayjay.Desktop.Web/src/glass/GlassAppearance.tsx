@@ -1,0 +1,132 @@
+// "Appearance" section of Settings for the glass skin. Changes apply live.
+import { Component, For, JSX } from 'solid-js';
+import { ACCENTS, Backdrop, LayoutMode, NavStyle, ThemeMode, glass, resetGlass, setGlass } from './settings';
+import { focusable } from '../focusable'; void focusable;
+import Toggle from '../components/basics/inputs/Toggle';
+import grayjayLogo from '../assets/grayjay.svg';
+
+function Segmented<T extends string>(props: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <div class="ga-seg" role="radiogroup">
+      <For each={props.options}>{(o) => (
+        <button role="radio" aria-checked={props.value === o.value} classList={{ 'ga-seg-item': true, 'ga-seg-on': props.value === o.value }}
+          onClick={() => props.onChange(o.value)} use:focusable={{ onPress: () => props.onChange(o.value) }}>{o.label}</button>
+      )}</For>
+    </div>
+  );
+}
+
+const Row: Component<{ title: string; description?: string; children?: JSX.Element; inline?: boolean }> = (props) => (
+  <div classList={{ 'ga-row': true, 'ga-row-inline': !!props.inline }}>
+    <div class="ga-row-text">
+      <div class="ga-row-title">{props.title}</div>
+      {props.description && <div class="ga-row-desc">{props.description}</div>}
+    </div>
+    <div class="ga-row-control">{props.children}</div>
+  </div>
+);
+
+const GlassAppearance: Component = () => {
+  const ticks = Array.from({ length: 21 }, (_, i) => i * 5);
+  return (
+    <div class="ga">
+      <h2 class="ga-h">Appearance</h2>
+
+      <div class="ga-card">
+        <div class="ga-label">Colour</div>
+        <div class="ga-swatches">
+          <For each={ACCENTS}>{(c) => (
+            <button class="ga-swatch" classList={{ 'ga-swatch-on': glass.accent.toLowerCase() === c.toLowerCase() }}
+              style={{ background: c }} title={c} onClick={() => setGlass('accent', c)} use:focusable={{ onPress: () => setGlass('accent', c) }}>
+              <svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+          )}</For>
+        </div>
+
+        <Row title="Glass clarity" description="How see-through menus and navigation are. Text stays readable either way." />
+        <div class="ga-preview">
+          <div class="ga-preview-bar g-glass g-glass-refract">
+            <img src={grayjayLogo} alt="" />
+            <span>Grayjay</span>
+            <svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+          </div>
+        </div>
+        <div class="ga-slider">
+          <input type="range" min="0" max="100" step="5" value={glass.clarity}
+            style={{ '--ga-fill': `${glass.clarity}%` }}
+            onInput={(e) => setGlass('clarity', Number(e.currentTarget.value))}
+            use:focusable={{
+              onDirection: (_el, dir) => {
+                if (dir === 'left' || dir === 'right') { setGlass('clarity', Math.min(100, Math.max(0, glass.clarity + (dir === 'right' ? 5 : -5)))); return true; }
+                return false;
+              },
+              onDirectionLabel: 'Adjust'
+            }} />
+          <div class="ga-ticks"><For each={ticks}>{(t) => <i classList={{ 'ga-tick-on': t <= glass.clarity }} />}</For></div>
+          <div class="ga-slider-ends"><span>Tinted</span><span>Clear</span></div>
+        </div>
+
+        <Row inline title="Glass outlines" description="Thin bright edges around glass. Turning this off keeps the blur and refraction.">
+          <div class="ga-toggle-wrap" use:focusable={{ onPress: () => setGlass('outlines', !glass.outlines) }}><Toggle value={glass.outlines} onToggle={(v) => setGlass('outlines', v)} /></div>
+        </Row>
+        <Row inline title="Refraction" description="Bends what's behind the glass near its edges. Turn off if scrolling feels slow.">
+          <div class="ga-toggle-wrap" use:focusable={{ onPress: () => setGlass('refraction', !glass.refraction) }}><Toggle value={glass.refraction} onToggle={(v) => setGlass('refraction', v)} /></div>
+        </Row>
+      </div>
+
+      <div class="ga-label ga-label-out">Behind the glass</div>
+      <div class="ga-card">
+        <Segmented<Backdrop> value={glass.backdrop} onChange={(v) => setGlass('backdrop', v)} options={[
+          { value: 'thumbnails', label: 'Thumbnails' },
+          { value: 'video', label: 'Current video' },
+          { value: 'gradient', label: 'Gradient' },
+        ]} />
+        <div class="ga-hint">
+          {glass.backdrop === 'thumbnails' ? 'A soft blur of the thumbnails on screen.'
+            : glass.backdrop === 'video' ? 'Colours from the video you are watching. Falls back to thumbnails when nothing is playing.'
+            : 'A slowly drifting gradient in your accent colour.'}
+        </div>
+      </div>
+
+      <div class="ga-label ga-label-out">Navigation</div>
+      <div class="ga-card">
+        <Segmented<NavStyle> value={glass.nav} onChange={(v) => setGlass('nav', v)} options={[
+          { value: 'sidebar', label: 'Sidebar' },
+          { value: 'pill', label: 'Floating pill' },
+        ]} />
+      </div>
+
+      <div class="ga-label ga-label-out">Layout</div>
+      <div class="ga-card">
+        <Segmented<LayoutMode> value={glass.layout} onChange={(v) => setGlass('layout', v)} options={[
+          { value: 'standard', label: 'Standard' },
+          { value: 'tv', label: 'TV' },
+        ]} />
+        <div class="ga-hint">
+          {glass.layout === 'tv'
+            ? 'Bigger everything, a clear glow on whatever is selected, and roomier cards. Made for a controller or remote from the couch.'
+            : 'The normal desktop layout, for mouse and keyboard.'}
+        </div>
+      </div>
+
+      <div class="ga-label ga-label-out">Theme</div>
+      <div class="ga-card">
+        <Segmented<ThemeMode> value={glass.theme} onChange={(v) => setGlass('theme', v)} options={[
+          { value: 'system', label: 'System' },
+          { value: 'light', label: 'Light' },
+          { value: 'dark', label: 'Dark' },
+        ]} />
+        <div class="ga-hint">Light mode is an early preview: some screens are still dark.</div>
+      </div>
+
+      <button class="ga-reset" onClick={() => resetGlass()} use:focusable={{ onPress: () => resetGlass() }}>Reset appearance</button>
+
+      <p class="ga-notice">
+        This is a modified copy of Grayjay with a glass look, made for personal use.
+        Grayjay is made by FUTO Holdings, Inc. and licensed under the Source First License 1.1.
+      </p>
+    </div>
+  );
+};
+
+export default GlassAppearance;

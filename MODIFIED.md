@@ -1,0 +1,37 @@
+﻿# Modified copy
+
+This is a modified copy of Grayjay Desktop, changed for personal, non-commercial use
+under the Source First License 1.1 (see LICENSE.md, unchanged).
+
+What was changed:
+- A "glass" look for the UI (Grayjay.Desktop.Web/src/glass/), with an Appearance
+  section in Settings: accent colour, glass clarity, outlines, refraction, what sits
+  behind the glass, sidebar or floating-pill navigation, and theme.
+- Small hooks in Grayjay.Desktop.Web/src/index.tsx, pages/Settings/index.tsx and
+  components/menus/SideBar/index.tsx to load the above.
+- A different app icon.
+- The app-update prompt (Grayjay.Desktop.CEF/Program.cs) only reports new official
+  versions; it never installs them, because that would replace this build.
+
+Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
+
+- TV layout: a Layout switch in Settings → Appearance (Standard / TV). TV turns on 1.4x page zoom through a new `Window/SetZoom` endpoint (`IWindow.SetZoomAsync` in Grayjay.ClientServer, implemented in CEFWindowProvider; app windows are remembered in GrayjayServer). It also adds a large accent focus glow and lifts the focused card. The Appearance controls and the floating pill now work with a controller.
+
+- Controller fix (FocusProvider.tsx): gamepad polling no longer stops on window blur or on a drifting connect/disconnect count. It merges all connected pads, ignores document.hasFocus() (it only pauses while the window is hidden), catches errors per frame, and has a watchdog that restarts a stalled loop. This fixes the controller going dead under Steam Input.
+- Player (VideoPlayerView): seeking with a controller/keyboard shows the controls and progress bar, and quick repeated skips add up from the last target. The X/options hint is labelled "Quality & settings".
+- Startup splash (Program.cs data URL): glass-style splash, with dark blue/purple glow, the logo in a glass circle and a slim loading bar. index.html shows the same cover (#g-boot), which glass/Backdrop.tsx fades out into the app's background once the app has drawn.
+- Video grid (ContentGrid): while the full sidebar is open, cards need at least 340px instead of 300px, so the grid drops a column rather than squeezing in small cards. The sidebar shares its open state via glass/layoutState.ts. Fixed Settings' Appearance button, which was being reset to 'All'.
+- Video page (VideoDetailView): the content width measures where the page's small glass sidebar actually ends, instead of assuming 48px, so content no longer slides under it.
+- Video page watch layout (VideoDetailView plus glass.css 'g-watch-*'): YouTube-style. Title, then one wrapping row with avatar, channel and Subscribe on the left and like/dislike, Share, Download, Add to and Send to device on the right. Views and date sit at the top of the description box. One shared side gutter (--g-watch-gutter), no fixed offsets. Recommendations line up with the top of the player again.
+- Description (VideoDetailView): Show more and the fade only appear when the text is actually cut off. Show less keeps the button in place instead of scrolling the page to the top of the description.
+- Video page: on the standard layout, the minimise and close buttons inside the player are hidden, because the bar above the player already has them. They still show in theatre mode, fullscreen and the mini player.
+- Audio menu (VideoDetailView plus glass/audioQuality.ts): only original-language tracks are listed; auto-translated dubs sit in an 'Auto-translated' sub-menu, one entry per language (best quality). Sources that don't mark an original track keep a single list.
+- Backdrop 'colour from the current video': applies to the whole window only while the video is open full size. The mini player gets its own glow around it (glass/Backdrop.tsx MiniGlow), and the rest of the app uses the thumbnail backdrop.
+- Floating pill: it now has the sidebar's look (single edge, no refraction ring). It stays visible on the video page so you can navigate from there (it hides only in fullscreen). In pill mode, Buy Grayjay sits in the top bar.
+- Pop-up menus: fixed the portal layer so menus open where they should (they flickered or closed at once). Channel page: YouTube-style header (banner under the top bar, big avatar, name/subscribers/description, Subscribe under it, underlined tabs with the channel search in the tab row) and a wide About tab with Description, Details and Links cards. Glass playlist rows, Subscriptions page filters/creator tiles/groups banner, and glass gear/more buttons.
+- Round 2 polish: inline dropdowns lifted above the page (Settings, Sort by) and readable; list drag-to-reorder works again (portal rule no longer catches the drag layer); all dialogs fit the window, are easier to read and hide the floating pill; Download dialog redone (columns, codec chips, friendly audio names, best first); glass Import / Official Plugins dialogs and accent spinner; Downloads storage icons + glass table; Sources page rows and buttons; History menu icons, missing date/avatar fallback; smoother icon hover.
+- Performance: removed page-wide CSS :has() rules (dropdown ancestor lift, pill-hide, Sources/Download/playlist-row selectors) that re-checked the whole page on every background update; the pill now hides via a small MutationObserver in GlassNav.
+- Dropdown lists are see-through glass with left-aligned rows; all scrollbars are slim rounded glass thumbs with no arrow buttons.
+- Settings window, liquid-glass edition: larger and more see-through; sidebar is a floating glass column with a glass capsule for the selected section; each settings section is one rounded glass card with inset row dividers (FieldGroup gained g-set-* classes; OverlaySettings wrapper has g-settings); dropdown buttons are glass capsules.
+- Icon hover: back to the original bounce + glow (smoothing override removed); lift is a whole 2px.
+- Icon hover jitter, real fix: kept bounce + glow, but the glow is now a blurred masked copy (::before, --gi-url set on the wrapper in SideBarButton/GlassNav) that fades by opacity; the wrapper's filter no longer changes on hover.

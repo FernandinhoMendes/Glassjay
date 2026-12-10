@@ -1,10 +1,11 @@
+import { setSidebarOpen } from '../../../glass/layoutState';
 import { createSignal, type Component, Show, Switch, Match, createResource, createEffect, onMount, onCleanup, batch, JSX, createMemo, on, For, Accessor } from 'solid-js';
 
 import styles from './index.module.css';
 import SideBarButton from '../SideBarButton';
 import { NavigateOptions, useLocation, useNavigate } from '@solidjs/router';
 import { useVideo, VideoState } from '../../../contexts/VideoProvider';
-import grayjay from '../../../assets/grayjay.svg';
+import grayjay from '../../../glass/logo.png';
 
 import home from '../../../assets/icons/icon_nav_home.svg';
 import subscriptions from '../../../assets/icons/icon_nav_subscriptions.svg';
@@ -17,7 +18,7 @@ import history from '../../../assets/icons/icon_nav_history.svg';
 import download from '../../../assets/icons/icon24_download.svg';
 import iconSync from '../../../assets/icons/ic_sync.svg';
 import iconWatchLater from '../../../assets/icons/icon24_watch_later.svg';
-import iconSettings from '../../../assets/icons/ic_settings_color.svg';
+import iconSettings from '../../../glass/icon_settings.svg';
 import iconBuy from '../../../assets/icons/ic_buy.svg';
 import iconLink from '../../../assets/icons/icon_link.svg';
 import iconSources from '../../../assets/icons/ic_circles.svg';
@@ -86,6 +87,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
   const autoExpanded = createMemo(() => canAutoExpand());
   const isLayoutCollapsed = createMemo(() => collapsed());
   const isVisualCollapsed = createMemo(() => collapsed() && !autoExpanded());
+  createEffect(() => { if (props.alwaysMinimized !== true) setSidebarOpen(!isLayoutCollapsed()); });
 
   const handleBackToHideAutoExpand = () => {
     setSuppressAutoExpand(true);

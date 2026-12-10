@@ -18,6 +18,8 @@ import { focusable } from '../../focusable'; void focusable;
 import { createResourceDefault } from '../../utility';
 import { ISettingsFieldGroup } from '../../backend/models/settings/fields/SettingsFieldGroup';
 import Toggle from '../../components/basics/inputs/Toggle';
+import GlassAppearance from '../../glass/GlassAppearance';
+const GLASS_GROUP = '__glass_appearance';
 
 
 export interface SettingsPageProps {
@@ -77,7 +79,7 @@ const SettingsPage: Component<SettingsPageProps> = (props) => {
 
     createEffect(() => {
         const selectedGroup = filterGroup$();
-        if (selectedGroup && !visibleGroups$().some(group => group.property == selectedGroup)) {
+        if (selectedGroup && selectedGroup !== GLASS_GROUP && !visibleGroups$().some(group => group.property == selectedGroup)) {
             setFilterGroup(undefined);
         }
     });
@@ -116,6 +118,16 @@ const SettingsPage: Component<SettingsPageProps> = (props) => {
               }}>
                 All
               </div>
+              <div classList={{[styles.settingsMenuItem]: true, [styles.active]: filterGroup$() === GLASS_GROUP}} onClick={()=>setFilterGroup(GLASS_GROUP)} use:focusable={{
+                onPress: () => setFilterGroup(GLASS_GROUP),
+                onBack: globalBack,
+                groupRememberLast: true,
+                groupType: 'vertical',
+                groupId: 'settings-filters',
+                groupIndices: [1]
+              }}>
+                Appearance
+              </div>
               <For each={visibleGroups$()}>{(item, i) => 
                 <div classList={{[styles.settingsMenuItem]: true, [styles.active]: item.property == filterGroup$()}} onClick={()=>setFilterGroup(item.property)} use:focusable={{
                   onPress: () => setFilterGroup(item.property),
@@ -123,7 +135,7 @@ const SettingsPage: Component<SettingsPageProps> = (props) => {
                   groupRememberLast: true,
                   groupType: 'vertical',
                   groupId: 'settings-filters',
-                  groupIndices: [1 + i()]
+                  groupIndices: [2 + i()]
                 }}>
                   {item.title}
                 </div>
@@ -159,7 +171,12 @@ const SettingsPage: Component<SettingsPageProps> = (props) => {
       </div>
       <div class={styles.settingsContainer} style={props.settingsContainerStyle}>
         <ScrollContainer>
-          <SettingsContainer settings={settings$()} showAdvanced={showAdvanced$()} filterGroup={filterGroup$()} onFieldChanged={onFieldChanged} onBack={globalBack} />
+          <Show when={filterGroup$() === GLASS_GROUP} fallback={<>
+            <Show when={!filterGroup$()}><GlassAppearance /></Show>
+            <SettingsContainer settings={settings$()} showAdvanced={showAdvanced$()} filterGroup={filterGroup$()} onFieldChanged={onFieldChanged} onBack={globalBack} />
+          </>}>
+            <GlassAppearance />
+          </Show>
         </ScrollContainer>
       </div>
     </div>

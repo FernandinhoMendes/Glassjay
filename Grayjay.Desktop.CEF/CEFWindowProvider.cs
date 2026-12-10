@@ -1,4 +1,4 @@
-﻿using JustCef;
+using JustCef;
 using Grayjay.ClientServer;
 using Grayjay.ClientServer.Browser;
 using Grayjay.ClientServer.Dialogs;
@@ -446,6 +446,11 @@ namespace Grayjay.Desktop.CEF
                 {
                     OnClosed?.Invoke();
                 };
+            }
+
+            public async Task SetZoomAsync(double zoom, CancellationToken cancellationToken = default)
+            {
+                await _window.SetZoomAsync(zoom, cancellationToken);
             }
 
             public async Task CloseAsync(CancellationToken cancellationToken = default)

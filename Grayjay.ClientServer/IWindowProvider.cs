@@ -1,4 +1,4 @@
-﻿
+
 
 namespace Grayjay.ClientServer
 {
@@ -20,6 +20,9 @@ namespace Grayjay.ClientServer
 
         Task CloseAsync(CancellationToken cancellationToken = default);
         Task ConfigureLiveChatViewAsync(int viewId, Grayjay.Engine.Models.Comments.LiveChatWindowDescriptor descriptor);
+
+        // Glass build: page zoom, used by the TV layout. Windows that can't zoom ignore it.
+        Task SetZoomAsync(double zoom, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     public class InterceptorRequest

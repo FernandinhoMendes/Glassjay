@@ -42,6 +42,16 @@ const OverlaySyncNewDeviceDialog: Component<OverlaySyncNewDeviceDialogProps> = (
     return true;
   };
 
+  // Glass build: CEF has no right-click menu, so offer a Paste button.
+  const pasteFromClipboard = async () => {
+    try {
+      const text = (await navigator.clipboard.readText())?.trim();
+      if (text) setDeviceInfo(text);
+    } catch (e) {
+      console.warn('Clipboard read failed; use Ctrl+V in the box instead.', e);
+    }
+  };
+
   const linkDevice = async () => {
     if (!(isDeviceInfoValid$()?.valid === true)) {
       return;
@@ -72,6 +82,12 @@ const OverlaySyncNewDeviceDialog: Component<OverlaySyncNewDeviceDialogProps> = (
         }} />
       </div>
       <div style="text-align: right; margin-top: 12px;">
+        <Button text={"Paste"}
+          onClick={pasteFromClipboard}
+          style={{"margin-right": "auto", "float": "left", cursor: ("pointer")}} focusableOpts={{
+            onPress: pasteFromClipboard,
+            onBack: globalBack
+          }} />
         <Button text={"Cancel"}
           onClick={() => {
             UIOverlay.dismiss();

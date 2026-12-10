@@ -1,0 +1,2325 @@
+/* ==========================================================================
+   Glass skin for Grayjay. Personal modified build.
+   All values come from CSS variables set by glass/settings.ts.
+   ========================================================================== */
+
+:root {
+  --g-accent: #019BE7;
+  --g-accent-rgb: 1, 155, 231;
+  --g-fill-alpha: 0.46;
+  --g-blur: 24px;
+  --g-saturate: 1.8;
+
+  --g-base: 14, 17, 26;            /* dark surface tint (rgb) */
+  --g-text: #F4F6FA;
+  --g-text-dim: rgba(235, 240, 250, 0.74);
+  --g-hair: rgba(255, 255, 255, 0.08);
+
+  --g-radius-xl: 32px;
+  --g-radius-lg: 24px;
+  --g-radius-md: 16px;
+  --g-radius-sm: 12px;
+
+  --g-shadow: 0 18px 50px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.22);
+  --g-edge: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --g-outline-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-glass-outlines="off"] { --g-outline-color: transparent; }
+
+:root[data-glass-theme="light"] {
+  --g-base: 246, 248, 252;
+  --g-text: #10131A;
+  --g-text-dim: rgba(16, 19, 26, 0.6);
+  --g-hair: rgba(0, 0, 0, 0.08);
+  --g-outline-color: rgba(255, 255, 255, 0.7);
+  --g-shadow: 0 18px 50px rgba(30, 40, 70, 0.16), 0 2px 8px rgba(30, 40, 70, 0.08);
+  --g-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.3);
+}
+:root[data-glass-theme="light"][data-glass-outlines="off"] { --g-outline-color: transparent; }
+
+/* --------------------------------------------------------------------------
+   The glass material. Anything with .g-glass (or matched below) gets it.
+   -------------------------------------------------------------------------- */
+.g-glass {
+  background: rgba(var(--g-base), var(--g-fill-alpha));
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  border: 1px solid var(--g-outline-color);
+  box-shadow: var(--g-shadow), var(--g-edge);
+}
+/* Edge refraction: bends what is behind the glass near its rim. */
+:root[data-glass-refraction="on"] .g-glass-refract {
+  -webkit-backdrop-filter: url(#g-refract) blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: url(#g-refract) blur(var(--g-blur)) saturate(var(--g-saturate));
+}
+
+/* --------------------------------------------------------------------------
+   Backdrop (behind everything)
+   -------------------------------------------------------------------------- */
+html, body { background: #07090F !important; }
+:root[data-glass-theme="light"] body { background: #E9EDF5 !important; }
+
+.g-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.g-backdrop-shade {
+  position: absolute; inset: 0;
+  background: radial-gradient(120% 90% at 50% 40%, rgba(7, 9, 15, 0) 0%, rgba(7, 9, 15, 0.55) 100%);
+}
+:root[data-glass-theme="light"] .g-backdrop-shade {
+  background: radial-gradient(120% 90% at 50% 40%, rgba(240, 243, 250, 0.25) 0%, rgba(240, 243, 250, 0.6) 100%);
+}
+
+.g-backdrop-gradient { position: absolute; inset: -10%; filter: blur(90px) saturate(1.2); opacity: 0.9; }
+.g-blob { position: absolute; border-radius: 50%; animation: g-drift 38s ease-in-out infinite alternate; }
+.g-blob-a { width: 52vw; height: 52vw; left: -8vw; top: -12vw; background: rgba(var(--g-accent-rgb), 0.85); }
+.g-blob-b { width: 46vw; height: 46vw; right: -10vw; top: 4vw; background: #3A2BFF; animation-delay: -9s; opacity: .75; }
+.g-blob-c { width: 44vw; height: 44vw; left: 26vw; bottom: -18vw; background: #8A3DFF; animation-delay: -17s; opacity: .7; }
+.g-blob-d { width: 30vw; height: 30vw; right: 2vw; bottom: -8vw; background: #FF9F45; animation-delay: -25s; opacity: .45; }
+@keyframes g-drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(4vw, 3vw) scale(1.08); }
+  100% { transform: translate(-3vw, 5vw) scale(0.95); }
+}
+
+.g-backdrop-video {
+  position: absolute; inset: -12%;
+  background-size: cover; background-position: center;
+  filter: blur(70px) saturate(1.6) brightness(0.8);
+  transform: scale(1.1);
+  transition: background-image 0.8s ease;
+}
+.g-backdrop-thumbs {
+  position: absolute; inset: -12%;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr;
+  filter: blur(80px) saturate(1.5) brightness(0.75);
+}
+.g-backdrop-thumbs > div { background-size: cover; background-position: center; }
+
+/* Everything else sits above the backdrop. */
+.root-container { position: relative; z-index: 1; }
+
+/* --------------------------------------------------------------------------
+   Floating pill navigation
+   -------------------------------------------------------------------------- */
+.g-pill {
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + 0.3)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--g-blur) + 14px)) saturate(var(--g-saturate)) !important;
+  backdrop-filter: blur(calc(var(--g-blur) + 14px)) saturate(var(--g-saturate)) !important;
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  gap: 4px;
+  padding: 7px;
+  border-radius: 999px;
+}
+.g-pill-item {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 76px;
+  height: 58px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: var(--g-text-dim);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.g-pill-icon { width: 22px; height: 22px; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.g-pill-item:hover { background: rgba(255, 255, 255, 0.07); color: var(--g-text); }
+.g-pill-item:active { transform: scale(0.96); }
+.g-pill-item-on {
+  color: var(--g-accent);
+  background: rgba(0, 0, 0, 0.34);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+:root[data-glass-theme="light"] .g-pill-item:hover { background: rgba(0, 0, 0, 0.05); }
+:root[data-glass-theme="light"] .g-pill-item-on { background: rgba(255, 255, 255, 0.75); box-shadow: 0 2px 8px rgba(30, 40, 70, 0.12); }
+
+
+/* Pill mode: hide the sidebar, leave room at the bottom for the pill. */
+:root[data-glass-nav="pill"] [class^="_sidebar_"],
+:root[data-glass-nav="pill"] [class*=" _sidebar_"] { display: none !important; }
+:root[data-glass-nav="pill"] .root-content { padding-bottom: 0; }
+:root[data-glass-nav="pill"] .root-content [class*="_scrollContainer_"] > :last-child { margin-bottom: 96px; }
+
+/* ==========================================================================
+   Grayjay surfaces → glass
+   Built class names keep the source name: `.sidebar` becomes `._sidebar_<hash>_<n>`,
+   so [class*="_sidebar_"] targets it without editing Grayjay's own files.
+   ========================================================================== */
+
+/* Let the backdrop show through the page area. */
+.root-content { background: transparent !important; }
+
+/* ---- Sidebar: a floating glass card ---- */
+[class*="_sidebar_"] {
+  margin: 12px 0 12px 12px;
+  height: calc(100vh - 44px) !important;
+  border-radius: var(--g-radius-xl);
+  border: 1px solid var(--g-outline-color) !important;
+  background: rgba(var(--g-base), var(--g-fill-alpha)) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  box-shadow: var(--g-shadow), var(--g-edge);
+  padding: 14px 12px !important;
+}
+[class*="_sidebar_"][class*="_autoExpanded_"]::before {
+  border-radius: var(--g-radius-xl);
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + 0.25)) !important;
+  border: 1px solid var(--g-outline-color) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+}
+[class*="_sidebar_"] [class*="_buttonListBottom_"] { border-top-color: var(--g-hair) !important; }
+
+/* Sidebar buttons: soft pills, selected one is a darker inset pill in the accent colour. */
+[class*="_sideBarButton_"] {
+  height: 46px !important;
+  border-radius: 16px !important;
+  transition: background 0.18s ease, transform 0.18s ease !important;
+}
+[class*="_sideBarButton_"]:hover { background: rgba(255, 255, 255, 0.07) !important; }
+[class*="_sideBarButton_"][class*="_selected_"] {
+  background: rgba(0, 0, 0, 0.32) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+[class*="_sideBarButton_"][class*="_selected_"] [class*="_text_"] { color: var(--g-accent) !important; font-weight: 600; }
+[class*="_sideBarButton_"] [class*="_text_"] { color: var(--g-text-dim) !important; }
+[class*="_sideBarButton_"]:active { transform: scale(0.98); }
+
+/* ---- Top bar & search ---- */
+[class*="_containerTopBar_"] [class*="_containerInputText_"] {
+  height: 50px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--g-outline-color) !important;
+  background: rgba(var(--g-base), var(--g-fill-alpha)) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  box-shadow: var(--g-shadow), var(--g-edge);
+  padding-left: 18px !important;
+}
+[class*="_suggestionsContainer_"] {
+  border-radius: var(--g-radius-lg) !important;
+  overflow: hidden;
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + 0.22)) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  border: 1px solid var(--g-outline-color) !important;
+  box-shadow: var(--g-shadow);
+}
+
+/* ---- Video cards ---- */
+[class*="_videoThumbnail_"], [class*="_videoThumbnail_"] [class*="_image_"] { border-radius: 18px !important; }
+[class*="_videoThumbnail_"] {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+[class*="_container_"]:hover > [class*="_videoThumbnail_"] { transform: scale(1.03) !important; }
+[class*="_videoThumbnail_"] [class*="_duration_"] {
+  border-radius: 999px !important;
+  background: rgba(10, 12, 18, 0.55) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  padding: 5px 10px !important;
+  font-weight: 600;
+}
+
+/* ---- Dialogs, menus, dropdowns: denser glass ---- */
+[class*="_dialog_"], [class*="_menu_"], [class*="_optionsContainer_"] {
+  border-radius: var(--g-radius-lg) !important;
+  border: 1px solid var(--g-outline-color) !important;
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + 0.28)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--g-blur) + 8px)) saturate(var(--g-saturate));
+  backdrop-filter: blur(calc(var(--g-blur) + 8px)) saturate(var(--g-saturate));
+  box-shadow: var(--g-shadow), var(--g-edge);
+}
+[class*="_dialog_"] [class*="_button_"] { border-radius: 999px !important; }
+[class*="_dialog_"] [class*="_button_"][class*="_primary_"] { background: var(--g-accent) !important; }
+
+/* Accent: Grayjay's blue → your accent colour, where it is used as a fill. */
+[class*="_primary_"][class*="_button_"], [class*="_isActive_"] { --gj-accent: var(--g-accent); }
+
+/* ==========================================================================
+   Settings → Appearance
+   ========================================================================== */
+.ga { max-width: 760px; padding: 6px 24px 40px 6px; color: var(--g-text); }
+.ga-h { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; margin: 8px 0 18px; }
+.ga-card {
+  border-radius: var(--g-radius-xl);
+  padding: 22px 22px 18px;
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + 0.12));
+  border: 1px solid var(--g-outline-color);
+  box-shadow: var(--g-edge);
+  margin-bottom: 8px;
+}
+.ga-label { font-size: 15px; font-weight: 600; color: var(--g-text-dim); margin: 0 0 14px 2px; }
+.ga-label-out { margin: 26px 0 12px 6px; font-size: 18px; }
+.ga-hint { font-size: 13.5px; color: var(--g-text-dim); margin: 12px 4px 2px; }
+
+.ga-swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+.ga-swatch {
+  all: unset; cursor: pointer;
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px rgba(0,0,0,.35);
+  transition: transform .15s ease;
+}
+.ga-swatch:hover { transform: scale(1.06); }
+.ga-swatch svg { opacity: 0; transition: opacity .15s ease; }
+.ga-swatch-on svg { opacity: 1; }
+.ga-swatch-on { outline: 3px solid rgba(255,255,255,.85); outline-offset: 3px; }
+
+.ga-row { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 12px; }
+.ga-row-inline { flex-direction: row; align-items: center; gap: 18px; margin-top: 18px; }
+.ga-row-inline .ga-row-text { flex: 1; }
+.ga-row-title { font-size: 19px; font-weight: 600; }
+.ga-row-desc { font-size: 14px; line-height: 1.45; color: var(--g-text-dim); }
+.ga-row-control { flex-shrink: 0; }
+
+.ga-preview {
+  border-radius: var(--g-radius-lg);
+  padding: 22px 26px;
+  background: linear-gradient(100deg, var(--g-accent) 0%, #2E8FA8 45%, #B9925A 100%);
+  margin: 6px 0 16px;
+}
+.ga-preview-bar {
+  display: flex; align-items: center; gap: 14px;
+  height: 62px; padding: 0 22px;
+  border-radius: 999px;
+  color: #fff; font-size: 22px; font-weight: 600;
+}
+.ga-preview-bar img { width: 28px; height: 28px; }
+.ga-preview-bar span { flex: 1; }
+
+.ga-slider { position: relative; padding: 4px 2px 0; }
+.ga-slider input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 30px; background: transparent; margin: 0; position: relative; z-index: 2; cursor: pointer;
+}
+.ga-slider input[type=range]::-webkit-slider-runnable-track {
+  height: 8px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--g-accent) var(--ga-fill), rgba(255,255,255,.14) var(--ga-fill));
+}
+.ga-slider input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 58px; height: 32px; margin-top: -12px;
+  border-radius: 999px; background: #fff;
+  box-shadow: 0 4px 14px rgba(0,0,0,.35), inset 0 -1px 0 rgba(0,0,0,.1);
+}
+.ga-ticks { position: absolute; left: 14px; right: 14px; top: 17px; display: flex; justify-content: space-between; pointer-events: none; z-index: 3; }
+.ga-ticks i { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.35); }
+.ga-ticks i.ga-tick-on { background: rgba(255,255,255,.55); }
+.ga-slider-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--g-text-dim); margin: 10px 2px 0; }
+
+.ga-seg {
+  display: flex; padding: 5px; gap: 4px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.28);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.35);
+}
+.ga-seg-item {
+  all: unset; cursor: pointer; flex: 1; text-align: center;
+  height: 50px; line-height: 50px; border-radius: 999px;
+  font-size: 16px; font-weight: 500; color: var(--g-text-dim);
+  transition: background .18s ease, color .18s ease;
+}
+.ga-seg-item:hover { color: var(--g-text); }
+.ga-seg-on {
+  color: var(--g-text); font-weight: 600;
+  background: rgba(255,255,255,.13);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 8px rgba(0,0,0,.25);
+}
+:root[data-glass-theme="light"] .ga-seg { background: rgba(0,0,0,.06); }
+:root[data-glass-theme="light"] .ga-seg-on { background: #fff; }
+
+.ga-reset {
+  all: unset; cursor: pointer; margin: 26px 6px 0; font-size: 14px; color: var(--g-text-dim);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.ga-reset:hover { color: var(--g-text); }
+
+/* ==========================================================================
+   Video page
+   ========================================================================== */
+/* Let the backdrop (e.g. colours from the current video) show through. */
+[class*="_container_"]:has([class*="_containerLeft_"]):not([class*="_minimized_"]),
+[class*="_containerContainer_"] { background-color: transparent !important; }
+
+/* Info column and recommendations become glass cards. */
+[class*="_containerLeft_"] [class*="_headerContainer_"],
+[class*="_descriptionContainer_"],
+[class*="_containerRight_"] {
+  border-radius: var(--g-radius-lg) !important;
+  background: rgba(var(--g-base), var(--g-fill-alpha)) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  border: 1px solid var(--g-outline-color);
+  box-shadow: var(--g-edge);
+}
+[class*="_descriptionContainer_"] { padding: 18px 22px 52px !important; }
+[class*="_containerLeft_"] [class*="_headerContainer_"] { padding: 18px 20px; margin-bottom: 12px; box-sizing: border-box; }
+[class*="_containerLeft_"] [class*="_descriptionContainer_"] { box-sizing: border-box; }
+[class*="_containerRight_"] { padding: 10px 6px; margin: 12px 12px 12px 0; }
+[class*="_showMoreShowLessFade_"] { background: transparent !important; }
+[class*="_addComment_"] { border-radius: 999px !important; background: rgba(var(--g-base), calc(var(--g-fill-alpha) + .1)) !important; border: 1px solid var(--g-outline-color); }
+
+/* Buttons under the video: pills. */
+[class*="_headerContainer_"] [class*="_buttonList_"] > * { border-radius: 999px !important; }
+
+/* Minimised player: a floating glass card. */
+[class*="_container_"][class*="_minimized_"] {
+  border-radius: 22px !important;
+  overflow: hidden;
+  border: 1px solid var(--g-outline-color);
+  box-shadow: var(--g-shadow), var(--g-edge);
+}
+
+/* The pill steps aside while a video fills the window. */
+/* (The pill stays on the video page so you can navigate from it; only fullscreen hides it, in GlassNav.) */
+
+/* Glass app icon in the sidebar header. */
+[class*="_grayjay_"] > img { width: 44px; height: 44px; border-radius: 12px; margin: -4px 0 -4px -2px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+.ga-notice { margin: 28px 6px 0; font-size: 12.5px; line-height: 1.5; color: var(--g-text-dim); max-width: 560px; }
+
+/* ==========================================================================
+   Dialog overlays (Settings and friends) — real glass
+   ========================================================================== */
+/* Grayjay dims everything to ~86% black behind a dialog; keep the colour so the glass has something to show. */
+[class*="_root_"]:has(> [class*="_dialog_"]) {
+  background: rgba(4, 6, 12, 0.32) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(1.2);
+  backdrop-filter: blur(6px) saturate(1.2);
+}
+[class*="_root_"]:has(> [class*="_dialog_"]) > [class*="_dialog_"] {
+  border-radius: var(--g-radius-xl) !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 28%, rgba(255,255,255,0) 60%),
+    rgba(var(--g-base), calc(var(--g-fill-alpha) + 0.08)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--g-blur) + 16px)) saturate(var(--g-saturate));
+  backdrop-filter: blur(calc(var(--g-blur) + 16px)) saturate(var(--g-saturate));
+  box-shadow: 0 30px 80px rgba(0,0,0,0.45), 0 2px 10px rgba(0,0,0,0.25), var(--g-edge) !important;
+}
+[class*="_dialog_"] [class*="_closeButton_"] {
+  background: rgba(255,255,255,0.10) !important;
+  border: 1px solid var(--g-outline-color);
+  box-shadow: var(--g-edge);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+[class*="_dialog_"] [class*="_closeButton_"]:hover { background: rgba(255,255,255,0.18) !important; }
+
+/* Thin glass scrollbars inside dialogs. */
+[class*="_dialog_"] ::-webkit-scrollbar { width: 8px; height: 8px; background: transparent !important; }
+[class*="_dialog_"] ::-webkit-scrollbar-track { background: transparent !important; }
+[class*="_dialog_"] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18) !important; border-radius: 999px !important; border: 2px solid transparent; background-clip: padding-box !important; }
+[class*="_dialog_"] ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3) !important; background-clip: padding-box !important; }
+
+/* Settings menu: pills, selected one inset with the accent, like the sidebar. */
+[class*="_settingsMenuItem_"] { border-radius: 16px !important; transition: background .18s ease, color .18s ease; }
+[class*="_settingsMenuItem_"]:hover { background: rgba(255,255,255,0.07) !important; }
+[class*="_settingsMenuItem_"][class*="_active_"] {
+  background: rgba(0,0,0,0.32) !important;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.06);
+  color: var(--g-accent) !important; font-weight: 600 !important;
+}
+[class*="_bottomMenu_"] [class*="_advanced_"] { border-radius: 16px !important; }
+[class*="_bottomMenu_"] > div[style*="margin-top"] > * {
+  border-radius: 999px !important;
+  background: rgba(255,255,255,0.10) !important;
+  border: 1px solid var(--g-outline-color) !important;
+  box-shadow: var(--g-edge);
+}
+[class*="_bottomMenu_"] > div[style*="margin-top"] > *:hover { background: rgba(255,255,255,0.16) !important; }
+
+/* Grayjay's own settings groups: glass cards matching the Appearance card. */
+.g-set-group-unused {
+  border: 1px solid var(--g-outline-color) !important;
+  border-radius: var(--g-radius-xl);
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + 0.12));
+  box-shadow: var(--g-edge);
+  padding: 22px 22px 14px !important;
+  margin: 0 0 14px;
+  box-sizing: border-box;
+}
+.g-set-group-unused > [class*="_header_"] { font-size: 19px !important; }
+[class*="_settingsContainer_"] select,
+[class*="_settingsContainer_"] [class*="_select_"] {
+  border-radius: 999px !important;
+  background: rgba(0,0,0,0.28) !important;
+  border: 1px solid var(--g-outline-color) !important;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+}
+
+/* ==========================================================================
+   Liquid-glass buttons: one shared lens material
+   Lens = clear-ish body, brighter top, specular rim (gradient border), inner glow,
+   and it blurs/brightens whatever is behind it.
+   ========================================================================== */
+:root {
+  --lg-fill: linear-gradient(180deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.07) 48%, rgba(255,255,255,.04) 70%, rgba(255,255,255,.11) 100%);
+  --lg-rim: linear-gradient(155deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.08) 30%, rgba(255,255,255,.02) 55%, rgba(255,255,255,.05) 75%, rgba(255,255,255,.18) 100%);
+  --lg-glow: inset 0 1px 1px rgba(255,255,255,.18), inset 0 -1px 4px rgba(255,255,255,.05), inset 0 0 16px rgba(255,255,255,.05), 0 8px 22px rgba(0,0,0,.30), 0 1px 3px rgba(0,0,0,.25);
+  --lg-groove: linear-gradient(180deg, rgba(0,0,0,.30), rgba(0,0,0,.16));
+  --lg-groove-rim: linear-gradient(180deg, rgba(0,0,0,.25), rgba(255,255,255,.05));
+}
+:root[data-glass-outlines="off"] {
+  --lg-rim: linear-gradient(155deg, rgba(255,255,255,.14), rgba(255,255,255,.02) 45%, rgba(255,255,255,.06));
+}
+:root[data-glass-theme="light"] {
+  --lg-fill: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.55) 60%, rgba(255,255,255,.7));
+  --lg-glow: inset 0 1px 1px rgba(255,255,255,.9), 0 6px 18px rgba(30,40,70,.16);
+  --lg-groove: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.03));
+  --lg-groove-rim: linear-gradient(180deg, rgba(0,0,0,.10), rgba(255,255,255,.8));
+}
+
+/* The lens. */
+.ga-seg-on,
+[class*="_bottomMenu_"] > div[style*="margin-top"] > *,
+[class*="_dialog_"] [class*="_closeButton_"],
+[class*="_dialog_"] [class*="_button_"],
+[class*="_headerContainer_"] [class*="_buttonList_"] > *:not(:empty),
+.ga-preview-bar {
+  background: var(--lg-fill) padding-box, var(--lg-rim) border-box !important;
+  border: 1px solid transparent !important;
+  box-shadow: var(--lg-glow) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(1.12);
+  backdrop-filter: blur(16px) saturate(1.9) brightness(1.12);
+}
+.ga-seg-on { color: #fff !important; }
+
+/* Primary dialog buttons: a coloured lens in the accent. */
+[class*="_dialog_"] [class*="_button_"][class*="_primary_"] {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,0) 55%) padding-box,
+    linear-gradient(var(--g-accent), var(--g-accent)) padding-box,
+    var(--lg-rim) border-box !important;
+}
+
+/* Hover: the lens catches a bit more light. */
+[class*="_bottomMenu_"] > div[style*="margin-top"] > *:hover,
+[class*="_dialog_"] [class*="_closeButton_"]:hover,
+[class*="_headerContainer_"] [class*="_buttonList_"] > *:hover,
+[class*="_dialog_"] [class*="_button_"]:hover { filter: brightness(1.15); }
+
+/* Tracks the lenses sit in: a groove cut into the glass. */
+.ga-seg {
+  background: var(--lg-groove) padding-box, var(--lg-groove-rim) border-box !important;
+  border: 1px solid transparent;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.35) !important;
+}
+.ga-seg-item { transition: background .25s ease, color .2s ease, box-shadow .25s ease; }
+
+
+
+/* Toggles: glass track, lens knob. */
+[class*="_toggle_"], [class*="_Toggle_"] { border-radius: 999px !important; }
+
+/* ==========================================================================
+   Contrast: text that sits over the colourful backdrop
+   ========================================================================== */
+/* Search bar: a denser pill, readable placeholder and icon. */
+[class*="_containerTopBar_"] [class*="_containerInputText_"] {
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + 0.2)) !important;
+}
+[class*="_containerInputText_"] input { color: var(--g-text) !important; }
+[class*="_containerInputText_"] input::placeholder { color: rgba(235, 240, 250, 0.6) !important; }
+[class*="_containerTopBar_"] [class*="_containerInputText_"] img { opacity: 0.85; filter: brightness(1.6); }
+
+/* Grayjay's grey secondary text (#8C8C8C and friends) is too dim over glass. */
+[class*="_metadata_"], [class*="_authorMetadata_"], [class*="_authorBottomRow_"], [class*="_bottomRow_"],
+[class*="_itemAuthor_"], [class*="_creatorMetadata_"], [class*="_creatorDescription_"], [class*="_aboutMeta_"],
+[class*="_sectionDescription_"], [class*="_dialogSubtitle_"], [class*="_labelText_"],
+[class*="_descriptor_"] [class*="_description_"], [class*="_container_"] > [class*="_description_"] {
+  color: var(--g-text-dim) !important;
+}
+/* Backdrop changes fade instead of snapping (new page's thumbnails, switching modes). */
+@keyframes g-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.g-backdrop > .g-backdrop-video,
+.g-backdrop > .g-backdrop-gradient,
+.g-backdrop > .g-backdrop-layer,
+.g-backdrop-layer > .g-backdrop-thumbs { animation: g-fade-in 1.5s ease both; }
+.g-backdrop-layer > .g-backdrop-thumbs { animation-duration: .4s; }
+.g-backdrop-layer { position: absolute; inset: 0; }
+
+/* Ambient glow that travels with the thumbnails (drawn at 1/4 size, scaled up). */
+.g-mirror {
+  position: absolute; left: 0; top: 0;
+  width: calc(100vw / var(--g-mirror-scale)); height: calc(100vh / var(--g-mirror-scale));
+  transform: scale(var(--g-mirror-scale)); transform-origin: 0 0;
+  filter: blur(14px) saturate(1.9) brightness(1.05);
+  overflow: visible;
+}
+.g-mirror-item {
+  position: absolute; left: 0; top: 0;
+  background-size: cover; background-position: center;
+  border-radius: 6px;
+  opacity: 0; transition: opacity .15s ease-out;
+  will-change: transform;
+}
+.g-mirror-item.g-on { opacity: 1; }
+
+/* Under the thumbnail glow the gradient stays, dimmed, so empty areas (e.g. behind the sidebar) keep colour. */
+.g-gradient-dim { position: absolute; inset: 0; opacity: .45; transition: opacity .6s ease; }
+/* ==========================================================================
+   Sidebar buttons, Mornye-style: crisp white items; the current one is a soft,
+   see-through dark capsule with a hairline edge, icon and label in the accent.
+   ========================================================================== */
+[class*="_sideBarButton_"]:has(.g-icon-wrap) > img[class*="_icon_"] { display: none !important; }
+.g-sb-icon {
+  width: 22px; height: 22px; flex-shrink: 0;
+  background: #fff;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-size: contain; mask-size: contain;
+  transition: background .2s ease;
+}
+[class*="_sideBarButton_"] {
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+[class*="_sideBarButton_"] [class*="_text_"] { color: #fff !important; font-weight: 500 !important; }
+[class*="_sideBarButton_"]:hover { background: rgba(255, 255, 255, 0.06) !important; }
+[class*="_sideBarButton_"][class*="_selected_"] {
+  background: rgba(0, 0, 0, 0.24) !important;          /* see-through: the colour behind still shows */
+  border-color: rgba(255, 255, 255, 0.07) !important;   /* hairline edge */
+  box-shadow: none !important;
+}
+[class*="_sideBarButton_"][class*="_selected_"] .g-sb-icon { background: var(--g-accent); }
+[class*="_sideBarButton_"][class*="_selected_"] [class*="_text_"] { color: var(--g-accent) !important; font-weight: 600 !important; }
+:root[data-glass-theme="light"] [class*="_sideBarButton_"] [class*="_text_"] { color: var(--g-text) !important; }
+:root[data-glass-theme="light"] .g-sb-icon { background: var(--g-text); }
+:root[data-glass-theme="light"] [class*="_sideBarButton_"][class*="_selected_"] { background: rgba(255,255,255,.5) !important; border-color: rgba(0,0,0,.06) !important; }
+
+/* ==========================================================================
+   Glass icons: see-through body lit from the top-left, crisp edge shadow,
+   accent glow when selected; they lift on hover and press in on click.
+   ========================================================================== */
+:root {
+  --gi-fill: linear-gradient(165deg, rgba(255,255,255,1) 0%, rgba(255,255,255,.86) 38%, rgba(255,255,255,.58) 72%, rgba(255,255,255,.78) 100%);
+  --gi-fill-on: linear-gradient(165deg, color-mix(in srgb, var(--g-accent) 45%, white) 0%, var(--g-accent) 55%, color-mix(in srgb, var(--g-accent) 80%, black) 100%);
+}
+:root[data-glass-theme="light"] {
+  --gi-fill: linear-gradient(165deg, rgba(16,19,26,.95), rgba(16,19,26,.7));
+}
+.g-icon-wrap {
+  display: inline-flex; flex-shrink: 0;
+  filter: drop-shadow(0 1px 1.2px rgba(0,0,0,.5)) drop-shadow(0 0 5px rgba(255,255,255,.10));
+  transition: transform .22s cubic-bezier(.3,1.6,.5,1), filter .22s ease;
+}
+.g-sb-icon-wrap { margin: 4px 0 0 14px; }
+.g-sb-icon, .g-pill-icon { background: var(--gi-fill) !important; }
+
+/* Selected: accent glass with a soft glow. */
+[class*="_sideBarButton_"][class*="_selected_"] .g-sb-icon,
+.g-pill-item-on .g-pill-icon { background: var(--gi-fill-on) !important; }
+[class*="_sideBarButton_"][class*="_selected_"] .g-icon-wrap,
+.g-pill-item-on .g-icon-wrap {
+  filter: drop-shadow(0 1px 1.2px rgba(0,0,0,.45)) drop-shadow(0 0 7px rgba(var(--g-accent-rgb), .6));
+}
+
+/* Interactive-ish: lift and catch light on hover, press in on click. */
+[class*="_sideBarButton_"]:hover .g-icon-wrap,
+.g-pill-item:hover .g-icon-wrap {
+  transform: translateY(-2px) scale(1.1);
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,255,255,.25));
+}
+[class*="_sideBarButton_"][class*="_selected_"]:hover .g-icon-wrap,
+.g-pill-item-on:hover .g-icon-wrap {
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)) drop-shadow(0 0 10px rgba(var(--g-accent-rgb), .75));
+}
+[class*="_sideBarButton_"]:active .g-icon-wrap,
+.g-pill-item:active .g-icon-wrap { transform: translateY(0) scale(.9); transition-duration: .08s; }
+
+/* Top bar and other image icons (can't be recoloured): same depth and the same lift. */
+[class*="_containerTopBar_"] img,
+[class*="_grayjay_"] ~ * img:not([class*="_icon_"]) {
+  filter: drop-shadow(0 1px 1.2px rgba(0,0,0,.5)) drop-shadow(0 0 5px rgba(255,255,255,.12));
+  transition: transform .22s cubic-bezier(.3,1.6,.5,1), filter .22s ease;
+}
+[class*="_containerTopBar_"] *:hover > img { transform: translateY(-2px) scale(1.1); filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,255,255,.3)); }
+[class*="_containerTopBar_"] *:active > img { transform: scale(.9); transition-duration: .08s; }
+/* Full-colour icons (Buy): own colours kept, glass sheen on top, glow in their own blue. */
+.g-icon-color { position: relative; }
+.g-icon-color .g-sb-img { width: 22px; height: 22px; display: block; }
+.g-sb-sheen {
+  position: absolute; inset: 0;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-size: contain; mask-size: contain;
+  /* Same light as the white icons (top-left bright, darker lower down), over the whole icon. */
+  background: linear-gradient(165deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.2) 38%, rgba(0,0,0,.14) 72%, rgba(255,255,255,.1) 100%);
+  pointer-events: none;
+}
+.g-icon-color { filter: drop-shadow(0 1px 1.2px rgba(0,0,0,.5)) drop-shadow(0 0 5px rgba(255,255,255,.10)); }
+[class*="_sideBarButton_"]:hover .g-icon-color { filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(255,255,255,.25)); }
+/* Video page fixes ------------------------------------------------------- */
+/* Empty spacer in the button row: never styled. */
+[class*="_headerContainer_"] [class*="_buttonList_"] > *:empty { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* The sidebar that expands over the page must sit above the page's glass cards. */
+[class*="_sidebar_"][class*="_autoExpanded_"] { z-index: 60 !important; }
+
+/* Grayjay's buttons -> glass pills. Blue ones (#019BE7, e.g. Subscribe) become your accent. */
+[class*="_container_"][style*="--btn-bg"] {
+  border-radius: 999px !important;
+  background: var(--lg-fill) padding-box, var(--lg-rim) border-box !important;
+  border: 1px solid transparent !important;
+  box-shadow: var(--lg-glow) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(1.12);
+  backdrop-filter: blur(16px) saturate(1.9) brightness(1.12);
+  transition: filter .18s ease, transform .18s ease;
+}
+[class*="_container_"][style*="--btn-bg: #019BE7" i],
+[class*="_container_"][style*="--btn-bg:#019BE7" i] {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,0) 55%) padding-box,
+    linear-gradient(var(--g-accent), var(--g-accent)) padding-box,
+    var(--lg-rim) border-box !important;
+  box-shadow: var(--lg-glow), 0 6px 20px rgba(var(--g-accent-rgb), .35) !important;
+}
+[class*="_container_"][style*="--btn-bg"]:hover { filter: brightness(1.12); }
+[class*="_container_"][style*="--btn-bg"]:active { transform: scale(.97); }
+/* While a video fills the window, the app's own sidebar sits behind the (see-through)
+   video page: hide it, as Grayjay's solid background used to. The video page's own
+   sidebar lives inside the player container and is unaffected. */
+:root[data-glass-video="max"] .root-container > [class*="_sidebar_"] { visibility: hidden !important; }
+
+/* Button row under the video: let the pills' shadows spill out instead of being cut square. */
+[class*="_containerLeft_"] [class*="_headerContainer_"],
+[class*="_headerContainer_"] [class*="_buttonList_"] { overflow: visible !important; }
+[class*="_headerContainer_"] [class*="_buttonList_"] { padding-bottom: 6px; }
+/* ==========================================================================
+   Tab switches (e.g. Search: Media / Creators / Playlists) and CustomButtons
+   ========================================================================== */
+[class*="_containerGroup_"] {
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  background: var(--lg-groove) padding-box, var(--lg-groove-rim) border-box !important;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.35) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  padding: 4px; gap: 4px; height: auto !important; overflow: visible !important;
+}
+[class*="_containerGroup_"] [class*="_containerButton_"] {
+  height: 38px !important; border-radius: 999px !important;
+  border: 1px solid transparent;
+  color: rgba(255,255,255,.86) !important; font-weight: 500 !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.45);
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+[class*="_containerGroup_"] [class*="_containerButton_"] img { opacity: .9; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)) !important; }
+[class*="_containerGroup_"] [class*="_containerButton_"]:hover,
+[class*="_containerGroup_"] [class*="_containerButton_"]:focus-visible {
+  background: rgba(255,255,255,.10) !important; color: #fff !important;
+}
+[class*="_containerGroup_"] [class*="_containerButton_"][class*="_active_"] {
+  background: var(--lg-fill) padding-box, var(--lg-rim) border-box !important;
+  box-shadow: var(--lg-glow) !important;
+  color: #fff !important; font-weight: 600 !important;
+}
+[class*="_containerGroup_"] [class*="_containerButton_"][class*="_active_"] img { opacity: 1; }
+
+/* CustomButton (e.g. Filters): neutral glass pill; no white flash on hover. */
+[class*="_container_"][style*="--cb-bg"] {
+  border-radius: 999px !important;
+  background: var(--lg-fill) padding-box, var(--lg-rim) border-box !important;
+  border: 1px solid transparent !important;
+  box-shadow: var(--lg-glow) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(1.12);
+  backdrop-filter: blur(16px) saturate(1.9) brightness(1.12);
+  color: #fff !important; font-weight: 500 !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.45);
+  transition: filter .18s ease, transform .18s ease;
+}
+[class*="_container_"][style*="--cb-bg"]:hover { filter: brightness(1.15); color: #fff !important; }
+[class*="_container_"][style*="--cb-bg"]:hover img { filter: none !important; }
+[class*="_container_"][style*="--cb-bg"]:active { transform: scale(.97); }
+/* ==========================================================================
+   Pop-ups Grayjay renders outside the app (Solid <Portal>, e.g. Search Filters)
+   must sit above the app layer that the glass skin raises (.root-container).
+   ========================================================================== */
+/* Portals (pop-up menus etc.) sit above the app. The wrapper covers the viewport as a fixed layer so
+   menus positioned in screen coordinates land where they should (a relative wrapper sat after #root,
+   below the page, which pushed menus off-screen: they closed at once or flickered). */
+body > :not(#root):not(#g-boot):not(script):not(style):not(link):not([style]) { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
+body > :not(#root):not(#g-boot):not(script):not(style):not(link):not([style]) > * { pointer-events: auto; }
+/* (Elements with their own inline style, e.g. the full-screen mouse catcher used while dragging list rows, are left alone.) */
+
+/* Search filters panel: real glass like the Settings dialog. */
+[class*="_filtersDialogBackground_"] {
+  background: rgba(4, 6, 12, 0.34) !important;
+  -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2);
+}
+[class*="_filtersDialog_"] {
+  border-radius: var(--g-radius-xl) !important;
+  border: 1px solid var(--g-outline-color) !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 28%, rgba(255,255,255,0) 60%),
+    rgba(var(--g-base), calc(var(--g-fill-alpha) + 0.22)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--g-blur) + 16px)) saturate(var(--g-saturate));
+  backdrop-filter: blur(calc(var(--g-blur) + 16px)) saturate(var(--g-saturate));
+  box-shadow: 0 30px 80px rgba(0,0,0,0.45), 0 2px 10px rgba(0,0,0,0.25), var(--g-edge) !important;
+  color: var(--g-text);
+}
+[class*="_filtersDialog_"] ::-webkit-scrollbar { width: 8px; background: transparent !important; }
+[class*="_filtersDialog_"] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18) !important; border-radius: 999px !important; }
+/* ---- Inside the Search Filters panel: chips, source tiles, section titles ---- */
+[class*="_filtersDialog_"] [class*="_filterHeader_"] {
+  color: var(--g-text-dim) !important; font-size: 15px !important; font-weight: 600 !important;
+  margin: 26px 0 12px 2px !important;
+}
+[class*="_filtersDialog_"] [class*="_containerGroup_"] {
+  background: none !important; border: 0 !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  padding: 0 !important; gap: 8px !important; flex-wrap: wrap !important;
+  height: auto !important; width: 100% !important; justify-content: flex-start !important;
+  overflow: visible !important;
+}
+/* Chips. */
+[class*="_filtersDialog_"] [class*="_containerGroup_"] [class*="_containerButton_"] {
+  height: 38px !important; padding: 0 16px !important; border-radius: 999px !important;
+  background: rgba(255,255,255,.07) !important;
+  border: 1px solid rgba(255,255,255,.10) !important;
+  color: rgba(255,255,255,.9) !important; font-size: 14px !important; font-weight: 500 !important;
+  text-shadow: none; box-shadow: none !important;
+  transition: background .18s ease, border-color .18s ease, transform .15s ease;
+}
+[class*="_filtersDialog_"] [class*="_containerGroup_"] [class*="_containerButton_"]:hover,
+[class*="_filtersDialog_"] [class*="_containerGroup_"] [class*="_containerButton_"]:focus-visible {
+  background: rgba(255,255,255,.14) !important; color: #fff !important;
+}
+[class*="_filtersDialog_"] [class*="_containerGroup_"] [class*="_containerButton_"]:active { transform: scale(.96); }
+/* Switched on: accent glass. */
+[class*="_filtersDialog_"] [class*="_containerGroup_"] [class*="_containerButton_"][class*="_active_"] {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 60%) padding-box,
+    linear-gradient(rgba(var(--g-accent-rgb), .55), rgba(var(--g-accent-rgb), .38)) padding-box,
+    var(--lg-rim) border-box !important;
+  border-color: transparent !important;
+  box-shadow: var(--lg-glow), 0 4px 16px rgba(var(--g-accent-rgb), .3) !important;
+  color: #fff !important; font-weight: 600 !important;
+}
+/* Sources (first group in the panel): glass tiles, whole icon visible. */
+[class*="_filtersDialog_"] [class*="_filterHeader_"]:first-child + [class*="_containerGroup_"] [class*="_containerButton_"] {
+  width: 92px !important; height: 104px !important; padding: 12px 8px !important;
+  border-radius: 22px !important; flex-direction: column !important; gap: 6px !important;
+  font-size: 12px !important; overflow: hidden;
+}
+[class*="_filtersDialog_"] [class*="_filterHeader_"]:first-child + [class*="_containerGroup_"] img {
+  width: 44px !important; height: 44px !important; object-fit: contain !important;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)) !important;
+}
+[class*="_filtersDialog_"] [class*="_filterHeader_"]:first-child + [class*="_containerGroup_"] [class*="_containerButton_"]:hover img { filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)) !important; }
+/* Description "Show more / Show less": a small glass chip below the text, never over it. */
+[class*="_showMoreShowLess_"]:not([class*="_showMoreShowLessFade_"]) {
+  left: 50% !important; width: auto !important; transform: translateX(-50%);
+  bottom: 12px !important;
+  padding: 6px 16px; border-radius: 999px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.10);
+  color: color-mix(in srgb, var(--g-accent) 70%, white) !important; font-size: 14px; font-weight: 600;
+  transition: background .18s ease;
+}
+[class*="_showMoreShowLess_"]:not([class*="_showMoreShowLessFade_"]):hover { background: rgba(255,255,255,.15); }
+/* Like / dislike pill under the video: same height and breathing room as the other pills. */
+/* Like / dislike pill: sizes itself to its numbers, everything centred. */
+.g-rating-pill {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  height: auto !important; align-self: stretch !important; width: max-content !important; min-width: 0 !important;
+  padding: 0 18px !important; margin: 0 !important; box-sizing: border-box !important;
+  border-radius: 999px !important; white-space: nowrap; flex-shrink: 0 !important;
+}
+.g-rating-pill > *, .g-rating-pill > * > div { display: flex !important; align-items: center !important; justify-content: center !important; height: auto !important; margin: 0 !important; }
+.g-rating-pill [class*="_containerLikeDislike_"] { gap: 7px; height: auto !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+.g-rating-pill [class*="_containerLikeDislike_"] + [class*="_containerLikeDislike_"] {
+  margin-left: 14px !important; padding-left: 14px !important;
+  border-left: 1px solid rgba(255,255,255,.18) !important;
+}
+.g-rating-pill img { width: 20px !important; height: 20px !important; flex-shrink: 0; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
+.g-rating-pill [class*="_text_"] {
+  margin: 0 !important; font-size: 14px !important; font-weight: 600 !important; line-height: 1 !important;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.g-rating-pill [class*="_text_"][class*="_active_"] { color: var(--g-accent) !important; }
+[class*="_headerContainer_"] [class*="_buttonList_"] { align-items: stretch !important; }
+
+/* ---- Recommendations column: no slab; each video is its own glass tile ---- */
+[class*="_containerRight_"] {
+  background: none !important; border: 0 !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  padding: 0 !important; margin-right: 16px !important; margin-bottom: 12px !important;
+}
+.g-reco {
+  padding: 8px !important; margin: 0 0 6px 0 !important; width: 100% !important; box-sizing: border-box;
+  border-radius: 20px !important; gap: 12px !important;
+  border: 1px solid transparent;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.g-reco:hover, .g-reco:focus-visible {
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + .1));
+  border-color: var(--g-outline-color);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  box-shadow: var(--g-edge);
+}
+.g-reco:active { transform: scale(.985); }
+.g-reco-thumb {
+  border-radius: 14px !important; width: 168px !important; height: 94px !important;
+  object-fit: cover; flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.08);
+}
+.g-reco > div { margin-left: 0 !important; }
+.g-reco [class*="_recommendationItemTitle_"] { color: var(--g-text) !important; font-weight: 600 !important; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.g-reco [class*="_recommendationItemAuthor_"] { color: var(--g-text-dim) !important; font-size: 13px !important; }
+
+/* ---- Comment "N replies": glass chip like Show more ---- */
+[class*="_repiesButton_"] {
+  border: 1px solid rgba(255,255,255,.12) !important;
+  background: rgba(255,255,255,.08) !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: color-mix(in srgb, var(--g-accent) 70%, white) !important; font-weight: 600 !important;
+  padding: 6px 14px !important; transition: background .18s ease, transform .15s ease;
+}
+[class*="_repiesButton_"] img { filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+[class*="_repiesButton_"]:hover { background: rgba(255,255,255,.15) !important; }
+[class*="_repiesButton_"]:active { transform: scale(.96); }
+/* ==========================================================================
+   Shared inputs (search boxes, Sort by dropdowns) and the Playlists / Downloads pages
+   ========================================================================== */
+/* Text inputs: frosted pill like the top search bar. */
+[class*="_containerInputText_"] {
+  border-radius: 999px !important;
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + .2)) !important;
+  border: 1px solid var(--g-outline-color) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  box-shadow: var(--g-edge);
+  transition: border-color .18s ease, background .18s ease;
+}
+[class*="_containerInputText_"]:hover { border-color: rgba(255,255,255,.28) !important; }
+[class*="_containerInputText_"][class*="_focus_"] { border-color: color-mix(in srgb, var(--g-accent) 75%, white) !important; caret-color: var(--g-accent) !important; }
+[class*="_containerInputText_"] input { color: var(--g-text) !important; }
+[class*="_containerInputText_"] input::placeholder { color: rgba(235,240,250,.6) !important; }
+[class*="_containerInputText_"] img { filter: brightness(1.6) drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+[class*="_rootElement_"]:focus { border-radius: 999px !important; }
+
+/* Dropdowns. */
+[class*="_selectContainer_"] {
+  border-radius: 999px !important;
+  background: var(--lg-fill) padding-box, var(--lg-rim) border-box !important;
+  border: 1px solid transparent !important;
+  box-shadow: var(--lg-glow) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(1.12);
+  backdrop-filter: blur(16px) saturate(1.9) brightness(1.12);
+}
+[class*="_selectContainer_"] [class*="_select_"] { padding-left: 20px !important; padding-right: 18px !important; }
+[class*="_optionsContainer_"] {
+  border-radius: 20px !important; padding: 6px !important;
+  border: 1px solid var(--g-outline-color) !important;
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + .35)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--g-blur) + 16px)) saturate(var(--g-saturate));
+  backdrop-filter: blur(calc(var(--g-blur) + 16px)) saturate(var(--g-saturate));
+  box-shadow: 0 20px 50px rgba(0,0,0,.45), var(--g-edge) !important;
+}
+[class*="_optionsContainer_"] [class*="_option_"] { border-radius: 14px; }
+[class*="_optionsContainer_"] [class*="_option_"]:hover,
+[class*="_optionsContainer_"] [class*="_option_"]:focus-visible { background: rgba(255,255,255,.10) !important; }
+[class*="_optionsContainer_"]::-webkit-scrollbar-track { background: transparent !important; }
+[class*="_optionsContainer_"]::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18) !important; border-radius: 999px !important; }
+
+/* Empty states ("You have no playlists"). */
+[class*="_noSubs_"] [class*="_description_"] { color: var(--g-text-dim) !important; }
+[class*="_noSubs_"] [class*="_title_"] { text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+[class*="_noSubs_"] > img { filter: drop-shadow(0 4px 12px rgba(0,0,0,.35)); }
+
+/* Playlist cards: rounder stacked thumbnails, glass hover. */
+[class*="_containerThumb_"] [class*="_thumb_"],
+[class*="_containerThumb_"] [class*="_thumb1_"],
+[class*="_containerThumb_"] [class*="_thumb2_"] { border-radius: 14px !important; }
+[class*="_containerThumb_"] [class*="_thumb1_"] { background: rgba(255,255,255,.14) !important; }
+[class*="_containerThumb_"] [class*="_thumb2_"] { background: rgba(255,255,255,.07) !important; }
+[class*="_containerThumb_"] [class*="_thumb_"] { box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+[class*="_metadata_"] { color: var(--g-text-dim) !important; }
+
+/* "See all" links on Playlists. */
+[class*="_containerSeeAll_"] {
+  border-radius: 999px !important; padding: 10px 16px !important;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.10);
+  transition: background .18s ease;
+}
+[class*="_containerSeeAll_"]:hover { background: rgba(255,255,255,.15); }
+
+/* Downloads: storage card. */
+[class*="_storageContainer_"] {
+  border-radius: var(--g-radius-lg) !important;
+  background: rgba(var(--g-base), var(--g-fill-alpha)) !important;
+  border: 1px solid var(--g-outline-color) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  box-shadow: var(--g-edge);
+}
+[class*="_storageContainer_"] [class*="_storageIndicator_"] { height: 6px !important; background: rgba(255,255,255,.10) !important; }
+[class*="_storageContainer_"] [class*="_storageIndicator_"] [class*="_bar_"] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--g-accent) 60%, white), var(--g-accent)) !important;
+  box-shadow: 0 0 10px rgba(var(--g-accent-rgb), .5);
+}
+[class*="_storageContainer_"] [class*="_sizeInter_"],
+[class*="_storageContainer_"] [class*="_storagePath_"],
+[class*="_storageContainer_"] [class*="_itemText_"] { color: var(--g-text-dim) !important; }
+[class*="_storagePath_"] [class*="_tooltip_"] {
+  border-radius: 12px; padding: 6px 10px !important;
+  background: rgba(var(--g-base), .85) !important; border: 1px solid var(--g-outline-color);
+}
+
+/* Downloads: Media / Playlists / Audio filter pills. */
+[class*="_togglePill_"] {
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.07) !important; border: 1px solid rgba(255,255,255,.10) !important;
+  color: rgba(255,255,255,.88) !important; font-weight: 500;
+  transition: background .18s ease;
+}
+[class*="_togglePill_"]:hover { background: rgba(255,255,255,.14) !important; }
+[class*="_togglePill_"][class*="_enabled_"] {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 60%) padding-box,
+    linear-gradient(rgba(var(--g-accent-rgb), .55), rgba(var(--g-accent-rgb), .38)) padding-box,
+    var(--lg-rim) border-box !important;
+  border-color: transparent !important;
+  box-shadow: var(--lg-glow), 0 4px 14px rgba(var(--g-accent-rgb), .28);
+  color: #fff !important; font-weight: 600;
+}
+
+/* Downloads: grid / list switch. */
+[class*="_toggleViewTypes_"] {
+  border-radius: 999px !important; border: 1px solid transparent !important;
+  background: var(--lg-groove) padding-box, var(--lg-groove-rim) border-box !important;
+  padding: 3px; display: flex; gap: 2px; height: auto !important;
+}
+[class*="_toggleViewType_"] { background: transparent !important; border-radius: 999px; }
+[class*="_toggleViewType_"][class*="_enabled_"] { background: var(--lg-fill) !important; box-shadow: var(--lg-glow); }
+[class*="_toggleViewType_"] img { padding: 8px 12px !important; }
+
+/* Downloads: Export / Delete pills (Delete keeps its red text). */
+[class*="_selectedButton_"] {
+  border-radius: 999px !important; padding: 0 18px !important;
+  background: var(--lg-fill) padding-box, var(--lg-rim) border-box !important;
+  border: 1px solid transparent !important; box-shadow: var(--lg-glow);
+  font-weight: 500; transition: filter .18s ease, transform .15s ease;
+}
+[class*="_selectedButton_"]:not([style*="F97066"]) { color: #fff !important; }
+[class*="_selectedButton_"]:hover { filter: brightness(1.15); }
+[class*="_selectedButton_"]:active { transform: scale(.97); }
+
+/* Download cards: rounder thumbnails, glass badges, accent progress. */
+[class*="_downloadingCard_"] [class*="_downloadThumbnail_"] { border-radius: 14px !important; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+[class*="_downloadingCard_"] [class*="_badgeStatus_"],
+[class*="_downloadingCard_"] [class*="_badgeSize_"] {
+  border-radius: 999px !important; background: rgba(10,12,18,.55) !important;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,.12);
+}
+[class*="_downloadingCard_"] [class*="_progress_"] { background: var(--g-accent) !important; box-shadow: 0 0 8px rgba(var(--g-accent-rgb), .6); }
+[class*="_downloadingCard_"] [class*="_meta_"] { color: var(--g-text-dim) !important; }
+[class*="_downloadingCard_"] { border-radius: 20px !important; transition: background .2s ease; }
+[class*="_downloadingCard_"]:hover { background: rgba(255,255,255,.06); }
+[class*="_containerCreator_"] {
+  border-radius: 20px !important; background: rgba(var(--g-base), var(--g-fill-alpha)) !important;
+  border: 1px solid var(--g-outline-color);
+  -webkit-backdrop-filter: blur(var(--g-blur)); backdrop-filter: blur(var(--g-blur));
+}
+
+/* List view tables: glass scrollbar, softer rows. */
+[class*="_containerScroll_"]::-webkit-scrollbar-track { background: transparent !important; }
+[class*="_containerScroll_"]::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18) !important; border-radius: 999px !important; }
+/* ==========================================================================
+   Ambient mode: live blurred copy of the video glowing around the player
+   ========================================================================== */
+.g-ambient-on { isolation: isolate; }
+.g-ambient {
+  position: fixed; z-index: -1; pointer-events: none;
+  transform: scale(1.12);
+  filter: blur(60px) saturate(1.6) brightness(1.05);
+  opacity: 0; transition: opacity .8s ease;
+}
+.g-ambient.g-ambient-show { opacity: .85; }
+/* Let the glow fill the letterbox bars beside the picture. */
+.g-ambient-on .g-player-slot,
+.g-ambient-on .g-player-slot :has(video) { background: transparent !important; background-color: transparent !important; }
+/* Ambient mode: recommended thumbnails glow too (faded out before the player). */
+.g-ambient-thumbs {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden;
+  opacity: 0; transition: opacity .8s ease;
+}
+.g-ambient-thumbs.g-ambient-show { opacity: .75; }
+.g-ambient-thumbs-inner {
+  position: absolute; left: 0; top: 0;
+  width: calc(100vw / var(--g-amb-scale)); height: calc(100vh / var(--g-amb-scale));
+  transform-origin: 0 0; transform: scale(var(--g-amb-scale));
+  filter: blur(14px) saturate(1.8) brightness(1.05);
+}
+.g-ambient-thumb {
+  position: absolute; left: 0; top: 0; border-radius: 6px;
+  background-size: cover; background-position: center;
+  opacity: 0; transition: opacity .35s ease;
+  will-change: transform;
+}
+.g-ambient-thumb.g-on { opacity: 1; }
+/* Ambient mode: the player band is frosted glass, so comments and thumbnails that
+   scroll up beside/behind the shrunken player are hidden, while the glow still shows. */
+.g-ambient-on .g-player-slot > :has(video) {
+  background: rgba(var(--g-base), .42) !important;
+  -webkit-backdrop-filter: blur(48px) saturate(1.5);
+  backdrop-filter: blur(48px) saturate(1.5);
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+/* Breathing room between the player and the title card (and the recommendations beside it). */
+[class*="_containerContainer_"] { margin-top: 0 !important; }
+
+/* Subscribe next to the channel: same height and shape as the pills in the card above. */
+.g-sub-wrap { display: contents; }
+.g-sub-wrap [class*="_container_"][style*="--btn-bg"] {
+  height: 44px !important; min-height: 0 !important;
+  width: auto !important; min-width: 128px; padding: 0 24px !important;
+  margin-top: 31px !important; box-sizing: border-box !important;
+  font-size: 15px !important; font-weight: 600 !important;
+}
+.g-sub-wrap [class*="_container_"][style*="--btn-bg"] * { font-size: 15px !important; font-weight: 600 !important; }
+
+/* Like / dislike: same text size and weight as "Add to", "Download", "Share". */
+.g-rating-pill { padding: 0 20px !important; }
+.g-rating-pill img { width: 22px !important; height: 22px !important; }
+.g-rating-pill [class*="_text_"] { font-size: 15px !important; font-weight: 500 !important; color: #fff; }
+.g-rating-pill [class*="_containerLikeDislike_"] { gap: 8px !important; }
+.g-rating-pill [class*="_containerLikeDislike_"] + [class*="_containerLikeDislike_"] { margin-left: 16px !important; padding-left: 16px !important; }
+/* ==========================================================================
+   Video player: same layout, glass details (accent progress, glass knobs,
+   soft-shadowed icons that lift on hover, glass pop-ups)
+   ========================================================================== */
+.g-player-slot [class*="_progressBar_"] { background: rgba(255,255,255,.22) !important; height: 5px !important; border-radius: 999px !important; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.g-player-slot [class*="_progressBarBuffer_"] { background: rgba(255,255,255,.38) !important; height: 5px !important; border-radius: 999px !important; }
+.g-player-slot [class*="_progressBarProgress_"] {
+  height: 5px !important; border-radius: 999px !important;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--g-accent) 65%, white), var(--g-accent)) !important;
+  box-shadow: 0 0 10px rgba(var(--g-accent-rgb), .65);
+}
+.g-player-slot [class*="_progressBarHandle_"] {
+  background: radial-gradient(circle at 35% 30%, #fff 0%, rgba(255,255,255,.92) 45%, color-mix(in srgb, var(--g-accent) 30%, white) 100%) !important;
+  border: 2px solid var(--g-accent);
+  box-sizing: border-box;
+  box-shadow: 0 0 0 4px rgba(var(--g-accent-rgb), .25), 0 2px 8px rgba(0,0,0,.45), 0 0 14px rgba(var(--g-accent-rgb), .6) !important;
+}
+.g-player-slot [class*="_progressBarChapter_"][class*="_pastProgress_"],
+.g-player-slot [class*="_progressBarChapter_"] [class*="_pastProgress_"] { background-color: var(--g-accent) !important; }
+.g-player-slot [class*="_progressBarChapter_"] [class*="_label_"] { text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+
+.g-player-slot [class*="_volumeBar_"] { background: rgba(255,255,255,.28) !important; height: 5px !important; border-radius: 999px !important; }
+.g-player-slot [class*="_volumeBarProgress_"] { background: #fff !important; height: 5px !important; border-radius: 999px !important; box-shadow: 0 0 8px rgba(255,255,255,.45); }
+.g-player-slot [class*="_volumeBarHandle_"] { box-shadow: 0 2px 8px rgba(0,0,0,.45), 0 0 0 4px rgba(255,255,255,.18) !important; }
+
+/* Softer, slightly taller shade behind the controls so the glass details read on bright video. */
+.g-player-slot [class*="_controls"] > [class*="_container_"] {
+  background: linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,0) 100%) !important;
+  background-size: 100% 260px !important; background-repeat: no-repeat !important; background-position: bottom !important;
+}
+
+/* Control icons: soft shadow, lift on hover, press on click (like the sidebar icons). */
+.g-player-slot [class*="_leftButtonContainer_"] img,
+.g-player-slot [class*="_buttonContainer_"] img {
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(0,0,0,.25));
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1), filter .2s ease;
+}
+.g-player-slot [class*="_leftButtonContainer_"] img:hover,
+.g-player-slot [class*="_buttonContainer_"] img:hover {
+  transform: translateY(-1.5px) scale(1.12);
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(255,255,255,.35));
+}
+.g-player-slot [class*="_leftButtonContainer_"] img:active,
+.g-player-slot [class*="_buttonContainer_"] img:active { transform: scale(.9); }
+.g-player-slot [class*="_leftButtonContainer_"],
+.g-player-slot [class*="_buttonContainer_"] { overflow: visible !important; }
+.g-player-slot [class*="_positionContainer_"] { text-shadow: 0 1px 3px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
+
+/* Pop-ups on the video: glass pills. */
+.g-player-slot [class*="_skipButton_"],
+.g-player-slot [class*="_resumeButton_"] {
+  border-radius: 999px !important;
+  background: rgba(var(--g-base), .45) !important;
+  border: 1px solid rgba(255,255,255,.16) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: 0 8px 24px rgba(0,0,0,.35), var(--g-edge);
+}
+.g-player-slot [class*="_captionsContainer_"] div { border-radius: 8px; background-color: rgba(0,0,0,.55) !important; }
+.g-player-slot [class*="_liveBadge_"] { border-radius: 999px !important; padding: 4px 10px !important; box-shadow: 0 0 10px rgba(255,0,0,.45); }
+.g-player-slot [class*="_plannedBadge_"] { border-radius: 999px !important; padding: 4px 10px !important; background: rgba(255,255,255,.14) !important; }
+
+/* Playback settings menu on the player: rounded rows like the rest of the app. */
+.g-player-slot [class*="_menu_"] { border-radius: 22px !important; }
+.g-player-slot [class*="_menuItem_"], .g-player-slot [class*="_menuButton_"] { border-radius: 14px; }
+.g-player-slot [class*="_menuItem_"] [class*="_key_"] { color: var(--g-text-dim) !important; }
+.g-player-slot [class*="_separator_"] { background: rgba(255,255,255,.10) !important; }
+/* Player settings menu rows: highlight is an inset pill, text centred inside it. */
+.g-player-slot [class*="_menuItem_"]:not([class*="_filterHorizontal_"]) {
+  width: 100% !important; margin-left: 0 !important; margin-right: 0 !important;
+  box-sizing: border-box !important;
+  height: 44px !important; padding-top: 0 !important; padding-bottom: 0 !important;
+  padding-left: 16px !important; padding-right: 16px !important;
+  display: flex !important; align-items: center !important;
+  margin-top: 2px; margin-bottom: 2px;
+}
+.g-player-slot [class*="_menuItem_"] [class*="_name_"] { line-height: 1.2 !important; }
+.g-player-slot [class*="_menuItem_"][class*="_isGroup_"] [class*="_expander_"] { margin-right: 0 !important; }
+/* Multi-line text boxes (e.g. Sync "Link new device"): rounded rectangle, not a stretched pill. */
+[class*="_containerInputText_"]:has(> textarea) { border-radius: 20px !important; }
+[class*="_containerInputText_"] textarea::placeholder { color: rgba(235,240,250,.6) !important; }
+[class*="_containerInputText_"] textarea::-webkit-scrollbar-track { background: transparent !important; }
+[class*="_containerInputText_"] textarea::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18) !important; border-radius: 999px !important; }
+/* ---- Watch History: light touch ---- */
+[class*="_itemContainer_"] {
+  border-top: 1px solid rgba(255,255,255,.07) !important;
+  border-radius: 18px;
+  transition: background .18s ease;
+}
+[class*="_itemContainer_"]:hover { background: rgba(255,255,255,.05); }
+[class*="_itemContainer_"]:focus-visible { background: rgba(255,255,255,.09) !important; }
+[class*="_itemContainer_"] > div[style*="height: 82px"] {
+  border-radius: 12px !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,.3);
+}
+[class*="_itemContainer_"] [style*="background-color: rgb(1, 155, 231)"] { background: var(--g-accent) !important; }
+[class*="_authorTitle_"] { color: var(--g-text-dim) !important; }
+[class*="_authorMetadata_"] { color: var(--g-text-dim) !important; font-weight: 400 !important; }
+/* ---- Compact (collapsed) sidebar: centred icons, round selection, tidy logo ---- */
+[class*="_sidebar_"][class*="_collapsed_"]:not([class*="_autoExpanded_"]) [class*="_sideBarButton_"] {
+  width: 44px !important; height: 44px !important; padding: 0 !important;
+  margin-left: auto !important; margin-right: auto !important;
+  justify-content: center !important; align-items: center !important;
+  border-radius: 999px !important;
+}
+[class*="_sidebar_"][class*="_collapsed_"]:not([class*="_autoExpanded_"]) .g-sb-icon-wrap { margin: 0 !important; }
+[class*="_sidebar_"][class*="_collapsed_"]:not([class*="_autoExpanded_"]) [class*="_sideBarButton_"] [class*="_text_"] { display: none !important; }
+[class*="_sidebar_"][class*="_collapsed_"]:not([class*="_autoExpanded_"]) [class*="_grayjay_"] {
+  justify-content: center !important; margin-left: 0 !important; margin-bottom: 12px !important; gap: 0 !important;
+}
+[class*="_sidebar_"][class*="_collapsed_"]:not([class*="_autoExpanded_"]) [class*="_grayjay_"] > div { display: none !important; }
+[class*="_sidebar_"][class*="_collapsed_"]:not([class*="_autoExpanded_"]) [class*="_grayjay_"] img { width: 36px !important; height: 36px !important; margin: 0 auto; }
+[class*="_sidebar_"][class*="_collapsed_"]:not([class*="_autoExpanded_"]) [class*="_buttonListBottom_"] { border-top-color: rgba(255,255,255,.08) !important; }
+/* ==========================================================================
+   Controller / keyboard focus (both layouts): accent glass ring instead of grey
+   ========================================================================== */
+body[data-input-source="keyboard"] *:focus,
+body[data-input-source="gamepad"] *:focus {
+  outline: 2px solid color-mix(in srgb, var(--g-accent) 75%, white) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 5px rgba(var(--g-accent-rgb), .22), 0 0 18px rgba(var(--g-accent-rgb), .35) !important;
+}
+/* Controller hint bar: glass pill. */
+[class*="_container_"]:has(> [class*="_button_"] > [class*="_buttonImage_"]) {
+  border-radius: 999px !important; padding: 10px 18px !important;
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + .2)) !important;
+  border: 1px solid var(--g-outline-color) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate)) !important;
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate)) !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35), var(--g-edge) !important;
+}
+[class*="_buttonImage_"] { border-radius: 999px !important; min-width: 22px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+
+/* ==========================================================================
+   TV layout (Settings → Appearance → Layout → TV). Page zoom does the scaling;
+   these make selection obvious from across the room and give things more room.
+   ========================================================================== */
+:root[data-glass-layout="tv"] body:not([data-input-source="pointer"]) *:focus {
+  outline: 3px solid color-mix(in srgb, var(--g-accent) 70%, white) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 8px rgba(var(--g-accent-rgb), .25), 0 0 32px rgba(var(--g-accent-rgb), .55) !important;
+  border-radius: 18px;
+}
+/* Focused cards and tiles lift towards you. */
+:root[data-glass-layout="tv"] body:not([data-input-source="pointer"]) [class*="_container_"]:has(> [class*="_videoThumbnail_"]):focus,
+:root[data-glass-layout="tv"] body:not([data-input-source="pointer"]) [class*="_container_"]:has([class*="_containerThumb_"]):focus,
+:root[data-glass-layout="tv"] body:not([data-input-source="pointer"]) .g-reco:focus,
+:root[data-glass-layout="tv"] body:not([data-input-source="pointer"]) [class*="_itemContainer_"]:focus {
+  transform: scale(1.045); transition: transform .22s cubic-bezier(.34,1.56,.64,1);
+  background: rgba(255,255,255,.08) !important; z-index: 2; position: relative;
+}
+/* Selected sidebar / pill item is unmistakable. */
+:root[data-glass-layout="tv"] body:not([data-input-source="pointer"]) [class*="_sideBarButton_"]:focus,
+:root[data-glass-layout="tv"] body:not([data-input-source="pointer"]) .g-pill-item:focus { background: rgba(var(--g-accent-rgb), .28) !important; }
+/* Roomier text for reading from a distance. */
+:root[data-glass-layout="tv"] [class*="_metadata_"],
+:root[data-glass-layout="tv"] [class*="_authorMetadata_"] { color: rgba(240,244,252,.82) !important; }
+/* The hint bar is bigger and sits a little higher. */
+:root[data-glass-layout="tv"] [class*="_container_"]:has(> [class*="_button_"] > [class*="_buttonImage_"]) { font-size: 16px; padding: 12px 22px !important; }
+/* No hover-only effects fighting with the focus glow. */
+:root[data-glass-layout="tv"] body[data-input-source="gamepad"] *:hover { cursor: none; }
+.ga-toggle-wrap { display: inline-flex; border-radius: 999px; }
+/* Card buttons (add to queue + more): same size, same line, small glass circles. */
+[class*="_bottomRow_"] > [class*="_container_"][class*="_circle_"] {
+  width: 32px !important; height: 32px !important;
+  margin: 0 0 0 6px !important; padding: 0 !important;
+  align-self: center !important;
+  background: rgba(255,255,255,.10) !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.12);
+  transition: background .18s ease, transform .15s ease;
+}
+[class*="_bottomRow_"] > [class*="_container_"][class*="_circle_"] img {
+  width: 18px !important; height: 18px !important; margin: 0 !important;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)) !important;
+}
+[class*="_bottomRow_"] > [class*="_container_"][class*="_circle_"]:hover { background: rgba(255,255,255,.2) !important; }
+[class*="_bottomRow_"] > [class*="_container_"][class*="_circle_"]:hover img { filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)) !important; }
+[class*="_bottomRow_"] > [class*="_container_"][class*="_circle_"]:active { transform: scale(.92); }
+/* The card's bottom row clipped the buttons' shadows: let it overflow, keep the text truncating. */
+[class*="_bottomRow_"]:has(> [class*="_container_"][class*="_circle_"]) { overflow: visible !important; }
+[class*="_bottomRow_"]:has(> [class*="_container_"][class*="_circle_"]) > :not([class*="_container_"]) { min-width: 0; overflow: hidden; }
+
+/* Sidebar opened over the page (controller focus on the compact sidebar): solid enough glass to read. */
+[class*="_sidebar_"][class*="_autoExpanded_"]::before {
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + 0.5)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--g-blur) + 20px)) saturate(var(--g-saturate)) !important;
+  backdrop-filter: blur(calc(var(--g-blur) + 20px)) saturate(var(--g-saturate)) !important;
+  box-shadow: 0 20px 60px rgba(0,0,0,.45) !important;
+}
+/* TV focus on cards: ring drawn inside the card (nothing sticks out to be clipped at the grid edges). */
+:root[data-glass-layout="tv"] body:not([data-input-source="pointer"]) [class*="_container_"]:has(> [class*="_videoThumbnail_"]):focus,
+:root[data-glass-layout="tv"] body:not([data-input-source="pointer"]) [class*="_container_"]:has([class*="_containerThumb_"]):focus,
+:root[data-glass-layout="tv"] body:not([data-input-source="pointer"]) .g-reco:focus,
+:root[data-glass-layout="tv"] body:not([data-input-source="pointer"]) [class*="_itemContainer_"]:focus {
+  transform: none !important;
+  outline: none !important;
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--g-accent) 70%, white),
+    inset 0 0 24px rgba(var(--g-accent-rgb), .35) !important;
+  background: rgba(var(--g-accent-rgb), .14) !important;
+}
+
+/* Page changes: a quick fade and small rise (short enough not to slow navigation down). */
+@keyframes g-page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+html.g-booted .root-content > * { animation: g-page-in .18s cubic-bezier(.2,.8,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .root-content > * { animation: none; } }
+/* ---- Sync page ---- */
+.g-sync-card {
+  width: min(440px, 90%) !important; margin: 8px auto 24px;
+  padding: 22px 24px 24px !important;
+  border-radius: var(--g-radius-xl) !important;
+  border: 1px solid var(--g-outline-color) !important;
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + .1)) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  box-shadow: var(--g-shadow), var(--g-edge) !important;
+  text-align: center;
+}
+.g-sync-head > :first-child { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.g-sync-head > :last-child { font-size: 13.5px; color: rgba(255,255,255,.62); line-height: 1.4; margin-bottom: 18px; }
+.g-sync-qr {
+  display: block; width: 100% !important; max-width: 260px; margin: 0 auto;
+  padding: 12px; background: #fff; border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+.g-sync-card [class*="_pairingUrl_"] {
+  margin-top: 18px !important; padding: 12px 16px !important;
+  border-radius: 16px !important; border: 1px solid rgba(255,255,255,.12) !important;
+  background: rgba(255,255,255,.06) !important;
+  font-size: 12.5px !important; line-height: 1.45 !important; color: rgba(255,255,255,.75) !important;
+  text-align: left; max-height: 84px; overflow-y: auto !important; cursor: copy;
+  transition: background .15s ease, border-color .15s ease;
+}
+.g-sync-card [class*="_pairingUrl_"]:hover { background: rgba(255,255,255,.1) !important; border-color: rgba(var(--g-accent-rgb), .6) !important; }
+/* Status notices as soft glass pills */
+[class*="_warningCard_"], [class*="_errorCard_"] {
+  height: auto !important; padding: 9px 16px !important; border-radius: 999px !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  font-size: 13px !important;
+}
+[class*="_warningCard_"] { background: rgba(244,162,97,.14) !important; border: 1px solid rgba(244,162,97,.3); }
+[class*="_errorCard_"]   { background: rgba(249,112,102,.14) !important; border: 1px solid rgba(249,112,102,.3); }
+/* Sync card: side by side (QR left, text + code right) so it fits without scrolling. */
+.g-sync-card {
+  width: min(760px, 92%) !important; max-width: none !important;
+  display: grid !important; grid-template-columns: 240px 1fr; grid-template-rows: auto 1fr;
+  column-gap: 28px; align-items: start; text-align: left;
+  margin: 12px auto !important;
+}
+.g-sync-card > .g-sync-head { grid-column: 2; grid-row: 1; margin: 6px 0 0 !important; }
+.g-sync-card > div:has(> .g-sync-qr) { grid-column: 1; grid-row: 1 / span 2; }
+.g-sync-card > [class*="_pairingUrl_"] { grid-column: 2; grid-row: 2; margin-top: 4px !important; max-height: 120px; }
+.g-sync-qr { max-width: 240px; }
+.g-sync-head > :first-child { font-size: 24px; }
+@media (max-width: 760px) {
+  .g-sync-card { grid-template-columns: 1fr; text-align: center; }
+  .g-sync-card > .g-sync-head, .g-sync-card > div:has(> .g-sync-qr), .g-sync-card > [class*="_pairingUrl_"] { grid-column: 1; grid-row: auto; }
+  .g-sync-qr { max-width: 200px; }
+}
+/* TV layout: the player's quality/settings menu opens as a large panel centred on the player. */
+:root[data-glass-layout="tv"] .g-player-slot [class*="_menu_"] {
+  top: 50% !important; left: 50% !important; right: auto !important; bottom: auto !important;
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100% - 32px)) !important;
+  max-height: calc(100% - 24px) !important;
+  --menu-pad: 16px;
+  border-radius: 24px !important;
+  z-index: 30 !important;
+}
+:root[data-glass-layout="tv"] .g-player-slot [class*="_menu_"] [class*="_title_"] { font-size: 19px !important; margin: 14px 12px !important; }
+:root[data-glass-layout="tv"] .g-player-slot [class*="_menuItem_"]:not([class*="_filterHorizontal_"]),
+:root[data-glass-layout="tv"] .g-player-slot [class*="_menuButton_"],
+:root[data-glass-layout="tv"] .g-player-slot [class*="_menuToggle_"] {
+  min-height: 52px !important; font-size: 16.5px !important; border-radius: 14px;
+}
+/* Ambient: the frosted band behind the player fades out at the bottom instead of ending in a hard dark edge. */
+.g-ambient-on .g-player-slot > :has(video) {
+  background: transparent !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  position: relative;
+}
+.g-ambient-on .g-player-slot > :has(video)::before {
+  content: ""; position: absolute; inset: 0 0 -28px 0; z-index: -1; pointer-events: none;
+  background: rgba(var(--g-base), .34);
+  -webkit-backdrop-filter: blur(48px) saturate(1.5);
+  backdrop-filter: blur(48px) saturate(1.5);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+}
+
+/* Focus inside menus and pop-up lists: ring drawn inside the row, so the menu's edges can't clip it. */
+body:not([data-input-source="pointer"]) [class*="_menu_"] :focus,
+body:not([data-input-source="pointer"]) [class*="_optionsContainer_"] :focus,
+body:not([data-input-source="pointer"]) [class*="_menu_"] :focus-visible {
+  outline: none !important;
+  box-shadow: inset 0 0 0 2px var(--g-accent), inset 0 0 14px rgba(var(--g-accent-rgb), .3) !important;
+  background: rgba(var(--g-accent-rgb), .14) !important;
+  transform: none !important;
+}
+/* Theatre mode: the auto-hidden sidebar slides fully back in when the controller/keyboard moves onto it. */
+body:not([data-input-source="pointer"]) [class*="_sideBarHidden_"]:focus-within,
+[class*="_sideBarHidden_"][class*="_autoExpanded_"] { transform: none !important; }
+/* (Stronger version of the in-row menu focus, so it also wins over the TV-layout focus ring.) */
+:root[data-glass-layout] body:not([data-input-source="pointer"]) [class*="_menu_"] :focus,
+:root[data-glass-layout] body:not([data-input-source="pointer"]) [class*="_optionsContainer_"] :focus {
+  outline: none !important; outline-offset: 0 !important;
+  box-shadow: inset 0 0 0 2px var(--g-accent), inset 0 0 14px rgba(var(--g-accent-rgb), .3) !important;
+  background: rgba(var(--g-accent-rgb), .14) !important;
+  transform: none !important;
+}
+/* No focus ring around the video player itself (its controls show what's happening instead). */
+:root[data-glass-layout] body:not([data-input-source="pointer"]) :focus:has(> video) {
+  outline: none !important; box-shadow: none !important; transform: none !important; background: transparent !important;
+}
+/* ---- Casting dialog: glass panel like the other dialogs ---- */
+[class*="_containerCastingBackground_"] {
+  background: rgba(4, 6, 12, .38) !important;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  z-index: 1001 !important;
+}
+[class*="_containerCastingBackground_"] > [class*="_containerCasting_"] {
+  min-width: 460px; max-width: min(560px, 92vw);
+  padding: 20px 22px 22px !important;
+  border-radius: var(--g-radius-xl) !important;
+  border: 1px solid var(--g-outline-color) !important;
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + .2)) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  box-shadow: var(--g-shadow), var(--g-edge) !important;
+}
+[class*="_containerCastingHeaderTitle_"] { font-size: 22px !important; font-weight: 700 !important; }
+[class*="_containerCasting_"] [class*="_closeButton_"] {
+  width: 36px !important; height: 36px !important;
+  background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.12);
+  transition: background .15s ease;
+}
+[class*="_containerCasting_"] [class*="_closeButton_"]:hover { background: rgba(255,255,255,.16) !important; }
+[class*="_containerCasting_"] [class*="_containerHeader_"] { color: rgba(255,255,255,.55) !important; margin-top: 14px; }
+[class*="_containerCasting_"] [class*="_containerDevices_"] { gap: 6px !important; }
+[class*="_containerCasting_"] [class*="_containerDevice_"] {
+  border-radius: 16px; box-sizing: border-box;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07);
+  transition: background .15s ease, border-color .15s ease;
+}
+[class*="_containerCasting_"] [class*="_containerDevice_"]:hover {
+  background: rgba(255,255,255,.10) !important; border-color: rgba(var(--g-accent-rgb), .45);
+}
+[class*="_containerCasting_"] [class*="_deviceName_"] { font-weight: 500 !important; }
+[class*="_containerCasting_"] [class*="_deviceType_"] { color: rgba(255,255,255,.5) !important; }
+[class*="_containerCasting_"] [class*="_helpText_"] { color: var(--g-accent) !important; }
+[class*="_containerCasting_"] [class*="_containerUnableToSeeDevice_"] { color: rgba(255,255,255,.5) !important; }
+[class*="_containerCasting_"] [class*="_containerNoDevicesFound_"] { margin-top: 36px !important; }
+/* Buy page: readable line length, centred, balanced lines. */
+p[class*="_description_"]:has(+ p[class*="_descriptionShared_"]),
+p[class*="_descriptionShared_"] {
+  max-width: 640px; margin-left: auto !important; margin-right: auto !important;
+  padding: 0 24px; box-sizing: content-box;
+  text-wrap: balance; line-height: 1.6 !important;
+}
+p[class*="_description_"]:has(+ p[class*="_descriptionShared_"]) { margin-top: 28px !important; color: rgba(255,255,255,.82); }
+/* ==========================================================================
+   Video page, YouTube-style watch layout (title / channel + actions row / description).
+   One side gutter (--g-watch-gutter) shared with the player and description; everything
+   else flows, wraps and sizes itself, so nothing can clip or sit at a fixed offset.
+   ========================================================================== */
+:root { --g-watch-gutter: 40px; }
+.g-watch-head { margin: 16px var(--g-watch-gutter) 0; min-width: 0; }
+.g-watch-title {
+  margin: 0 0 12px; font-size: 20px; font-weight: 700; line-height: 1.3; color: #fff;
+  white-space: normal; overflow-wrap: anywhere; user-select: text;
+}
+.g-watch-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px 16px; min-width: 0;
+}
+.g-watch-channel { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 260px; }
+.g-watch-avatar { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; cursor: pointer; object-fit: cover; }
+.g-watch-author { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.g-watch-author-name {
+  font-size: 16px; font-weight: 600; color: #fff; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.g-watch-author-subs { font-size: 13px; color: var(--g-text-dim); cursor: pointer; white-space: nowrap; }
+.g-watch-sub { flex-shrink: 0; margin-left: 8px; display: flex; align-items: center; }
+.g-watch-sub [class*="_container_"][style*="--btn-bg"] {
+  height: 40px !important; min-height: 0 !important; margin: 0 !important;
+  width: auto !important; padding: 0 20px !important; box-sizing: border-box !important;
+  border-radius: 999px !important;
+}
+.g-watch-sub [class*="_container_"][style*="--btn-bg"] * { font-size: 14.5px !important; font-weight: 600 !important; }
+.g-watch-actions {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px;
+  min-width: 0; padding: 4px 0 6px; /* room for the pills' shadows */
+}
+.g-watch-actions > * { margin: 0 !important; flex-shrink: 0; }
+.g-watch-actions .g-rating-pill { align-self: stretch; }
+/* The description box: views and date first, as on YouTube. */
+.g-watch-meta { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 10px; }
+[class*="_containerLeft_"] [class*="_descriptionContainer_"] {
+  margin: 16px var(--g-watch-gutter) 0 !important;
+  padding: 14px 18px 52px !important;
+}
+/* Description with nothing hidden: no Show more chip, so no space reserved for it. */
+[class*="_containerLeft_"] [class*="_descriptionContainer_"].g-desc-short { padding-bottom: 16px !important; }
+/* Mini player: a glow of the video's colours just around it (backdrop "colour from the current video"). */
+.g-mini-glow {
+  position: fixed; left: 0; top: 0; pointer-events: none;
+  background-size: cover; background-position: center;
+  border-radius: 80px; opacity: 0;
+  filter: blur(60px) saturate(1.6);
+  transition: opacity .4s ease;
+  will-change: transform;
+}
+/* Floating pill: the Buy Grayjay icon keeps its own colours. */
+.g-pill-img { width: 22px; height: 22px; display: block; }
+
+/* Buy Grayjay in the top bar (floating-pill mode). */
+.g-topbar-buy {
+  margin-left: 18px; flex-shrink: 0; width: 40px; height: 40px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: background .15s ease, transform .15s ease;
+}
+.g-topbar-buy:hover { background: rgba(255,255,255,.14); }
+.g-topbar-buy:active { transform: scale(.94); }
+.g-topbar-buy img { width: 24px; height: 24px; display: block; }
+/* Floating pill, restyled to match the sidebar (same layout): the sidebar's glass and a single
+   hairline edge (no extra rim or refraction ring), white items, and the current one as a soft,
+   see-through dark capsule with a hairline edge and the icon and label in the accent colour. */
+.g-pill {
+  background: rgba(var(--g-base), var(--g-fill-alpha)) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate)) !important;
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate)) !important;
+  border: 1px solid var(--g-outline-color);
+  box-shadow: var(--g-shadow);
+  padding: 8px;
+}
+.g-pill-item {
+  color: #fff; font-weight: 500;
+  border: 1px solid transparent; white-space: nowrap;
+}
+.g-pill-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.g-pill-item-on {
+  color: var(--g-accent); font-weight: 600;
+  background: rgba(0, 0, 0, 0.24);
+  border-color: rgba(255, 255, 255, 0.07);
+  box-shadow: none;
+}
+:root[data-glass-theme="light"] .g-pill-item { color: var(--g-text); }
+:root[data-glass-theme="light"] .g-pill-item-on { color: var(--g-accent); background: rgba(255,255,255,.5); border-color: rgba(0,0,0,.06); box-shadow: none; }
+/* Pill mode on the video page: keep the pill above the page, and leave room so the end of the page isn't hidden under it. */
+:root[data-glass-nav="pill"][data-glass-video="max"] .g-pill { z-index: 60; }
+:root[data-glass-nav="pill"] [class*="_containerContainer_"] { padding-bottom: 96px; box-sizing: border-box; }
+/* On the video page the pill shrinks to icons only (names still show as tooltips). */
+:root[data-glass-nav="pill"][data-glass-video="max"] .g-pill { padding: 6px; gap: 2px; bottom: 14px; }
+:root[data-glass-nav="pill"][data-glass-video="max"] .g-pill-item { min-width: 0; width: 44px; height: 44px; padding: 0; gap: 0; }
+:root[data-glass-nav="pill"][data-glass-video="max"] .g-pill-item > span:not(.g-icon-wrap) { display: none; }
+:root[data-glass-nav="pill"] [class*="_containerContainer_"] { padding-bottom: 76px; }
+.g-pill, .g-pill-item { transition: background .18s ease, color .18s ease, transform .18s ease, width .25s ease, height .25s ease, padding .25s ease; }
+/* ---- Share dialog: glass panel like the other dialogs ---- */
+.g-share {
+  width: min(500px, 92vw) !important; box-sizing: border-box;
+  padding: 22px 22px 22px !important;
+  border-radius: var(--g-radius-xl) !important;
+  border: 1px solid var(--g-outline-color) !important;
+  background: rgba(var(--g-base), calc(var(--g-fill-alpha) + .2)) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  box-shadow: var(--g-shadow), var(--g-edge) !important;
+}
+.g-share [class*="_dialogHeader_"] { height: auto !important; margin: 2px 56px 16px 4px !important; }
+.g-share [class*="_headerText_"] { font-size: 22px !important; font-weight: 700 !important; }
+.g-share [class*="_headerSubText_"] { color: rgba(255,255,255,.6) !important; font-size: 13.5px !important; }
+.g-share [class*="_closeButton_"] {
+  top: 18px !important; right: 18px !important; width: 36px !important; height: 36px !important;
+  background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.12);
+  transition: background .15s ease;
+}
+.g-share [class*="_closeButton_"]:hover { background: rgba(255,255,255,.16) !important; }
+.g-share [class*="_closeButton_"] img { width: 20px !important; height: 20px !important; }
+.g-share [class*="_copyText_"] {
+  width: 100% !important; box-sizing: border-box; padding: 12px 16px !important;
+  border-radius: 999px !important; cursor: copy;
+  background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.10);
+  color: rgba(255,255,255,.85); font-size: 14px; overflow-wrap: anywhere;
+  transition: background .15s ease, border-color .15s ease;
+}
+.g-share [class*="_copyText_"]:hover { background: rgba(255,255,255,.10) !important; border-color: rgba(var(--g-accent-rgb), .5); }
+.g-share [style*="--btn-bg"] {
+  margin-top: 12px !important; height: 46px !important; border-radius: 999px !important;
+  background: var(--g-accent) !important; border: 0 !important;
+  box-shadow: 0 6px 20px rgba(var(--g-accent-rgb), .35), inset 0 1px 0 rgba(255,255,255,.25) !important;
+  font-weight: 600 !important;
+}
+.g-share [style*="--btn-bg"]:hover { filter: brightness(1.08); }
+.g-share [class*="_copyLabel_"] {
+  bottom: -54px !important; padding: 8px 16px !important; border-radius: 999px; white-space: nowrap;
+  background: rgba(var(--g-base), .85) !important; border: 1px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  font-size: 13px; transition: opacity .25s ease !important;
+}
+/* ---- General dialogs (Add to playlist, confirmations, prompts) ---- */
+/* Close: a small glass circle instead of a bare X. */
+[class*="_dialog_"] > img[class*="_iconClose_"] {
+  width: 36px !important; height: 36px !important; padding: 8px; box-sizing: border-box;
+  top: 22px !important; right: 22px !important; border-radius: 50%;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12);
+  transition: background .15s ease;
+}
+[class*="_dialog_"] > img[class*="_iconClose_"]:hover { background: rgba(255,255,255,.16); }
+[class*="_dialog_"] [class*="_description_"] { color: rgba(255,255,255,.6) !important; font-size: 14.5px !important; }
+/* Choice rows (playlists) and "Create new playlist": rounded rows that light up on hover. */
+[class*="_dialog_"] [class*="_input_"] > div > div > div { border-radius: 14px; transition: background .15s ease; }
+[class*="_dialog_"] [class*="_input_"] > div > div > div:hover { background: rgba(255,255,255,.07); }
+[class*="_dialog_"] [class*="_addButton_"] {
+  width: 100%; box-sizing: border-box; justify-content: flex-start !important;
+  padding: 12px 14px !important; margin-top: 4px; border-radius: 14px; gap: 2px;
+  border: 1px dashed rgba(255,255,255,.18);
+  transition: background .15s ease, border-color .15s ease;
+}
+[class*="_dialog_"] [class*="_addButton_"]:hover { background: rgba(255,255,255,.08); border-color: rgba(var(--g-accent-rgb), .6); }
+[class*="_dialog_"] [class*="_addButton_"]:hover [class*="_addLabel_"] { color: var(--g-accent) !important; }
+/* Main button: solid accent pill with white text, like the Share dialog's Copy. */
+[class*="_dialog_"] [class*="_buttons_"] [style*="--btn-bg: #019BE7" i],
+[class*="_dialog_"] [class*="_buttons_"] [style*="--btn-bg:#019BE7" i] {
+  background: var(--g-accent) !important; border: 0 !important;
+  box-shadow: 0 6px 20px rgba(var(--g-accent-rgb), .35), inset 0 1px 0 rgba(255,255,255,.25) !important;
+}
+[class*="_dialog_"] [class*="_buttons_"] [style*="--btn-bg"],
+[class*="_dialog_"] [class*="_buttons_"] [style*="--btn-bg"] * { color: #fff !important; font-weight: 600 !important; }
+/* ==========================================================================
+   Channel page, YouTube-style: banner as a rounded card under the search bar,
+   avatar + name side by side (no box), Subscribe on the right, glass tab pills.
+   ========================================================================== */
+[class*="_containerTopBarImage_"]:has(img) {
+  top: 84px !important; left: 32px !important; right: 32px; width: auto !important;
+  height: 190px !important; border-radius: 24px; overflow: hidden;
+  border: 1px solid var(--g-outline-color);
+  box-shadow: 0 14px 36px rgba(0,0,0,.35);
+}
+[class*="_containerTopBarImage_"]:not(:has(img)) { display: none; }
+[class*="_containerTopBarImage_"] img { height: 100% !important; display: block; }
+[class*="_containerTopBarGradient_"] { background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,.22)) !important; }
+
+[class*="_containerTopBarControls_"] [class*="_containerActions_"] {
+  align-items: center !important; width: calc(100% - 80px) !important; gap: 16px;
+}
+[class*="_containerTopBarControls_"] [class*="_containerCreator_"] {
+  display: grid !important; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px;
+  align-items: center; min-width: 0;
+  background: none !important; border: 0 !important; padding: 0 !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+[class*="_containerTopBarControls_"] [class*="_imageCreator_"] {
+  grid-row: 1 / span 2; width: 92px !important; height: 92px !important; margin: 0 !important;
+  object-fit: cover; border: 2px solid rgba(255,255,255,.14);
+  box-shadow: 0 8px 22px rgba(0,0,0,.45);
+}
+[class*="_containerTopBarControls_"] [class*="_creatorName_"] {
+  margin: 0 !important; align-self: end; font-size: 30px !important; font-weight: 700 !important;
+  line-height: 1.15 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  text-shadow: 0 2px 12px rgba(0,0,0,.45);
+}
+[class*="_containerTopBarControls_"] [class*="_creatorMetadata_"] {
+  margin: 6px 0 0 !important; align-self: start; color: rgba(255,255,255,.65) !important; font-size: 14.5px !important;
+}
+[class*="_containerTopBarControls_"] [class*="_creatorDescription_"] { grid-column: 2; margin-top: 6px !important; color: rgba(255,255,255,.6) !important; }
+[class*="_containerTopBarControls_"] [class*="_containerChannelButtons_"] { margin: 0 !important; flex-shrink: 0; }
+[class*="_containerTopBarControls_"] [class*="_containerChannelButtons_"] [style*="--btn-bg"] {
+  height: 44px !important; min-height: 0 !important; width: auto !important; min-width: 120px; padding: 0 24px !important; box-sizing: border-box;
+}
+[class*="_containerTopBarControls_"] [class*="_containerChannelButtons_"] [style*="--btn-bg"] * { font-size: 15px !important; font-weight: 600 !important; }
+
+/* Tabs: one glass pill track; the current tab is the sidebar's soft capsule in the accent colour. */
+[class*="_containerTabButtons_"] { margin: 22px 40px 22px !important; width: auto !important; }
+[class*="_containerTabButtons_"] [class*="_containerGroup_"] {
+  display: inline-flex !important; width: auto !important; gap: 4px !important; padding: 5px !important;
+  border-radius: 999px !important; background: rgba(var(--g-base), var(--g-fill-alpha)) !important;
+  border: 1px solid var(--g-outline-color) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  box-shadow: var(--g-shadow) !important;
+}
+[class*="_containerTabButtons_"] [class*="_containerButton_"] {
+  min-width: 0 !important; height: 40px !important; padding: 0 24px !important;
+  border: 1px solid transparent !important; background: transparent !important; box-shadow: none !important;
+  color: #fff !important; font-size: 15px !important; font-weight: 500 !important;
+}
+[class*="_containerTabButtons_"] [class*="_containerButton_"]:hover { background: rgba(255,255,255,.06) !important; }
+[class*="_containerTabButtons_"] [class*="_containerButton_"][class*="_active_"] {
+  background: rgba(0,0,0,.24) !important; border-color: rgba(255,255,255,.07) !important;
+  color: var(--g-accent) !important; font-weight: 600 !important;
+}
+
+/* Channel search: a compact glass pill lined up with the tabs, not a full-width bar. */
+.g-channel-body > [style*="calc(100% - 48px)"] {
+  margin: 0 40px 24px !important; width: min(520px, calc(100% - 80px)) !important;
+}
+
+/* About tab: a glass card. */
+[class*="_aboutTab_"] {
+  width: min(680px, calc(100% - 48px)) !important; box-sizing: border-box; padding: 24px !important;
+  border-radius: 24px !important; background: rgba(var(--g-base), var(--g-fill-alpha)) !important;
+  border: 1px solid var(--g-outline-color);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  box-shadow: var(--g-shadow);
+}
+[class*="_aboutLogo_"] { top: 20px !important; left: 20px !important; width: 96px !important; height: 96px !important; object-fit: cover; border: 2px solid rgba(255,255,255,.14); }
+[class*="_aboutTitle_"] { font-size: 24px !important; font-weight: 700 !important; }
+[class*="_aboutMeta_"] { color: rgba(255,255,255,.62) !important; margin-top: 4px; }
+[class*="_aboutDescription_"] { color: rgba(255,255,255,.82); line-height: 1.6; white-space: pre-wrap; font-size: 15px !important; }
+/* ==========================================================================
+   Channel page v2 (YouTube-like): banner in the flow under the top bar, big avatar with
+   name / subscribers / one-line description and Subscribe underneath, text tabs with an
+   accent underline over a hairline, channel search at the end of the tab row.
+   ========================================================================== */
+[class*="_containerTopBar_"] > [class*="_containerTopBarImage_"] { display: none !important; }
+.g-ch-banner {
+  flex: 1 1 0; min-height: 0; max-height: 240px;
+  margin: 14px 40px 0; border-radius: 22px; overflow: hidden;
+}
+.g-ch-banner:has(img) { border: 1px solid var(--g-outline-color); box-shadow: 0 14px 36px rgba(0,0,0,.35); }
+.g-ch-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+[class*="_containerTopBarControls_"] [class*="_containerActions_"] {
+  display: grid !important; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; row-gap: 0;
+  align-items: center !important; justify-content: start !important;
+  width: calc(100% - 80px) !important; margin: 22px 40px 0 !important;
+}
+[class*="_containerTopBarControls_"] [class*="_containerActions_"] > div[style*="flex-grow"] { display: none; }
+[class*="_containerTopBarControls_"] [class*="_containerCreator_"] { display: contents !important; }
+[class*="_containerTopBarControls_"] [class*="_imageCreator_"] {
+  grid-column: 1; grid-row: 1 / span 4; align-self: center;
+  width: 120px !important; height: 120px !important;
+}
+[class*="_containerTopBarControls_"] [class*="_creatorName_"] { grid-column: 2; font-size: 32px !important; align-self: end; }
+[class*="_containerTopBarControls_"] [class*="_creatorMetadata_"] { grid-column: 2; margin-top: 6px !important; }
+[class*="_containerTopBarControls_"] [class*="_creatorDescription_"] {
+  grid-column: 2; margin-top: 6px !important; max-width: 720px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(255,255,255,.6) !important;
+}
+[class*="_containerTopBarControls_"] [class*="_containerActions_"] > [class*="_containerChannelButtons_"] {
+  grid-column: 2; justify-self: start; margin-top: 14px !important;
+}
+
+/* Tabs: plain text, current one in the accent with an underline; hairline under the row. */
+[class*="_containerTabButtons_"] {
+  margin: 18px 40px 20px !important; width: auto !important; gap: 16px; align-items: flex-end !important;
+  border-bottom: 1px solid rgba(255,255,255,.10);
+}
+[class*="_containerTabButtons_"] [class*="_containerGroup_"] {
+  display: flex !important; gap: 6px !important; padding: 0 !important;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+[class*="_containerTabButtons_"] [class*="_containerButton_"] {
+  height: 46px !important; padding: 0 18px !important; border-radius: 12px 12px 0 0 !important;
+  border: 0 !important; background: transparent !important; position: relative;
+  color: rgba(255,255,255,.72) !important; font-weight: 600 !important;
+}
+[class*="_containerTabButtons_"] [class*="_containerButton_"]:hover { color: #fff !important; background: rgba(255,255,255,.05) !important; }
+[class*="_containerTabButtons_"] [class*="_containerButton_"][class*="_active_"] { color: var(--g-accent) !important; background: transparent !important; }
+[class*="_containerTabButtons_"] [class*="_containerButton_"][class*="_active_"]::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0;
+  background: var(--g-accent); box-shadow: 0 0 10px rgba(var(--g-accent-rgb), .6);
+}
+.g-ch-tab-extra { margin-left: auto; margin-bottom: 6px; width: min(300px, 40%); }
+.g-ch-tab-extra:empty { display: none; }
+.g-ch-tab-extra > * { width: 100% !important; margin: 0 !important; }
+.g-ch-tab-extra [class*="_containerInputText_"] { height: 40px !important; min-height: 0 !important; }
+
+/* About: wide description card + details column, using the page width. */
+.g-about {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 20px; align-items: start;
+  margin: 4px 40px 40px;
+}
+@media (max-width: 900px) { .g-about { grid-template-columns: 1fr; } }
+.g-about-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.g-about-card {
+  padding: 22px 24px; border-radius: 22px; min-width: 0;
+  background: rgba(var(--g-base), var(--g-fill-alpha)); border: 1px solid var(--g-outline-color);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  box-shadow: var(--g-shadow), var(--g-edge);
+}
+.g-about-h { font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+.g-about-desc { white-space: pre-wrap; line-height: 1.65; font-size: 15px; color: rgba(255,255,255,.84); overflow-wrap: anywhere; user-select: text; }
+.g-about-empty { color: rgba(255,255,255,.5); }
+.g-about-row { display: flex; justify-content: space-between; gap: 14px; padding: 10px 12px; margin: 0 -12px; border-radius: 12px; font-size: 14.5px; }
+.g-about-row > :last-child { text-align: right; min-width: 0; }
+.g-about-k { color: rgba(255,255,255,.55); flex-shrink: 0; }
+.g-about-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--g-accent); }
+.g-about-link { cursor: copy; transition: background .15s ease; }
+.g-about-link:hover { background: rgba(255,255,255,.07); }
+/* ---- Ghost "rounded" icon buttons (creator tile gear, channel "...", etc.): glass circles
+   instead of a white square with a dark icon. ---- */
+[class*="_container_"][class*="_ghost_"][class*="_rounded_"] {
+  background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.14) !important;
+  border-radius: 999px !important; box-shadow: none !important;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: background .15s ease, transform .15s ease !important;
+}
+[class*="_container_"][class*="_ghost_"][class*="_rounded_"]:hover { background: rgba(255,255,255,.16) !important; }
+[class*="_container_"][class*="_ghost_"][class*="_rounded_"]:active { transform: scale(.94); }
+[class*="_container_"][class*="_ghost_"][class*="_rounded_"] img { filter: brightness(0) invert(1) !important; opacity: .92; }
+/* Creator tile: gear lines up with the Unsubscribe pill. */
+[class*="_containerCreator_"] [class*="_ghost_"][class*="_rounded_"] { width: 44px !important; height: 44px !important; margin-left: 8px !important; }
+
+/* ---- Playlist rows (playlist page, incl. channel playlists): glass rows, no hard dividers. ---- */
+.g-pl-row {
+  background: rgba(var(--g-base), var(--g-fill-alpha)) padding-box !important;
+  border: 5px solid transparent !important; border-left-width: 16px !important; border-right-width: 16px !important;
+  border-radius: 24px; box-shadow: inset 0 0 0 1px var(--g-outline-color);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  transition: background .15s ease;
+}
+.g-pl-row:hover,
+.g-pl-row:focus-visible { background: rgba(255,255,255,.09) padding-box !important; }
+.g-pl-row > img[style*="aspect-ratio"] { border-radius: 14px !important; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+.g-pl-row [class*="_itemTitle_"] { font-weight: 600 !important; }
+[class*="_authorBottomRow_"] [class*="_authorName_"] { color: rgba(255,255,255,.8); }
+[class*="_authorBottomRow_"] [class*="_metadata_"] { color: rgba(255,255,255,.55) !important; font-size: 14px !important; }
+[class*="_authorBottomRow_"] [class*="_authorThumbnail_"] { width: 28px !important; height: 28px !important; margin-right: 12px !important; }
+.g-pl-row > [class*="_container_"]:not([class*="_ghost_"]) {
+  background: rgba(255,255,255,.07) !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 999px !important;
+}
+.g-pl-row > [class*="_container_"]:hover { background: rgba(255,255,255,.16) !important; }
+
+/* ---- Subscriptions page ---- */
+/* Creator tiles in the top bar: small glass cards. */
+[class*="_subBar_"] [class*="_channel_"] {
+  background: rgba(var(--g-base), var(--g-fill-alpha)) !important; border: 1px solid var(--g-outline-color) !important;
+  border-radius: 18px !important; -webkit-backdrop-filter: blur(var(--g-blur)); backdrop-filter: blur(var(--g-blur));
+  transition: background .15s ease, border-color .15s ease;
+}
+[class*="_subBar_"] [class*="_channel_"]:hover { background: rgba(255,255,255,.10) !important; }
+[class*="_subBar_"] [class*="_channel_"][class*="_active_"],
+[class*="_subBar_"] [class*="_channel_"][class*="_selected_"] { border-color: rgba(var(--g-accent-rgb), .7) !important; background: rgba(var(--g-accent-rgb), .14) !important; }
+/* "Stay organized with Subscription Groups": glass card; Create is the accent button. */
+[class*="_subgroupBanner_"] {
+  background: rgba(var(--g-base), var(--g-fill-alpha)) !important; border: 1px solid var(--g-outline-color) !important;
+  border-radius: 22px !important; -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate)); backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  box-shadow: var(--g-shadow), var(--g-edge);
+}
+[class*="_subgroupBanner_"] [class*="_bannerButtons_"] > :first-child {
+  background: var(--g-accent) !important; border: 0 !important;
+  box-shadow: 0 6px 20px rgba(var(--g-accent-rgb), .35), inset 0 1px 0 rgba(255,255,255,.25) !important;
+}
+[class*="_subgroupBanner_"] [class*="_bannerButtons_"] > :first-child * { color: #fff !important; font-weight: 600 !important; }
+/* Filter chips: glass pills; on = the sidebar's soft capsule in the accent, off = dimmed. */
+[class*="_filters_"] > [class*="_filter_"] {
+  width: auto !important; min-width: 0; padding: 9px 20px !important; margin-right: 6px !important;
+  border-radius: 999px !important; cursor: pointer; text-align: center;
+  background: rgba(var(--g-base), var(--g-fill-alpha)) !important; border: 1px solid var(--g-outline-color) !important;
+  -webkit-backdrop-filter: blur(var(--g-blur)); backdrop-filter: blur(var(--g-blur));
+  color: rgba(255,255,255,.5); transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+[class*="_filters_"] > [class*="_filter_"]:hover { background: rgba(255,255,255,.10) !important; color: #fff; }
+[class*="_filters_"] > [class*="_filter_"][class*="_active_"] {
+  background: rgba(0,0,0,.24) !important; border-color: rgba(var(--g-accent-rgb), .55) !important; color: var(--g-accent);
+}
+[class*="_filters_"] > [class*="_filter_"] [class*="_name_"] { font-size: 14.5px; font-weight: 600; color: inherit !important; }
+/* ---- Inline dropdowns (Settings, "Sort by", dialogs): the options list lives inside the glass
+   select button. The button's backdrop-filter makes it its own layer, so the options were trapped
+   under the rows/grid after it (clicks went to what was on top, and the blur saw nothing ->
+   see-through). While open: lift the button and its row above the page, drop the button's own
+   blur, and give the list a near-solid glass so it reads on anything. ---- */
+[class*="_selectContainer_"]:has(> [class*="_optionsContainer_"]) {
+  position: relative; z-index: 200 !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+
+/* (No page-wide ancestor rule here: a bare :has() made every element a candidate and slowed the app.) */
+[class*="_selectContainer_"] > [class*="_optionsContainer_"] {
+  z-index: 201 !important;
+  background: rgba(14, 16, 24, .94) !important;
+}
+:root[data-glass-theme="light"] [class*="_selectContainer_"] > [class*="_optionsContainer_"] { background: rgba(245, 247, 252, .96) !important; }
+/* Options: glass rows; the current one is the sidebar's soft capsule with an accent tick and label. */
+[class*="_optionsContainer_"] [class*="_option_"] { color: rgba(255,255,255,.88) !important; transition: background .15s ease; }
+[class*="_optionsContainer_"] [class*="_option_"][class*="_selected_"] {
+  background: rgba(var(--g-accent-rgb), .14) !important; box-shadow: inset 0 0 0 1px rgba(var(--g-accent-rgb), .35);
+  color: var(--g-accent) !important; font-weight: 600;
+}
+[class*="_optionsContainer_"] [class*="_option_"][class*="_selected_"] [class*="_selectIcon_"] {
+  filter: brightness(0) saturate(100%) invert(1) drop-shadow(0 0 4px rgba(var(--g-accent-rgb), .8));
+}
+
+/* Pop-up menus (SettingsMenu in the portal layer): near-solid glass too, so they're always readable. */
+body > div > [class*="_menu_"] { background: rgba(14, 16, 24, .92) !important; }
+/* ==========================================================================
+   Dialogs, all of them (the overlay layer's top-level panels): readable glass
+   (more solid behind text), fit the window, and the floating pill steps aside.
+   ========================================================================== */
+.root-container > [class*="_root_"] :is([class*="_dialog_"], [class*="_container_"]):not(:is([class*="_dialog_"], [class*="_container_"]) *) {
+  background: rgba(14, 16, 24, .84) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(1.5) !important; backdrop-filter: blur(34px) saturate(1.5) !important;
+  border: 1px solid rgba(255,255,255,.12) !important; border-radius: 28px !important;
+  box-shadow: 0 30px 80px rgba(0,0,0,.55), var(--g-edge) !important;
+  max-height: calc(100vh - 48px) !important; box-sizing: border-box;
+}
+:root[data-glass-theme="light"] .root-container > [class*="_root_"] :is([class*="_dialog_"], [class*="_container_"]):not(:is([class*="_dialog_"], [class*="_container_"]) *) { background: rgba(246,248,252,.9) !important; }
+/* The pill hides while a dialog or the casting panel is open, so it never covers a dialog's buttons. */
+.g-pill { transition: background .18s ease, color .18s ease, transform .25s ease, opacity .2s ease, width .25s ease, height .25s ease, padding .25s ease; }
+.g-pill.g-pill-away { opacity: 0 !important; transform: translate(-50%, 30px) !important; pointer-events: none !important; }
+
+/* Dialog text: brighter descriptions, white labels. */
+.root-container > [class*="_root_"] [class*="_description_"],
+.root-container > [class*="_root_"] [class*="_headerSubText_"],
+.root-container > [class*="_root_"] [class*="_dialogSubtitle_"] { color: rgba(255,255,255,.72) !important; }
+/* Checkbox rows (Add to playlist etc.): white names, clearer boxes, accent when ticked. */
+[class*="_dialog_"] [class*="_input_"] label, [class*="_dialog_"] [class*="_input_"] [class*="_label_"] { color: #fff !important; font-weight: 600 !important; font-size: 15.5px !important; }
+[class*="_dialog_"] [class*="_input_"] [class*="_checkbox_"] { border: 1.5px solid rgba(255,255,255,.7) !important; border-radius: 7px !important; background: rgba(255,255,255,.06) !important; }
+[class*="_dialog_"] [class*="_input_"] [class*="_checkbox_"][class*="_checked_"] { background: var(--g-accent) !important; border-color: var(--g-accent) !important; box-shadow: 0 0 10px rgba(var(--g-accent-rgb), .5); }
+
+/* Close buttons in custom dialogs: glass circles. */
+.root-container > [class*="_root_"] [class*="_closeButton_"] {
+  background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.12); transition: background .15s ease;
+}
+.root-container > [class*="_root_"] [class*="_closeButton_"]:hover { background: rgba(255,255,255,.16) !important; }
+.root-container > [class*="_root_"] [class*="_dialogHeader_"] [class*="_headerText_"] { font-size: 24px !important; font-weight: 700 !important; }
+
+/* Import Subscriptions / Import Playlists: glass rows, readable names, accent toggles. */
+[class*="_channels_"] { max-height: min(500px, calc(100vh - 330px)) !important; padding-right: 4px; }
+[class*="_channels_"]::-webkit-scrollbar-track { background: transparent !important; }
+[class*="_channels_"]::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2) !important; border-radius: 999px !important; }
+[class*="_channels_"] > [class*="_channel_"] {
+  height: 52px !important; border-radius: 16px !important; margin-bottom: 6px !important;
+  background: rgba(255,255,255,.05) !important; border: 1px solid rgba(255,255,255,.07);
+  transition: background .15s ease; cursor: pointer;
+}
+[class*="_channels_"] > [class*="_channel_"]:hover { background: rgba(255,255,255,.10) !important; }
+[class*="_channels_"] > [class*="_channel_"] [class*="_name_"] { color: #fff; font-weight: 600; font-size: 15px; }
+[class*="_channels_"] > [class*="_channel_"] [class*="_thumbnail_"] {
+  top: 8px !important; height: 36px !important; width: 36px; background: rgba(255,255,255,.08);
+  -webkit-mask: none; display: grid; place-items: center;
+}
+[class*="_channels_"] > [class*="_channel_"] [class*="_thumbnail_"] img { height: 100% !important; width: 100%; object-fit: cover; }
+[class*="_channels_"] > [class*="_channel_"] [class*="_thumbnail_"]:not(:has(img[src]:not([src=""]))) {
+  background: rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white' opacity='.7'%3E%3Cpath d='M3 6h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm14-1v6l5-3z'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+.root-container > [class*="_root_"] [class*="_dialogTitle_"] { font-size: 28px !important; line-height: 1.2 !important; font-weight: 700 !important; }
+
+/* Official Plugins: glass tiles that lift on hover; selected = accent edge and glow. */
+[class*="_sources_"] > [class*="_source_"] {
+  background: rgba(255,255,255,.05) !important; border: 1px solid rgba(255,255,255,.08); border-radius: 20px !important;
+  transition: background .15s ease, transform .18s ease, border-color .15s ease, box-shadow .15s ease; cursor: pointer;
+}
+[class*="_sources_"] > [class*="_source_"]:hover { background: rgba(255,255,255,.11) !important; transform: translateY(-2px); }
+[class*="_sources_"] > [class*="_source_"]:has([class*="_checked_"]) {
+  border-color: rgba(var(--g-accent-rgb), .75); background: rgba(var(--g-accent-rgb), .12) !important;
+  box-shadow: 0 0 18px rgba(var(--g-accent-rgb), .25);
+}
+[class*="_sources_"] > [class*="_source_"] [class*="_checkContainer_"] { top: 9px !important; right: 9px !important; width: 18px !important; height: 18px !important; }
+[class*="_sources_"] > [class*="_source_"] [class*="_checkContainer_"] [class*="_checkbox_"] { border-radius: 6px !important; border: 1.5px solid rgba(255,255,255,.55) !important; background: rgba(255,255,255,.05) !important; }
+[class*="_sources_"] > [class*="_source_"] [class*="_checkContainer_"] [class*="_checked_"] { background: var(--g-accent) !important; border-color: var(--g-accent) !important; }
+[class*="_sources_"] > [class*="_source_"] [class*="_name_"] { font-weight: 600; font-size: 14px; }
+.root-container > [class*="_root_"] [class*="_footer_"] { border-top-color: rgba(255,255,255,.08) !important; padding-top: 14px !important; }
+
+/* Loading spinner (the big pulsing white ring): a slim accent arc on a faint track. */
+span[class*="_loader_"][style*="--size"] { width: min(var(--size), 56px) !important; height: min(var(--size), 56px) !important; }
+span[class*="_loader_"][style*="--size"]::before,
+span[class*="_loader_"][style*="--size"]::after {
+  width: 100% !important; height: 100% !important; padding: 0 !important; box-sizing: border-box;
+  box-shadow: none !important; opacity: 1 !important; filter: none !important;
+}
+span[class*="_loader_"][style*="--size"]::before { border: 4px solid rgba(255,255,255,.10); animation: none !important; }
+span[class*="_loader_"][style*="--size"]::after {
+  border: 4px solid transparent; border-top-color: var(--g-accent); border-right-color: rgba(var(--g-accent-rgb), .45);
+  filter: drop-shadow(0 0 6px rgba(var(--g-accent-rgb), .7)) !important;
+  animation: g-spin .9s linear infinite !important;
+}
+@keyframes g-spin { to { transform: rotate(360deg); } }
+div[class*="_loader_"]:not([style*="--size"]) { border-color: var(--g-accent) transparent !important; }
+/* ---- Download dialog: wide glass panel; Video | Audio | Subtitles as columns that fill it;
+   options are glass rows with the quality big and the codec as a chip. ---- */
+.g-dl {
+  width: min(1120px, calc(100vw - 48px)) !important; padding: 26px 28px 22px !important;
+  display: flex !important; flex-direction: column;
+}
+.g-dl [class*="_dialogHeader_"] { margin: 0 56px 14px 4px !important; height: auto !important; }
+.g-dl-cols {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;
+  min-height: 0; flex: 1 1 auto; align-items: start;
+}
+.g-dl-cols > :not([class*="_sources_"]) { grid-column: 1 / -1; }
+.g-dl-cols > [class*="_sources_"] {
+  width: auto !important; display: block !important; max-height: calc(100vh - 300px) !important;
+  overflow-y: auto; padding: 12px 8px 10px; border-radius: 22px;
+  background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07);
+}
+.g-dl-cols > [class*="_sources_"] > div[style*="font-weight: bold"],
+.g-dl-cols > [class*="_sources_"] > div > div[style*="font-weight: bold"] {
+  text-align: left !important; font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+  color: rgba(255,255,255,.55); margin: 0 12px 8px;
+}
+.g-dl-cols [class*="_source_"] {
+  margin: 0 0 4px !important; padding: 10px 14px 10px 42px !important; border-radius: 14px !important;
+  border: 1px solid transparent; transition: background .15s ease, border-color .15s ease;
+}
+.g-dl-cols [class*="_source_"]:hover { background: rgba(255,255,255,.07) !important; }
+.g-dl-cols [class*="_source_"][class*="_enabled_"] {
+  background: rgba(var(--g-accent-rgb), .14) !important; border-color: rgba(var(--g-accent-rgb), .45);
+}
+.g-dl-cols [class*="_source_"][class*="_enabled_"] img { filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(var(--g-accent-rgb), .9)); }
+.g-dl-cols [class*="_source_"] [class*="_name_"] {
+  max-width: none !important; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  color: rgba(255,255,255,.88) !important; line-height: 1.35 !important;
+}
+.g-dl-cols [class*="_source_"] [class*="_meta_"] { max-width: none !important; margin-top: 2px; color: rgba(255,255,255,.5) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-dl-q { font-size: 16px; font-weight: 700; color: #fff; }
+.g-dl-chip {
+  font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.85);
+}
+[class*="_enabled_"] .g-dl-chip { background: rgba(var(--g-accent-rgb), .2); border-color: rgba(var(--g-accent-rgb), .5); color: #fff; }
+.g-dl-best { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(var(--g-accent-rgb), .25); color: var(--g-accent); }
+.g-dl-src { color: rgba(255,255,255,.4); }
+/* Language filter row: glass chips. */
+.g-dl-cols [class*="_filterHorizontal_"] { height: auto !important; text-align: left !important; padding-bottom: 4px; }
+.g-dl-cols [class*="_filterHorizontalOption_"] {
+  padding: 7px 16px !important; margin-right: 6px; border-radius: 999px !important; cursor: pointer;
+  background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.1) !important;
+}
+.g-dl-cols [class*="_filterHorizontalOption_"][class*="_isActive_"] { background: rgba(var(--g-accent-rgb), .18) !important; border-color: rgba(var(--g-accent-rgb), .55) !important; color: var(--g-accent); font-weight: 600; }
+/* Download button: accent pill; greyed while nothing downloadable is picked. */
+.g-dl [style*="--btn-bg"] {
+  background: var(--g-accent) !important; border: 0 !important; min-width: 160px;
+  box-shadow: 0 6px 20px rgba(var(--g-accent-rgb), .35), inset 0 1px 0 rgba(255,255,255,.25) !important;
+}
+.g-dl [style*="--btn-bg: gray"] { background: rgba(255,255,255,.1) !important; box-shadow: none !important; opacity: .7; }
+.g-dl [style*="--btn-bg"] * { color: #fff !important; font-weight: 600 !important; }
+/* ---- Glass icons for plain <img> icons (Downloads storage header, pop-up menu buttons):
+   white body lit from the top-left, crisp edge shadow, faint glow - like the sidebar icons. ---- */
+[class*="_storageContainer_"] [class*="_sizeImage_"],
+[class*="_storageContainer_"] [class*="_storagePath_"] > img,
+[class*="_storageContainer_"] [class*="_itemImage_"],
+[class*="_menuButton_"] > img[class*="_icon_"] {
+  filter: brightness(0) invert(1) drop-shadow(0 1px 1.2px rgba(0,0,0,.55)) drop-shadow(0 0 5px rgba(255,255,255,.12)) !important;
+  -webkit-mask-image: linear-gradient(165deg, #000 0%, rgba(0,0,0,.88) 40%, rgba(0,0,0,.62) 74%, rgba(0,0,0,.8) 100%);
+  mask-image: linear-gradient(165deg, #000 0%, rgba(0,0,0,.88) 40%, rgba(0,0,0,.62) 74%, rgba(0,0,0,.8) 100%);
+  transition: transform .2s cubic-bezier(.2,.8,.2,1);
+}
+[class*="_storageContainer_"] [class*="_sizeImage_"] { filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(var(--g-accent-rgb), .55)) !important; }
+[class*="_menuButton_"]:hover > img[class*="_icon_"] { transform: translateY(-1px) scale(1.06); }
+
+/* ---- Downloads list view: the table becomes one glass card with soft rows. ---- */
+[class*="_containerScroll_"]:has(table) {
+  border-radius: 24px; padding: 8px 10px; box-sizing: border-box;
+  background: rgba(var(--g-base), var(--g-fill-alpha)) !important; border: 1px solid var(--g-outline-color);
+  -webkit-backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate)); backdrop-filter: blur(var(--g-blur)) saturate(var(--g-saturate));
+  box-shadow: var(--g-shadow);
+}
+[class*="_containerScroll_"] table { border-collapse: separate !important; border-spacing: 0 4px !important; width: 100%; }
+[class*="_containerScroll_"] tr, [class*="_containerScroll_"] td, [class*="_containerScroll_"] th { border: 0 !important; background: transparent !important; }
+[class*="_containerScroll_"] tr[class*="_header_"] th {
+  font-size: 12px !important; font-weight: 600 !important; letter-spacing: .07em; text-transform: uppercase;
+  color: rgba(255,255,255,.45) !important; padding-top: 10px !important; padding-bottom: 8px !important;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.08);
+}
+[class*="_containerScroll_"] tr:not([class*="_header_"]) td { transition: background .15s ease; }
+[class*="_containerScroll_"] tr:not([class*="_header_"]):hover td { background: rgba(255,255,255,.06) !important; }
+[class*="_containerScroll_"] tr:not([class*="_header_"]) td:first-child { border-radius: 16px 0 0 16px; }
+[class*="_containerScroll_"] tr:not([class*="_header_"]) td:last-child { border-radius: 0 16px 16px 0; }
+[class*="_containerScroll_"] [class*="_tableImage_"] img { border-radius: 10px !important; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+[class*="_containerScroll_"] td { color: rgba(255,255,255,.9); }
+[class*="_containerScroll_"] td[style*="8C8C8C"] { color: rgba(255,255,255,.55) !important; white-space: nowrap; }
+[class*="_containerScroll_"] [class*="_checkbox_"],
+[class*="_storageContainer_"] ~ * [class*="_checkbox_"] {
+  border-radius: 7px !important; border: 1.5px solid rgba(255,255,255,.5) !important; background: rgba(255,255,255,.05) !important;
+}
+[class*="_containerScroll_"] [class*="_checkbox_"][class*="_checked_"] { background: var(--g-accent) !important; border-color: var(--g-accent) !important; }
+/* Export / Delete: glass pills; Delete tinted red. */
+[class*="_selectedButton_"][style*="F97066"] {
+  background: rgba(249,112,102,.12) !important; border: 1px solid rgba(249,112,102,.35) !important; color: #FF8C84 !important;
+}
+[class*="_selectedButton_"][style*="F97066"]:hover { background: rgba(249,112,102,.22) !important; }
+
+/* Download filter pills + grid/list toggle: same chips as Subscriptions. */
+[class*="_downloadFilterBar_"] [class*="_togglePill_"] {
+  width: auto !important; padding: 8px 20px !important; border-radius: 999px !important;
+  background: rgba(var(--g-base), var(--g-fill-alpha)) !important; border: 1px solid var(--g-outline-color) !important;
+  color: rgba(255,255,255,.6) !important; box-shadow: none !important; font-weight: 600 !important;
+}
+[class*="_downloadFilterBar_"] [class*="_togglePill_"]:hover { background: rgba(255,255,255,.10) !important; color: #fff !important; }
+[class*="_downloadFilterBar_"] [class*="_togglePill_"][class*="_enabled_"] {
+  background: rgba(0,0,0,.24) !important; border-color: rgba(var(--g-accent-rgb), .55) !important; color: var(--g-accent) !important;
+}
+/* ---- Sources page: glass source rows; install buttons as pills side by side. ---- */
+[class*="_panelLeft_"] [class*="_source_"] {
+  background: rgba(var(--g-base), var(--g-fill-alpha)) !important; border: 1px solid var(--g-outline-color) !important;
+  border-radius: 20px !important; -webkit-backdrop-filter: blur(var(--g-blur)); backdrop-filter: blur(var(--g-blur));
+  transition: background .15s ease, border-color .15s ease; box-sizing: border-box;
+}
+[class*="_panelLeft_"] [class*="_source_"]:hover { background: rgba(255,255,255,.09) !important; }
+[class*="_panelLeft_"] [class*="_source_"][class*="_enabled_"] {
+  border-color: rgba(var(--g-accent-rgb), .6) !important; background: rgba(var(--g-accent-rgb), .10) !important;
+  box-shadow: 0 0 18px rgba(var(--g-accent-rgb), .18);
+}
+[class*="_panelLeft_"] [class*="_source_"] [class*="_thumb_"] { cursor: grab; opacity: .6; transition: opacity .15s ease; }
+[class*="_panelLeft_"] [class*="_source_"] [class*="_thumb_"]:hover { opacity: 1; }
+[class*="_panelLeft_"] [class*="_source_"] [class*="_thumb_"]:active { cursor: grabbing; }
+[class*="_panelLeft_"] [class*="_source_"] [class*="_name_"] { font-weight: 600; }
+[class*="_panelLeft_"] [class*="_source_"] [class*="_chev_"] { opacity: .55; }
+/* "Install Source" / "Install Official Sources": side by side; the first is the accent pill. */
+.g-src-install { flex-direction: row !important; flex-wrap: wrap; }
+.g-src-install > [style*="--btn-bg"] { width: auto !important; flex: 1 1 180px; padding: 0 22px !important; }
+[class*="_panelLeft_"] [style*="--btn-bg"] + [style*="--btn-bg"] {
+  background: rgba(255,255,255,.08) !important; border: 1px solid rgba(255,255,255,.14) !important; box-shadow: none !important;
+}
+[class*="_panelLeft_"] [style*="--btn-bg"] + [style*="--btn-bg"]:hover { background: rgba(255,255,255,.15) !important; }
+[class*="_panelLeft_"] [style*="--btn-bg"] {
+  height: 46px !important; border-radius: 999px !important; font-weight: 600 !important;
+}
+[class*="_panelLeft_"] [style*="--btn-bg"] * { font-weight: 600 !important; color: #fff !important; }
+/* Right panel: source icon on a glass tile. */
+[class*="_panelRight_"] [class*="_image_"], [class*="_panelRight_"] [class*="_icon_"]:has(> img) {
+  background: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.10); border-radius: 22px !important;
+}[class*="_panelRight_"] [class*="_settings_"] > [style*="--btn-bg"],
+[class*="_panelRight_"] [class*="_settings_"] [style*="--btn-bg"] { max-width: 440px; height: 46px !important; min-height: 0 !important; border-radius: 999px !important; }
+[class*="_panelRight_"] [class*="_settings_"] [style*="--btn-bg"] * { font-weight: 600 !important; }
+
+
+
+/* ---- Dropdown lists: real glass (see-through and blurred) now that the open button no longer
+   blocks the blur; left-aligned rows; current option = soft accent capsule. ---- */
+[class*="_selectContainer_"] > [class*="_optionsContainer_"] {
+  background: rgba(16, 19, 30, .62) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.6) brightness(.9) !important;
+  backdrop-filter: blur(28px) saturate(1.6) brightness(.9) !important;
+  border: 1px solid rgba(255,255,255,.14) !important; border-radius: 22px !important; padding: 6px !important;
+  box-shadow: 0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+[class*="_optionsContainer_"] [class*="_option_"] {
+  text-align: left !important; width: auto !important; display: block !important; box-sizing: border-box;
+  margin: 2px 0 !important; padding: 10px 16px 10px 44px !important; border-radius: 14px !important; position: relative;
+}
+[class*="_optionsContainer_"] [class*="_option_"] [class*="_selectIcon_"] { left: 16px !important; top: 50% !important; transform: translateY(-50%); }
+[class*="_optionsContainer_"] [class*="_option_"]:hover { background: rgba(255,255,255,.09) !important; }
+
+/* ---- Scrollbars everywhere: slim rounded glass thumb, no track, no arrow buttons.
+   Grayjay's own styles set scrollbar-color/scrollbar-width, which switch Chromium to its
+   standard scrollbars (with arrows) and ignore the styling below - so unset those first. ---- */
+* { scrollbar-color: auto !important; scrollbar-width: auto !important; }
+::-webkit-scrollbar { width: 10px !important; height: 10px !important; background: transparent !important; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-track-piece, ::-webkit-scrollbar-corner { background: transparent !important; border: 0 !important; }
+::-webkit-scrollbar-button { display: none !important; width: 0 !important; height: 0 !important; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,.18) !important; border-radius: 999px !important;
+  border: 3px solid transparent !important; background-clip: padding-box !important; min-height: 40px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.34) !important; background-clip: padding-box !important; }
+::-webkit-scrollbar-thumb:active { background: rgba(var(--g-accent-rgb), .7) !important; background-clip: padding-box !important; }
+:root[data-glass-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.22) !important; background-clip: padding-box !important; }[class*="_donationStrip_"] { scrollbar-width: none !important; } [class*="_donationStrip_"]::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; } /* live chat donation strip keeps its hidden scrollbar */
+
+/* Scrollbars v2: a bit wider and they thicken under the mouse (instead of thinning). The :not(#\#)
+   bumps these above the older per-dialog scrollbar rules so every scrollbar behaves the same. */
+*:not(#\#)::-webkit-scrollbar { width: 14px !important; height: 14px !important; background: transparent !important; }
+*:not(#\#)::-webkit-scrollbar-button { display: none !important; width: 0 !important; height: 0 !important; }
+*:not(#\#)::-webkit-scrollbar-track, *:not(#\#)::-webkit-scrollbar-corner { background: transparent !important; }
+*:not(#\#)::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,.22) !important; background-clip: padding-box !important;
+  border: 4px solid transparent !important; border-radius: 999px !important; min-height: 44px;
+}
+*:not(#\#)::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.38) !important; background-clip: padding-box !important; border-width: 3px !important; }
+*:not(#\#)::-webkit-scrollbar-thumb:active { background: rgba(var(--g-accent-rgb), .75) !important; background-clip: padding-box !important; border-width: 3px !important; }
+
+/* ==========================================================================
+   Settings, liquid-glass edition (Apple / Mornye style): a more see-through window,
+   the sidebar as its own floating glass column with a clear glass capsule for the
+   selected section, and each settings section as one rounded glass card with thin
+   inset dividers between rows (like iOS / macOS grouped lists).
+   ========================================================================== */
+.g-settings {
+  --lg-fill: linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.045) 45%, rgba(255,255,255,.07) 100%);
+  --lg-rim: inset 0 1px 0 rgba(255,255,255,.30), inset 0 -1px 0 rgba(255,255,255,.07), inset 1px 0 0 rgba(255,255,255,.09), inset -1px 0 0 rgba(255,255,255,.09);
+}
+/* The window itself: lighter, more blur and colour from behind, bright top edge. */
+.root-container > [class*="_root_"] [class*="_dialog_"]:has(> .g-settings),
+.root-container > [class*="_root_"] [class*="_dialog_"]:has(> * > .g-settings) {
+  background:
+    radial-gradient(120% 60% at 15% 0%, rgba(255,255,255,.10), transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 30%),
+    rgba(14, 17, 27, .56) !important;
+  -webkit-backdrop-filter: blur(44px) saturate(1.9) brightness(.85) !important;
+  backdrop-filter: blur(44px) saturate(1.9) brightness(.85) !important;
+  border: 1px solid rgba(255,255,255,.16) !important; border-radius: 34px !important;
+  box-shadow: 0 40px 100px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.04) !important;
+}
+
+/* Sidebar: a floating glass column. */
+.g-settings [class*="_settingsMenu_"] {
+  top: 14px !important; left: 14px !important; width: 230px !important; height: calc(100% - 28px) !important;
+  box-sizing: border-box; padding: 18px 12px 14px;
+  background: var(--lg-fill), rgba(255,255,255,.03); border-radius: 26px;
+  box-shadow: var(--lg-rim), 0 12px 30px rgba(0,0,0,.18);
+}
+.g-settings [class*="_settingsMenu_"] h1 { font-size: 30px !important; font-weight: 800 !important; letter-spacing: -.5px; margin: 2px 10px 16px !important; }
+.g-settings [class*="_settingsMenuItem_"] {
+  height: 42px !important; min-height: 42px; border-radius: 999px !important; margin: 2px 0;
+  padding-left: 16px !important; font-size: 15.5px !important; font-weight: 500 !important;
+  color: rgba(255,255,255,.72) !important; background: transparent !important; box-shadow: none !important;
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.g-settings [class*="_settingsMenuItem_"]:hover { background: rgba(255,255,255,.07) !important; color: #fff !important; }
+.g-settings [class*="_settingsMenuItem_"][class*="_active_"] {
+  color: #fff !important; font-weight: 600 !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.06) 55%, rgba(255,255,255,.10)),
+    rgba(var(--g-accent-rgb), .30) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.10),
+              inset 0 0 0 1px rgba(255,255,255,.10), 0 6px 18px rgba(var(--g-accent-rgb), .28) !important;
+}
+.g-settings [class*="_bottomMenu_"] [class*="_advanced_"] { padding: 0 8px 0 16px; }
+.g-settings [class*="_bottomMenu_"] [class*="_advanced_"] > div:first-child { color: rgba(255,255,255,.65) !important; font-size: 15px !important; }
+.g-settings [class*="_bottomMenu_"] > div[style*="margin-top"] > * {
+  height: 44px !important; min-height: 0 !important; border: 0 !important;
+  background: var(--lg-fill), rgba(255,255,255,.06) !important; box-shadow: var(--lg-rim), 0 6px 16px rgba(0,0,0,.2) !important;
+}
+.g-settings [class*="_bottomMenu_"] > div[style*="margin-top"] > *:hover { background: var(--lg-fill), rgba(255,255,255,.14) !important; }
+
+/* Content area: no frame of its own; the cards carry the glass. */
+.g-settings [class*="_settingsContainer_"] { left: 258px !important; width: calc(100% - 272px) !important; }
+.g-settings [class*="_settingsContainer_"], .g-settings [class*="_settingsContainer_"] > * {
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.g-settings [class*="_settingsContainer_"] [class*="_container_"] > div[style*="margin: 24px"] { margin: 6px 18px 30px 8px !important; }
+
+/* Sections: title above, rows in one glass card. */
+.g-settings .g-set-group { border: 0 !important; padding: 0 0 26px !important; background: none !important; }
+.g-settings .g-set-head { font-size: 20px !important; font-weight: 700 !important; letter-spacing: -.2px; margin: 0 6px 6px; }
+.g-settings .g-set-desc { color: rgba(255,255,255,.55) !important; font-size: 13.5px !important; line-height: 1.4 !important; margin: 0 6px 10px !important; font-weight: 400 !important; }
+.g-settings .g-set-rows {
+  border-radius: 24px; overflow: hidden; margin-top: 8px;
+  background: var(--lg-fill), rgba(255,255,255,.035);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: var(--lg-rim), 0 14px 34px rgba(0,0,0,.20);
+}
+.g-settings .g-set-rows > :not(:empty) { position: relative; padding: 0 20px; transition: background .15s ease; }
+.g-settings .g-set-rows > :not(:empty):hover { background: rgba(255,255,255,.035); }
+/* Thin divider above every row except the first (no :has needed). */
+.g-settings .g-set-rows > :not(:empty) ~ :not(:empty)::before {
+  content: ""; position: absolute; top: 0; left: 20px; right: 0; height: 1px; background: rgba(255,255,255,.09);
+}
+.g-settings .g-set-rows > :not(:empty) > * { padding-top: 14px !important; padding-bottom: 14px !important; }
+.g-settings .g-set-rows [class*="_title_"] { font-size: 16.5px !important; font-weight: 600 !important; line-height: 22px !important; }
+.g-settings .g-set-rows [class*="_descriptor_"] [class*="_description_"] { color: rgba(255,255,255,.55) !important; font-size: 13.5px !important; line-height: 1.4 !important; margin-top: 3px; font-weight: 400 !important; }
+.g-settings .g-set-rows [class*="_container_"]:focus-visible { background: rgba(255,255,255,.08) !important; border-radius: 14px; }
+/* A section inside a section: no second card, just a sub-heading. */
+.g-settings .g-set-rows .g-set-rows { background: none; box-shadow: none; border-radius: 0; margin: 0 -20px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.g-settings .g-set-rows .g-set-group { padding: 14px 0 0 !important; }
+.g-settings .g-set-rows .g-set-head { font-size: 15px !important; font-weight: 600 !important; color: rgba(255,255,255,.7) !important; text-transform: none; }
+
+/* Dropdown buttons: liquid lens capsules. */
+.g-settings [class*="_selectContainer_"]:not(:has(> [class*="_optionsContainer_"])) {
+  background: var(--lg-fill), rgba(255,255,255,.07) !important; border: 0 !important;
+  box-shadow: var(--lg-rim), 0 4px 12px rgba(0,0,0,.18) !important; border-radius: 999px !important;
+}
+.g-settings [class*="_selectContainer_"]:hover { background: var(--lg-fill), rgba(255,255,255,.13) !important; }
+.g-settings [class*="_selectContainer_"]:has(> [class*="_optionsContainer_"]) {
+  background: var(--lg-fill), rgba(var(--g-accent-rgb), .22) !important; box-shadow: var(--lg-rim) !important; border-radius: 999px !important;
+}
+
+/* Appearance cards use the same material, so every section matches. */
+.g-settings .ga-card { border: 0 !important; background: var(--lg-fill), rgba(255,255,255,.035) !important; box-shadow: var(--lg-rim), 0 14px 34px rgba(0,0,0,.20) !important; border-radius: 24px !important; }
+/* ---- Icon hover without jitter, same feel (bounce + glow). The glow used to be an animated
+   drop-shadow filter, which re-drew the masked icon on every frame of the hover. Now the wrapper's
+   filter never changes; the glow is a blurred copy of the icon behind it that only fades in
+   (opacity), and the lift/bounce is a transform - both run on the compositor without repainting. ---- */
+.g-icon-wrap { transition: transform .22s cubic-bezier(.3,1.6,.5,1) !important; }
+.g-icon-wrap[style*="--gi-url"] { position: relative; isolation: isolate; }
+.g-icon-wrap[style*="--gi-url"]::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: #fff; -webkit-mask: var(--gi-url) center / contain no-repeat; mask: var(--gi-url) center / contain no-repeat;
+  filter: blur(5px); opacity: 0; transition: opacity .22s ease;
+}
+[class*="_sideBarButton_"][class*="_selected_"] .g-icon-wrap::before, .g-pill-item-on .g-icon-wrap::before { background: var(--g-accent); }
+[class*="_sideBarButton_"]:hover .g-icon-wrap::before, .g-pill-item:hover .g-icon-wrap::before { opacity: .55; }
+[class*="_sideBarButton_"][class*="_selected_"]:hover .g-icon-wrap::before, .g-pill-item-on:hover .g-icon-wrap::before { opacity: .8; }
+/* Filters stay at their resting values on hover (no per-frame repaint). */
+[class*="_sideBarButton_"]:hover .g-icon-wrap, .g-pill-item:hover .g-icon-wrap {
+  filter: drop-shadow(0 1px 1.2px rgba(0,0,0,.5)) drop-shadow(0 0 5px rgba(255,255,255,.10)) !important;
+}
+[class*="_sideBarButton_"][class*="_selected_"]:hover .g-icon-wrap, .g-pill-item-on:hover .g-icon-wrap {
+  filter: drop-shadow(0 1px 1.2px rgba(0,0,0,.45)) drop-shadow(0 0 7px rgba(var(--g-accent-rgb), .6)) !important;
+}
+
+/* Settings cards: rows include their side padding in their width (were 40px too wide and clipped
+   on the right); breathing room between the section list and the Advanced toggle. */
+.g-settings .g-set-group, .g-settings .g-set-rows, .g-settings .g-set-rows > *, .g-settings .g-set-rows > * > * { box-sizing: border-box !important; max-width: 100%; }
+.g-settings .g-set-rows > :not(:empty) > * { width: 100% !important; }
+.g-settings [class*="_bottomMenu_"] { padding-top: 8px; margin-top: 6px; border-top: 1px solid rgba(255,255,255,.08); }
+
+/* Settings cards must not trap dropdown lists: no clipping, and no blur of their own (a backdrop
+   blur puts the card on its own layer, so a list opening past it went under the next card).
+   The window behind is already blurred, so the cards look the same. Row highlights get their
+   own rounded corners instead of relying on the card's clipping. */
+.g-settings .g-set-rows { overflow: visible !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.g-settings .g-set-rows > :not(:empty):hover { border-radius: 18px; }
+/* Open lists: dense enough that the rows underneath don't read through. */
+.g-settings [class*="_selectContainer_"] > [class*="_optionsContainer_"] { background: rgba(18, 21, 32, .9) !important; }
+
+/* History rows: the "..." button is a glass circle like the video cards' buttons. */
+[style*="--g-more"] {
+  width: 40px !important; height: 40px !important; border-radius: 50% !important;
+  background: rgba(255,255,255,.10) !important; border: 1px solid rgba(255,255,255,.14) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow: 0 2px 8px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.16);
+  transition: background .18s ease, transform .15s ease;
+}
+[style*="--g-more"] img { width: 20px !important; height: 20px !important; margin: auto !important; filter: brightness(0) invert(1) drop-shadow(0 1px 1px rgba(0,0,0,.4)) !important; }
+[style*="--g-more"]:hover, [style*="--g-more"]:focus-visible { background: rgba(255,255,255,.2) !important; }
+[style*="--g-more"]:hover img, [style*="--g-more"]:focus-visible img { filter: brightness(0) invert(1) drop-shadow(0 1px 1px rgba(0,0,0,.4)) !important; }
+[style*="--g-more"]:active { transform: scale(.92); }
+.g-dl-cols > [class*="_sources_"] { max-height: max(200px, calc(100vh - 390px)) !important; } /* leave room for the Download button so it stays inside the dialog */

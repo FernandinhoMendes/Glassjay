@@ -11,6 +11,9 @@ import { ContentType } from '../../../backend/models/ContentType';
 import { focusable } from '../../../focusable';import { useFocus } from '../../../FocusProvider';
 import { Direction } from '../../../nav';
 import IconButton from '../../buttons/IconButton';
+import iconBuy from '../../../assets/icons/ic_buy.svg';
+import StateGlobal from '../../../state/StateGlobal';
+import { glass } from '../../../glass/settings';
  void focusable;
 
 interface NavigationBarProps {
@@ -72,6 +75,18 @@ const NavigationBar: Component<NavigationBarProps> = (props) => {
           onPress: () => casting?.actions.open(),
         }}
       />
+      {/* Glass build: with the floating pill there is no sidebar, so Buy Grayjay lives up here. */}
+      <Show when={glass.nav === 'pill' && !StateGlobal.didPurchase$()}>
+        <button class="g-topbar-buy" title="Buy Grayjay" aria-label="Buy Grayjay" onClick={() => navigate('/web/buy')} use:focusable={{
+          groupId: 'nav-bar',
+          groupIndices: [props.childrenAfter ? 3 : 2],
+          groupType: 'horizontal',
+          groupEscapeTo: props.groupEscapeTo,
+          onPress: () => navigate('/web/buy'),
+        }}>
+          <img src={iconBuy} alt="" />
+        </button>
+      </Show>
     </div>
   );
 };

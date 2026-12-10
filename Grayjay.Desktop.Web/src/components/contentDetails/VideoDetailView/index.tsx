@@ -30,6 +30,10 @@ import { DetailsBackend } from "../../../backend/DetailsBackend";
 import { IPlatformVideoDetails } from "../../../backend/models/contentDetails/IPlatformVideoDetails";
 import { useNavigate, useSearchParams } from "@solidjs/router";
 import SubscribeButton from "../../buttons/SubscribeButton";
+import { friendlyAudioName, sortAudioByQuality, splitAudioTracks, languageName } from "../../../glass/audioQuality";
+import AmbientGlow from "../../../glass/Ambient";
+import { friendlyVideoName } from "../../../glass/videoCodec";
+import { glass, setGlass } from "../../../glass/settings";
 import SettingsMenu, { Menu, MenuItem, IMenuItemGroup, IMenuItemOption, MenuItemButton, IMenuFilter } from "../../menus/Overlays/SettingsMenu";
 import ExceptionModel from "../../../backend/exceptions/ExceptionModel";
 import UIOverlay from "../../../state/UIOverlay";
@@ -384,6 +388,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
         return subs as any[] ?? [];
     });
     const [fullDescriptionVisible$, setFullDescriptionVisible] = createSignal<boolean>(false);
+    const DESCRIPTION_COLLAPSED_HEIGHT = 200;
     const [repliesVisible$, setRepliesVisible] = createSignal<boolean>(false);
     const [repliesPager$, setRepliesPager] = createSignal<Pager<RefItem<ISerializedComment>>>();
     const [repliesParents$, setRepliesParents] = createSignal<ISerializedComment[]>();
@@ -1088,7 +1093,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                         title: "Video sources",
                         items: localVideoSources$().map(x => {
                             return {
-                                name: x.name,
+                                name: friendlyVideoName(x),
                                 value: x,
                                 type: "option",
                                 onSelected: (val: any) => {
@@ -1206,7 +1211,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                 } as MenuItem,
                 (videoSources$() && videoSources$().length > 0 && videoSource$()) ? {
                     key: "Video Sources (" + (videoSources$().length) + ")",
-                    value: (videoSource$() && !videoSource$()?.videoIsLocal) ? videoSources$()[videoSource$()!.video]?.name : undefined,
+                    value: (videoSource$() && !videoSource$()?.videoIsLocal) ? friendlyVideoName(videoSources$()[videoSource$()!.video] ?? {}) : undefined,
                     type: "group",
                     subMenu: {
                         title: "Video sources",
@@ -1226,7 +1231,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                             } as IMenuFilter : null)
                         ].filter<any>(x=>!!x).concat(videoSources$().map(x => {
                             return {
-                                name: x.name,
+                                name: friendlyVideoName(x),
                                 value: x,
                                 type: "option",
                                 visible: createMemo(()=>selectedVideoLanguage$() == undefined || selectedVideoLanguage$() == x.language),
@@ -1398,38 +1403,77 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                         } as IMenuItemOption))
                     }
                 } as IMenuItemGroup : undefined,
-                (audioSources$() && audioSources$().length > 0 && videoSource$()) ? {
-                    key: "Audio Sources (" + (audioSources$().length) + ")",
-                    value: (videoSource$() && !videoSource$()?.audioIsLocal) ? audioSources$()[videoSource$()!.audio]?.name : undefined,
+                {
+                    key: "Ambient mode",
+                    value: glass.ambient ? "On" : "Off",
                     type: "group",
                     subMenu: {
-                        title: "Audio sources",
-                        items: audioSources$().map(x => {
-                            return {
-                                name: formatAudioSourceName(x),
-                                value: x,
-                                type: "option",
-                                onSelected: (val: any) => {
-                                    const videoObj = videoLoaded$();
-                                    const originalSource = videoSource$();
-                                    setVideoSource({
-                                        url: videoObj?.url,
-                                        video: originalSource?.video,
-                                        videoIsLocal: originalSource?.videoIsLocal,
-                                        audio: audioSources$().indexOf(x),
-                                        audioIsLocal: false,
-                                        subtitle: originalSource?.subtitle,
-                                        subtitleIsLocal: originalSource?.subtitleIsLocal,
-                                        thumbnailUrl: getBestThumbnail(videoObj?.thumbnails)?.url,
-                                        isLive: videoObj?.isLive ?? false,
-                                        shouldResume: true
-                                    } as SourceSelected);
-                                },
-                                isSelected: !videoSource$()?.audioIsLocal && audioSources$().indexOf(x) == videoSource$()?.audio
-                            } as IMenuItemOption
-                        })
+                        title: "Ambient mode",
+                        items: [true, false].map(on => ({
+                            name: on ? "On" : "Off",
+                            value: on,
+                            type: "option",
+                            onSelected: () => setGlass('ambient', on),
+                            isSelected: glass.ambient === on
+                        } as IMenuItemOption))
                     }
-                } as MenuItem : undefined,
+                } as IMenuItemGroup,                (audioSources$() && audioSources$().length > 0 && videoSource$()) ? (() => {
+                    // Glass build: original-language tracks first; auto-translated dubs in their own sub-menu, one per language.
+                    const all = audioSources$();
+                    const split = splitAudioTracks(all);
+                    const current = (videoSource$() && !videoSource$()?.audioIsLocal) ? all[videoSource$()!.audio] : undefined;
+                    const selectAudio = (x: any) => {
+                        const videoObj = videoLoaded$();
+                        const originalSource = videoSource$();
+                        setVideoSource({
+                            url: videoObj?.url,
+                            video: originalSource?.video,
+                            videoIsLocal: originalSource?.videoIsLocal,
+                            audio: all.indexOf(x),
+                            audioIsLocal: false,
+                            subtitle: originalSource?.subtitle,
+                            subtitleIsLocal: originalSource?.subtitleIsLocal,
+                            thumbnailUrl: getBestThumbnail(videoObj?.thumbnails)?.url,
+                            isLive: videoObj?.isLive ?? false,
+                            shouldResume: true
+                        } as SourceSelected);
+                    };
+                    const currentIsDub = !!current && split.dubbed.some(g => g.tracks.includes(current));
+                    const items: MenuItem[] = sortAudioByQuality(split.original).map(x => ({
+                        name: friendlyAudioName(x, split.original),
+                        value: x,
+                        type: "option",
+                        onSelected: () => selectAudio(x),
+                        isSelected: current === x
+                    } as IMenuItemOption));
+                    if (split.dubbed.length > 0) {
+                        items.push({ type: "seperator" } as MenuItem);
+                        items.push({
+                            key: "Auto-translated (" + split.dubbed.length + ")",
+                            value: currentIsDub ? languageName(current!.language) : "Off",
+                            type: "group",
+                            subMenu: {
+                                title: "Auto-translated audio",
+                                items: split.dubbed.map(g => ({
+                                    name: languageName(g.language),
+                                    value: g.tracks[0],
+                                    type: "option",
+                                    onSelected: () => selectAudio(g.tracks[0]),
+                                    isSelected: !!current && g.tracks.includes(current)
+                                } as IMenuItemOption))
+                            }
+                        } as IMenuItemGroup);
+                    }
+                    return {
+                        key: split.dubbed.length > 0 ? "Audio" : "Audio Sources (" + all.length + ")",
+                        value: current ? (currentIsDub ? languageName(current.language) + " (auto-translated)" : friendlyAudioName(current, split.original)) : undefined,
+                        type: "group",
+                        subMenu: {
+                            title: "Audio",
+                            items
+                        }
+                    } as MenuItem;
+                })() : undefined,
                 (subtitleSources$() && subtitleSources$().length > 0 && videoSource$()) ? {
                     key: "Subtitle Sources (" + (subtitleSources$().length) + ")",
                     value: (videoSource$() && !videoSource$()?.subtitleIsLocal && videoSource$()!.subtitle >= 0) ? subtitleSources$()[videoSource$()!.subtitle]?.name : "None",
@@ -1543,11 +1587,34 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
         UIOverlay.overlayDownload(url$());
     }
 
-    const handleDescriptionClick = (ev: MouseEvent) => {
-        setFullDescriptionVisible(!fullDescriptionVisible$());
-        if (!fullDescriptionVisible$()) {
-            descriptionContainerRef?.scrollIntoView();
+    // Glass build: only offer Show more when the description is actually cut off, and when collapsing keep the
+    // button where it is on screen instead of jumping the page to the top of the description.
+    let descriptionTextRef: HTMLDivElement | undefined;
+    let descriptionToggleRef: HTMLDivElement | undefined;
+    const [descriptionOverflows$, setDescriptionOverflows] = createSignal(false);
+    const measureDescription = () => {
+        const el = descriptionTextRef;
+        if (!el) return;
+        setDescriptionOverflows(el.scrollHeight > DESCRIPTION_COLLAPSED_HEIGHT + 4);
+    };
+    const descriptionResizeObserver = new ResizeObserver(() => measureDescription());
+    onCleanup(() => descriptionResizeObserver.disconnect());
+    createEffect(on(() => description(), () => requestAnimationFrame(() => {
+        descriptionResizeObserver.disconnect();
+        if (descriptionTextRef) descriptionResizeObserver.observe(descriptionTextRef);
+        measureDescription();
+    })));
+    const toggleDescription = () => {
+        const before = descriptionToggleRef?.getBoundingClientRect().top;
+        const collapsing = fullDescriptionVisible$();
+        setFullDescriptionVisible(!collapsing);
+        if (collapsing && before !== undefined) {
+            const after = descriptionToggleRef?.getBoundingClientRect().top;
+            if (after !== undefined && scrollContainerRef) scrollContainerRef.scrollTop += after - before;
         }
+    };
+    const handleDescriptionClick = (ev: MouseEvent) => {
+        toggleDescription();
         ev.stopImmediatePropagation();
         ev.preventDefault();
     };
@@ -1703,10 +1770,10 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                 "overflow": "hidden",
                 "gap": "8px",
                 "border-radius": "8px"
-            }} onClick={()=>{video?.actions.openVideo(item())}} use:focusable={{
+            }} class="g-reco" onClick={()=>{video?.actions.openVideo(item())}} use:focusable={{
                 onPress: () => video?.actions.openVideo(item())
             }}>
-                <img src={bestThumbnail()?.url} style="border-radius: 3px; height: 112px; width: 200px; cursor: pointer;" referrerPolicy='no-referrer' />
+                <img src={bestThumbnail()?.url} class="g-reco-thumb" style="border-radius: 3px; height: 112px; width: 200px; cursor: pointer;" referrerPolicy='no-referrer' />
                 <div style="display: flex; flex-direction: column; flex-grow: 1; overflow: hidden; cursor: pointer; margin-left: 10px;">
                     <div class={styles.recommendationItemTitle}>{item()?.name}</div>
                     <div class={styles.recommendationItemAuthor} style="margin-top: 6px">{item()?.author?.name}</div>
@@ -1720,10 +1787,29 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
         video?.actions.openVideoByUrl(raid.targetUrl);
     };
 
+    // Glass build: the floating glass sidebar is wider than Grayjay's 48px, so measure where it actually ends.
+    const [miniSideBarRight$, setMiniSideBarRight] = createSignal(48);
+    onMount(() => {
+        const measure = () => {
+            const sb = containerRef?.querySelector(':scope > [class*="_sidebar_"]') as HTMLElement | null;
+            if (sb) setMiniSideBarRight(Math.ceil(sb.getBoundingClientRect().right));
+        };
+        const ro = new ResizeObserver(measure);
+        const mo = new MutationObserver(() => {
+            ro.disconnect();
+            const sb = containerRef?.querySelector(':scope > [class*="_sidebar_"]');
+            if (sb) ro.observe(sb);
+            measure();
+        });
+        if (containerRef) mo.observe(containerRef, { childList: true });
+        window.addEventListener('resize', measure);
+        onCleanup(() => { ro.disconnect(); mo.disconnect(); window.removeEventListener('resize', measure); });
+    });
+
     const scrollContainerWidth = createMemo(() => {
         if (video?.state() === VideoState.Maximized) {
             if (video?.desiredMode() === VideoMode.Standard) {
-                return "calc(100vw - 48px)";
+                return `calc(100vw - ${miniSideBarRight$()}px)`;
             } else {
                 return "100vw";
             }
@@ -1764,6 +1850,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
             initialMode: 'off',
             defaultFocus: () => videoContainer 
         }}>
+            <AmbientGlow host={() => containerRef} active={() => video?.state() === VideoState.Maximized && !isMinimized()} />
             <Show when={video?.state() === VideoState.Maximized && video?.desiredMode() === VideoMode.Standard}>
                 <SideBar alwaysMinimized={true} onNavigate={() => minimize()}></SideBar>
             </Show>
@@ -1821,7 +1908,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                     maximumHeight={minimumMaximumHeight().maximum}
                     heightChanged={(newHeight) => setCurrentPlayerHeight(newHeight)}
                     sticky={mode() === VideoMode.Theatre && theatrePinned() || isMinimized()}>
-                    <div style="height: 100%;" ref={videoContainer}>
+                    <div style="height: 100%;" class="g-player-slot" ref={videoContainer}>
                         <VideoPlayerView ref={setVideoPlayerContainerRef}
                             video={videoLoaded$()}
                             chapters={((!isMinimized()) ? videoChapters$() : undefined) ?? undefined}
@@ -1981,8 +2068,11 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                             }}
                             loaderUI={
                                 <>
-                                    <img src={ic_minimize} class={styles.minimize} alt="minimize" onClick={onMinimize} style={{ transform: isMinimized() ? "rotate(-180deg)" : undefined }} />
-                                    <img src={ic_close} class={styles.close} alt="close" onClick={onClose} />
+                                    {/* Glass build: the standard layout already has these in the bar above the player. */}
+                                    <Show when={video?.state() === VideoState.Minimized || video?.state() === VideoState.Fullscreen || mode() === VideoMode.Theatre}>
+                                        <img src={ic_minimize} class={styles.minimize} alt="minimize" onClick={onMinimize} style={{ transform: isMinimized() ? "rotate(-180deg)" : undefined }} />
+                                        <img src={ic_close} class={styles.close} alt="close" onClick={onClose} />
+                                    </Show>
                                 </>
                             }
                             fullscreen={video?.state() === VideoState.Fullscreen}
@@ -1991,8 +2081,11 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                                 setShowSettings(true);
                             }}
                         >
-                            <img src={ic_minimize} class={styles.minimize} alt="minimize" onClick={onMinimize} style={{ transform: isMinimized() ? "rotate(-180deg)" : undefined }} onDblClick={(e) => e.stopPropagation()} />
-                            <img src={ic_close} class={styles.close} alt="close" onClick={onClose} onDblClick={(e) => e.stopPropagation()} />
+                            {/* Glass build: the standard layout already has these in the bar above the player. */}
+                            <Show when={video?.state() === VideoState.Minimized || video?.state() === VideoState.Fullscreen || mode() === VideoMode.Theatre}>
+                                <img src={ic_minimize} class={styles.minimize} alt="minimize" onClick={onMinimize} style={{ transform: isMinimized() ? "rotate(-180deg)" : undefined }} onDblClick={(e) => e.stopPropagation()} />
+                                <img src={ic_close} class={styles.close} alt="close" onClick={onClose} onDblClick={(e) => e.stopPropagation()} />
+                            </Show>
                             <Show when={isMinimized()}>
                                 <DragArea class={styles.draggable} onDrag={handleDrag} onIsDraggingChanged={handleIsDraggingChanged} />
                                 <ResizeHandle class={styles.resizable} onResize={handleResizeHandleDrag} onIsResizingChanged={handleIsDraggingChanged} />
@@ -2016,94 +2109,65 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                         "max-width": `${maximumColumnWidth()}px`
                     }}>
                         <div class={styles.containerLeft} style={{ width: shouldHideSideBar() ? "100%" : undefined }}>
-                            <div class={styles.headerContainer}>
-                                <div class={styles.containerTitle}>
-                                    <div class={styles.title} ondragstart={(ev)=>preventDragDrop(ev)}>{name$()}</div>
-                                    <div class={styles.metadata}>{metadata$()}</div>
-                                </div>
-                                <div class={styles.buttonList}>
-                                    <div style="margin: 7px;;">
-                                        <RatingView rating={videoLoaded$()?.rating} />
+                            {/* Glass build: YouTube-style watch layout. Title, then one row with the channel and
+                                Subscribe on the left and the actions on the right; views and date move into the
+                                description box. Everything flows and wraps, nothing is placed at fixed offsets. */}
+                            <div class="g-watch-head">
+                                <h1 class="g-watch-title" ondragstart={(ev)=>preventDragDrop(ev)}>{name$()}</h1>
+                                <div class="g-watch-row">
+                                    <div class="g-watch-channel">
+                                        <Show when={isThumbnailValid$()}>
+                                            <img src={author$()?.thumbnail} class="g-watch-avatar" alt="author" onClick={onClickAuthor} referrerPolicy='no-referrer' />
+                                        </Show>
+                                        <div class="g-watch-author">
+                                            <div class="g-watch-author-name" onClick={onClickAuthor} use:focusable={{
+                                                onPress: onClickAuthor
+                                            }}>{author$()?.name}</div>
+                                            <Show when={(author$()?.subscribers ?? 0) > 0}>
+                                                <div class="g-watch-author-subs" onClick={onClickAuthor}>{toHumanNumber(author$()?.subscribers)} subscribers</div>
+                                            </Show>
+                                        </div>
+                                        <div class="g-watch-sub"><SubscribeButton author={author$()?.url} focusable={true} /></div>
                                     </div>
-                                    <Show when={(StateSync.devicesOnline$()?.length ?? 0) > 0}>
-                                        <PillButton icon={ic_sync} text="Send To Device" onClick={showSendToDeviceOverlay} focusableOpts={{
-                                            onPress: showSendToDeviceOverlay
+                                    <div class="g-watch-actions">
+                                        <div class="g-rating-pill">
+                                            <RatingView rating={videoLoaded$()?.rating} />
+                                        </div>
+                                        <PillButton icon={share} text="Share" onClick={() => { UIOverlay.overlayShare(shareUrl$()) }} focusableOpts={{
+                                            onPress: () => UIOverlay.overlayShare(shareUrl$())
                                         }} />
-                                    </Show>
-                                    <PillButton icon={share} text="Share" onClick={() => { UIOverlay.overlayShare(shareUrl$()) }} focusableOpts={{
-                                        onPress: () => UIOverlay.overlayShare(shareUrl$())
-                                    }} />
-                                    <Show when={!videoLoaded$.loading && !(videoLoaded$()?.isLive === true)}>
-                                        <PillButton icon={iconDownload} text="Download" onClick={() => { download() }} focusableOpts={{
-                                            onPress: download
+                                        <Show when={!videoLoaded$.loading && !(videoLoaded$()?.isLive === true)}>
+                                            <PillButton icon={iconDownload} text="Download" onClick={() => { download() }} focusableOpts={{
+                                                onPress: download
+                                            }} />
+                                        </Show>
+                                        <PillButton icon={add} text="Add to" onClick={() => { UIOverlay.overlayAddToPlaylist(videoLoaded$()!, ()=>{}) }} focusableOpts={{
+                                            onPress: () => UIOverlay.overlayAddToPlaylist(videoLoaded$()!, ()=>{})
                                         }} />
-                                    </Show>
-                                    <PillButton icon={add} text="Add to" onClick={() => { UIOverlay.overlayAddToPlaylist(videoLoaded$()!, ()=>{}) }} focusableOpts={{
-                                        onPress: () => UIOverlay.overlayAddToPlaylist(videoLoaded$()!, ()=>{})
-                                    }} />
+                                        <Show when={(StateSync.devicesOnline$()?.length ?? 0) > 0}>
+                                            <PillButton icon={ic_sync} text="Send To Device" onClick={showSendToDeviceOverlay} focusableOpts={{
+                                                onPress: showSendToDeviceOverlay
+                                            }} />
+                                        </Show>
+                                    </div>
                                 </div>
                             </div>
-                            <div class={styles.authorContainer}>
-                                <Show when={isThumbnailValid$()}>
-                                    <img src={author$()?.thumbnail} class={styles.author} alt="author" onClick={onClickAuthor} referrerPolicy='no-referrer' />
-                                </Show>
-                                <div class={styles.authorDescription} style={{
-                                    "margin-left": isThumbnailValid$() ? undefined : "40px"
-                                }}>
-                                    <div class={styles.authorName} onClick={onClickAuthor} use:focusable={{
-                                        onPress: onClickAuthor
-                                    }}>{author$()?.name}</div>
-                                    <div style="flex-grow:1;"></div>
-                                    <Show when={(author$()?.subscribers ?? 0) > 0}>
-                                        <div class={styles.authorMetadata} onClick={onClickAuthor}>{toHumanNumber(author$()?.subscribers)} subscribers</div>
-                                        <div style="flex-grow:1;"></div>
-                                    </Show>
-                                </div>
-
-                                <SubscribeButton author={author$()?.url} style={{"margin-top": "29px"}} focusable={true} />
-
-                                <div style="flex-grow: 1;">
-                                </div>
-
-                                <div class={styles.authorRightButtonsContainer}>
-                                    <Show when={false}>
-                                        <CustomButton
-                                            text="Support"
-                                            icon={donate}
-                                            background="linear-gradient(331deg, rgba(219, 139, 19, 0.04) 3.28%, rgba(251, 198, 119, 0.04) 91.95%);"
-                                            border="1px solid var(--Linear, #DB8B13)"
-                                            style={{
-                                                color: "#FBC677"
-                                            }} />
-                                        <CustomButton
-                                            text="Visit Store"
-                                            icon={store}
-                                            background="linear-gradient(331deg, rgba(219, 139, 19, 0.04) 3.28%, rgba(251, 198, 119, 0.04) 91.95%);"
-                                            border="1px solid var(--9-ae-151, #9AE151)"
-                                            style={{
-                                                color: "#9AE151"
-                                            }} />
-                                    </Show>
-                                </div>
-                            </div>
-                            <div class={styles.descriptionContainer} ref={descriptionContainerRef}>
-                                <div class={styles.description} style={{
-                                    "max-height": fullDescriptionVisible$() ? undefined : "200px"
+                            <div class={styles.descriptionContainer} classList={{ 'g-desc-short': !descriptionOverflows$() }} ref={descriptionContainerRef}>
+                                <div class="g-watch-meta">{metadata$()}</div>
+                                <div class={styles.description} ref={descriptionTextRef} style={{
+                                    "max-height": fullDescriptionVisible$() ? undefined : `${DESCRIPTION_COLLAPSED_HEIGHT}px`
                                 }} innerHTML={description()} onClick={(ev) => handleContainerClick(ev)} ondragstart={(ev)=>preventDragDrop(ev)} />
+                                <Show when={descriptionOverflows$()}>
                                 <div class={styles.showMoreShowLessFade} style={{
                                     "display": fullDescriptionVisible$() ? "none" : "block"
                                 }}>
                                 </div>
-                                <div class={styles.showMoreShowLess} onClick={(ev) => handleDescriptionClick(ev)} use:focusable={{
-                                    onPress: () => {
-                                        setFullDescriptionVisible(!fullDescriptionVisible$());
-                                        if (!fullDescriptionVisible$()) {
-                                            descriptionContainerRef?.scrollIntoView();
-                                        }
-                                    }
+                                <div class={styles.showMoreShowLess} ref={descriptionToggleRef} onClick={(ev) => handleDescriptionClick(ev)} use:focusable={{
+                                    onPress: toggleDescription
                                 }}>
                                     Show {fullDescriptionVisible$() ? "less" : "more"}
                                 </div>
+                                </Show>
                             </div>
 
                             <Show when={shouldHideSideBar() && shouldShowQueue()}>

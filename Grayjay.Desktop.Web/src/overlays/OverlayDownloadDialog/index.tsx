@@ -10,6 +10,8 @@ import ButtonFlex from '../../components/buttons/ButtonFlex';
 import Button from '../../components/buttons/Button';
 import { DownloadBackend } from '../../backend/DownloadBackend';
 import Loader from '../../components/basics/loaders/Loader';
+import { videoCodecName } from '../../glass/videoCodec';
+import { friendlyAudioName, audioQualityScore } from '../../glass/audioQuality';
 import { focusScope } from '../../focusScope'; void focusScope;
 import { focusable } from '../../focusable'; void focusable;
 import CenteredLoader from '../../components/basics/loaders/CenteredLoader';
@@ -20,6 +22,10 @@ export interface OverlayDownloadDialogProps {
 };
 interface SourceItem {
   name: string,
+  codec?: string,
+  quality?: string,
+  parts?: string[],
+  score?: number,
   meta?: string,
   subSources?: SourceItem[],
   original?: boolean | undefined;
@@ -51,6 +57,8 @@ const OverlayDownloadDialog: Component<OverlayDownloadDialogProps> = (props: Ove
       language: x.language,
       original: x.original,
       meta: resolutionOrUnknown(x.width, x.height),
+      codec: videoCodecName(x),
+      quality: ((x.name ?? '').match(/\d{3,4}p\d*/)?.[0]) ?? (x.height ? x.height + 'p' : undefined),
       subSources: (x.type == "HLSSource" && sources$()?.manifestSources[index])
         ? sources$()?.manifestSources[index].map((z: any)=>({name: z.name, meta: `${resolutionOrUnknown(z.width, z.height)}`})) : []
     })) : ((sources$()?.audioSources?.length ?? 0) == 0) ? [
@@ -67,7 +75,9 @@ const OverlayDownloadDialog: Component<OverlayDownloadDialogProps> = (props: Ove
       name: x.name,
       language: x.language,
       original: x.original,
-      meta: toHumanBitrate(x.bitrate)
+      meta: toHumanBitrate(x.bitrate),
+      parts: friendlyAudioName(x, sources$()!.audioSources).split(' · '),
+      score: audioQualityScore(x)
     })) ?? [] : ((sources$()?.videoSources?.length ?? 0) == 0 && (sources$()?.audioSources?.length ?? 0) > 0) ? [
       {name: "High Bitrate"},
       {name: "Low Bitrate"}
@@ -166,7 +176,7 @@ const OverlayDownloadDialog: Component<OverlayDownloadDialogProps> = (props: Ove
 
     const groupId = uuidv4();
     return (
-      <div class={styles.container} use:focusScope={{
+      <div class={styles.container + " g-dl"} use:focusScope={{
         initialMode: 'trap'
       }} onClick={(ev) => ev.stopPropagation()} onMouseDown={(ev) => ev.stopPropagation()}> 
         <div class={styles.dialogHeader}>
@@ -186,7 +196,7 @@ const OverlayDownloadDialog: Component<OverlayDownloadDialogProps> = (props: Ove
           </div>
         </Show>
         <Show when={sources$()}>
-          <div>
+          <div class="g-dl-cols">
             <Show when={availableLanguages$() && availableLanguages$().length > 2}>
               <div>
                 <div class={styles.menuItem}
@@ -235,10 +245,11 @@ const OverlayDownloadDialog: Component<OverlayDownloadDialogProps> = (props: Ove
                   }}>
                     <div class={styles.imgContainer}><img src={iconCheck} /></div>
                       <div class={styles.name}>
-                        {video$().name}
+                        <span class="g-dl-q">{video$().quality ?? video$().name}</span>
+                        <Show when={video$().codec}><span class="g-dl-chip">{video$().codec}</span></Show>
                       </div>
                       <div class={styles.meta}>
-                        {video$().meta}
+                        {video$().meta}<Show when={video$().quality}><span class="g-dl-src"> · {video$().name}</span></Show>
                       </div>
                     </div>
                   </Show>
@@ -273,7 +284,7 @@ const OverlayDownloadDialog: Component<OverlayDownloadDialogProps> = (props: Ove
                   Audio
                 </div>
                 <div>
-                  <Index each={audioSources$()}>{(audio$, i) =>
+                  <For each={audioSources$().map((a, idx) => ({ a, idx })).sort((x, y) => ((y.a as any).score ?? 0) - ((x.a as any).score ?? 0))}>{(row) => { const audio$ = () => row.a; const i = row.idx; return (
                     <Show when={(!audio$().language || selectedLanguage$() == undefined || selectedLanguage$() == audio$().language)}>
                       <div class={styles.source} classList={{[styles.enabled]: i == selectedAudio$()}} onClick={()=>setSelectedAudio(i)} use:focusable={{
                         onPress: () => setSelectedAudio(i),
@@ -281,14 +292,18 @@ const OverlayDownloadDialog: Component<OverlayDownloadDialogProps> = (props: Ove
                       }}>
                         <div class={styles.imgContainer}><img src={iconCheck} /></div>
                         <div class={styles.name}>
-                          {audio$().name}
+                          <Show when={(audio$() as any).parts} fallback={audio$().name}>
+                            <For each={(audio$() as any).parts as string[]}>{(p, k) =>
+                              <span classList={{ 'g-dl-q': p !== '★ Best' && k() === ((audio$() as any).parts[0] === '★ Best' ? 1 : 0), 'g-dl-best': p === '★ Best', 'g-dl-chip': p !== '★ Best' && k() > ((audio$() as any).parts[0] === '★ Best' ? 1 : 0) }}>{p}</span>
+                            }</For>
+                          </Show>
                         </div>
                         <div class={styles.meta}>
-                          {audio$()?.meta}
+                          <Show when={(audio$() as any).parts} fallback={audio$()?.meta}><span class="g-dl-src">{audio$().name}</span></Show>
                         </div>
                       </div>
                     </Show>
-                  }</Index>
+                  ); }}</For>
                 </div>
               </div>
             </Show>

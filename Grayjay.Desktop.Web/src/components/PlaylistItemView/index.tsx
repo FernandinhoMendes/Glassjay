@@ -35,7 +35,7 @@ const PlaylistItemView: Component<PlaylistItemViewProps> = (props) => {
   const editable$ = createMemo(() => props.isEditable ?? true);
 
   return (
-    <div class={styles.container} onClick={() => {{
+    <div class={styles.container + " g-pl-row"} onClick={() => {{
       props.onPlay?.();
     }}} use:focusable={props.focusableOpts}>
       <Show when={props.onDragStart && editable$() && focus?.isControllerMode() !== true} fallback={<div style="width: 12px"></div>}>

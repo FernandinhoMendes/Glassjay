@@ -449,7 +449,7 @@ const DownloadsPage: Component = () => {
       {
         name: "Quality",
         resolve: (row:any)=> [
-            ((row.videoSources?.length ?? 0) > 0) ? (row.videoSources[0].width + "x" + row.videoSources[0].height) : null,
+            ((row.videoSources?.length ?? 0) > 0) ? (row.videoSources[0].height + "p") : null,
             ((row.audioSources?.length ?? 0) > 0) ? (toHumanBitrate(row.audioSources[0].bitrate)) : null
           ].filter(x=>x).join(" • "),
         style: {
@@ -555,7 +555,7 @@ const DownloadsPage: Component = () => {
   const video = useVideo();
   let scrollContainerRef: HTMLDivElement | undefined;
   return (
-    <LoaderContainer isLoading={isLoading$()} loadingText={"Loading Downloads"} loadingSubText={params.url} background='#141414'>
+    <LoaderContainer isLoading={isLoading$()} loadingText={"Loading Downloads"} loadingSubText={params.url}>
       <ScrollContainer ref={scrollContainerRef}>
         <Show when={storageInfo$()}>
         <div class={styles.storageContainer}>
