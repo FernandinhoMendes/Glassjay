@@ -2671,3 +2671,18 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
 :root[data-glass-nav="pill"] .root-content [class*="_scrollWrapper_"] > [class*="_containerScroll_"]::after {
   content: ""; display: block; height: 104px; flex-shrink: 0;
 }
+
+/* Downloads storage panel, compact: size, path and counts share one flexible row (wraps only on
+   narrow windows), tighter padding; saves ~120px so a row of videos fits above the pill. */
+[class*="_storageContainer_"] { padding: 16px 22px !important; margin: 16px 24px 4px !important; }
+[class*="_storageContainer_"] [class*="_sizeLine_"] {
+  display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px 12px; width: 100% !important; white-space: nowrap;
+}
+[class*="_storageContainer_"] [class*="_sizeLine_"] > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+[class*="_storageContainer_"] [class*="_storagePath_"] {
+  margin: 0 0 0 8px !important; flex: 1 1 160px; min-width: 0; max-width: none !important; overflow: hidden; text-overflow: ellipsis;
+}
+[class*="_storageContainer_"] [class*="_sizeLine_"] [class*="_right_"] {
+  position: static !important; display: flex; gap: 16px; margin-left: auto !important;
+}
+[class*="_storageContainer_"] [class*="_storageIndicator_"] { margin-top: 12px !important; }
