@@ -18,7 +18,7 @@ const SideBarCreator: Component<SideBarCreatorProps> = (props) => {
   };
 
   return (
-    <div onClick={handleClick} class={styles.sideBarButton} classList={{[styles.selected]: props.selected, [styles.collapsed]: props.collapsed}}>
+    <div onClick={handleClick} class={styles.sideBarButton + " g-sb-creator"} classList={{[styles.selected]: props.selected, [styles.collapsed]: props.collapsed}}>
       <Show when={props.icon}>
         <img src={props.icon} class={styles.icon} alt="logo" />
       </Show>
