@@ -779,26 +779,63 @@ namespace Grayjay.Desktop
 
                                 Logger.i(nameof(Program), (hasUpdates) ? "New updates found" : "No new updates");
 
-                                // Glass build (personal modified copy): only tell the user about a new
-                                // official version. Installing it would replace this build, so never offer that.
+                                // Glass build (personal modified copy): never install the official build
+                                // (it would replace this one). Instead, when the glass updater is set up
+                                // (GlassUpdater.json next to the app), "Update" rebuilds the new official
+                                // version with the glass changes on top and installs that.
                                 if (hasUpdates)
                                 {
                                     var glassChangelog = Updater.GetTargetChangelog();
+                                    string? glassScript = null;
+                                    try
+                                    {
+                                        var cfgPath = Path.Combine(AppContext.BaseDirectory, "GlassUpdater.json");
+                                        if (File.Exists(cfgPath))
+                                        {
+                                            using var cfg = System.Text.Json.JsonDocument.Parse(File.ReadAllText(cfgPath));
+                                            var s = cfg.RootElement.GetProperty("script").GetString();
+                                            if (!string.IsNullOrEmpty(s) && File.Exists(s))
+                                                glassScript = s;
+                                        }
+                                    }
+                                    catch (Exception ex) { Logger.e(nameof(Program), "Glass updater config unreadable", ex); }
+
+                                    var glassActions = new List<StateUI.DialogAction>()
+                                    {
+                                        new StateUI.DialogAction("Don't remind me", () =>
+                                        {
+                                            GrayjaySettings.Instance.Notifications.AppUpdates = false;
+                                            GrayjaySettings.Instance.Save();
+                                        }, StateUI.ActionStyle.Accent)
+                                    };
+                                    if (glassScript != null)
+                                    {
+                                        glassActions.Add(new StateUI.DialogAction("Later", () => { }, StateUI.ActionStyle.None));
+                                        glassActions.Add(new StateUI.DialogAction("Update", () =>
+                                        {
+                                            string installDir = AppContext.BaseDirectory.TrimEnd('\\', '/');
+                                            string args = $"-NoProfile -ExecutionPolicy Bypass -File \"{glassScript}\" -InstallDir \"{installDir}\" -WaitPid {Environment.ProcessId}";
+                                            if (glassChangelog != null)
+                                                args += $" -Version {glassChangelog.Version}";
+                                            Process.Start(new ProcessStartInfo("powershell.exe", args) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(glassScript) });
+                                            window?.CloseAsync();
+                                            server?.StopServer();
+                                            cef.Dispose();
+                                            Environment.Exit(0);
+                                        }, StateUI.ActionStyle.Primary));
+                                    }
+                                    else
+                                        glassActions.Add(new StateUI.DialogAction("OK", () => { }, StateUI.ActionStyle.Primary));
+
                                     Thread.Sleep(1500);
                                     StateUI.Dialog(new StateUI.DialogDescriptor()
                                     {
                                         Text = $"Grayjay {(glassChangelog != null ? $"v{glassChangelog.Version} " : "")}is out",
-                                        TextDetails = "Your glass build doesn't update itself, so nothing has been changed.\nWhen you want the new version, rebuild the glass build on top of it. Here's what's new:",
+                                        TextDetails = glassScript != null
+                                            ? "Update rebuilds the new version with all your glass changes on top. It takes a few minutes; Grayjay closes and reopens by itself. If the new version clashes with the glass changes, nothing is changed. Here's what's new:"
+                                            : "Your glass build doesn't update itself, so nothing has been changed.\nWhen you want the new version, rebuild the glass build on top of it. Here's what's new:",
                                         Code = glassChangelog?.Text,
-                                        Actions = new List<StateUI.DialogAction>()
-                                        {
-                                            new StateUI.DialogAction("Don't remind me", () =>
-                                            {
-                                                GrayjaySettings.Instance.Notifications.AppUpdates = false;
-                                                GrayjaySettings.Instance.Save();
-                                            }, StateUI.ActionStyle.Accent),
-                                            new StateUI.DialogAction("OK", () => { }, StateUI.ActionStyle.Primary)
-                                        }
+                                        Actions = glassActions
                                     });
                                     StateUI.Toast($"Grayjay {(glassChangelog != null ? $"v{glassChangelog.Version} " : "")}is available");
                                     return;
