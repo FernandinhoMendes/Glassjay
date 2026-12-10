@@ -2503,3 +2503,10 @@ div[class*="_loader_"]:not([style*="--size"]) { border-color: var(--g-accent) tr
   filter: brightness(0) opacity(.72) !important;
 }
 :root[data-glass-theme="light"] [class*="_containerInputText_"] input::placeholder { color: var(--g-text-dim) !important; }
+
+/* Light mode: the scroll-to-top button was Grayjay's dark circle with a (now dark) arrow. */
+:root[data-glass-theme="light"] [class*="_scrollButton_"] > * {
+  background: rgba(255, 255, 255, .85) !important; border: 1px solid rgba(0, 0, 0, .08) !important;
+  box-shadow: 0 4px 14px rgba(30, 40, 70, .14);
+}
+:root[data-glass-theme="light"] [class*="_scrollButton_"] > *:hover { background: #fff !important; }
