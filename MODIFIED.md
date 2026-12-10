@@ -46,3 +46,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Keep-sidebar spacing fix: the docked sidebar keeps the normal 12px inset (Grayjay's collapsed sidebar used auto margins, which pushed it inwards), it starts collapsed/open like the main sidebar (SideBar followMain), and the video area gets 12px gaps with a rounded player (.g-video-docked).
 - Docked theatre alignment: title, channel row, description and recommendations line up with the player's edges (--g-watch-gutter 0 in .g-video-docked.g-video-theatre).
 - Collapsed tab rail: room grows with the number of tabs (up to 4 before scrolling) and the thin strip has no scrollbar.
+- Sidebar icon hover: the glow copy now lines up with the icon (its wrapper was stretched to the button height, so the copy sat ~4px lower and looked like a duplicate).
