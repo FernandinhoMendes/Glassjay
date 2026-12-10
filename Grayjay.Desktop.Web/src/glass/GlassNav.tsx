@@ -1,6 +1,6 @@
 // Floating glass pill navigation (bottom of the window). Shown when the
 // "Navigation" appearance setting is "Floating pill"; the sidebar hides then.
-import { Component, For, Show, createMemo, createSignal, onMount, onCleanup } from 'solid-js';
+import { Component, For, Show, createMemo, createSignal, createEffect, on, onMount, onCleanup } from 'solid-js';
 import { useLocation, useNavigate } from '@solidjs/router';
 import { glass } from './settings';
 import { useVideo, VideoState } from '../contexts/VideoProvider';
@@ -64,6 +64,37 @@ const GlassNav: Component = () => {
     onCleanup(() => { rcObs.disconnect(); ovObs?.disconnect(); });
   });
   const selected = (it: Item) => !!it.path && (it.match ?? [it.path]).includes(location.pathname);
+
+  // Gliding highlight: one glass capsule behind the items that slides to the current one.
+  let navRef: HTMLElement | undefined;
+  const [glider, setGlider] = createSignal<{ x: number; w: number; h: number; y: number } | undefined>();
+  const placeGlider = () => {
+    const on = navRef?.querySelector('.g-pill-item-on') as HTMLElement | null;
+    setGlider(on ? { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight } : undefined);
+  };
+  createEffect(on(() => [location.pathname, glass.nav, glass.layout], () => requestAnimationFrame(placeGlider)));
+  onMount(() => {
+    const ro = new ResizeObserver(() => placeGlider());
+    const attach = () => { if (navRef) ro.observe(navRef); };
+    attach();
+    const t = window.setInterval(() => { if (navRef) { attach(); window.clearInterval(t); } }, 300);
+    onCleanup(() => { ro.disconnect(); window.clearInterval(t); });
+  });
+
+  // Page change: the new page slides in from the side you moved towards along the nav
+  // (or rises in, for pages that aren't in it), with a short fade.
+  let prevIdx = -1;
+  createEffect(on(() => location.pathname, () => {
+    const idx = items().findIndex(selected);
+    const rc = document.querySelector('.root-content') as HTMLElement | null;
+    if (rc) {
+      const dir = idx >= 0 && prevIdx >= 0 && idx !== prevIdx ? (idx > prevIdx ? 'r' : 'l') : 'u';
+      rc.classList.remove('g-page-in-l', 'g-page-in-r', 'g-page-in-u');
+      void rc.offsetWidth;
+      rc.classList.add('g-page-in-' + dir);
+    }
+    if (idx >= 0) prevIdx = idx;
+  }, { defer: true }));
   const go = (it: Item) => {
     if (it.action) return it.action();
     if (!it.path) return;
@@ -74,7 +105,9 @@ const GlassNav: Component = () => {
 
   return (
     <Show when={glass.nav === 'pill' && video?.state() !== VideoState.Fullscreen}>
-      <nav class="g-pill" classList={{ "g-pill-away": overlayOpen() }} aria-label="Navigation">
+      <nav class="g-pill g-pill-glide" ref={navRef} classList={{ "g-pill-away": overlayOpen() }} aria-label="Navigation">
+        <span class="g-pill-glider" aria-hidden="true" classList={{ 'g-pill-glider-off': !glider() }}
+          style={glider() ? { transform: `translate(${glider()!.x}px, ${glider()!.y}px)`, width: `${glider()!.w}px`, height: `${glider()!.h}px` } : undefined} />
         <For each={items()}>{(it, i) => (
           // Keyboard / controller: the pill is the "sidebar" group (the sidebar itself is hidden in
           // this mode), so going left off a page's edge lands here, as it did on the sidebar.
