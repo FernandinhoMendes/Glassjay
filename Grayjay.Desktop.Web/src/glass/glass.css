@@ -2587,3 +2587,9 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
 /* Grayjay buttons put the label 16px from the top; with the glass fixed heights that sat it low.
    Centre the label (and icon) vertically and horizontally instead. */
 [class*="_container_"][style*="--btn-bg"] { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; }
+
+/* Light mode: off toggles had a white knob on a faint white track. Grey track, knob with a shadow. */
+:root[data-glass-theme="light"] [class*="_toggle_"]:not([class*="_enabled_"]) {
+  background-color: rgba(16, 19, 26, .16) !important; box-shadow: inset 0 1px 2px rgba(0,0,0,.08);
+}
+:root[data-glass-theme="light"] [class*="_toggle_"] > [class*="_thumb_"] { box-shadow: 0 1px 3px rgba(0,0,0,.25), 0 0 0 .5px rgba(0,0,0,.06); }
