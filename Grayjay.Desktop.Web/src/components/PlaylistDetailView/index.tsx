@@ -1,3 +1,5 @@
+import { openInTab } from '../../glass/tabs';
+import iconNewTab from '../../glass/icon_new_tab.svg';
 import { type Component, createMemo, createSignal, batch, Show } from 'solid-js';
 import LoaderContainer from '../basics/loaders/LoaderContainer';
 import NavigationBar from '../topbars/NavigationBar';
@@ -68,6 +70,7 @@ const PlaylistDetailView: Component<PlaylistDetailViewProps> = (props) => {
     return {
       title: "",
       items: [
+        new MenuItemButton("Open in new tab", iconNewTab, undefined, () => openInTab(content)),
         new MenuItemButton("Add to queue", iconQueue, undefined, () => props.onAddToQueue(content)),
         new MenuItemButton("Add to playlist", iconAddToPlaylist, undefined, async () => {
           await UIOverlay.overlayAddToPlaylist(content, () => props.refetch?.());

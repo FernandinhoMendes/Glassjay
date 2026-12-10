@@ -11,6 +11,7 @@ import StateGlobal from '../../../state/StateGlobal';
 import { IPlatformVideo } from '../../../backend/models/content/IPlatformVideo';
 import AnimatedImage from '../../basics/AnimatedImage';
 import { FocusableOptions } from '../../../nav';
+import { openInTab } from '../../../glass/tabs';
 import { focusable } from '../../../focusable';import { useFocus } from '../../../FocusProvider';
  void focusable;
 
@@ -53,6 +54,8 @@ const VideoThumbnailView: Component<VideoProps> = (props) => {
 
   function startDrag(ev: any){
     ev.dataTransfer?.setData("text/uri-list", props.video?.url ?? ""); 
+    // Lets the sidebar tabs list take the video when it is dropped there.
+    try { ev.dataTransfer?.setData("application/x-glass-video", JSON.stringify(props.video ?? null)); } catch {}
     console.log(props.video?.url)
   }
 
@@ -67,7 +70,9 @@ const VideoThumbnailView: Component<VideoProps> = (props) => {
 
   const showAuthorThumbnail$ = createMemo(() => props.video?.author?.thumbnail && props.video?.author.thumbnail.length);
   return (
-    <div class={styles.container} style={props.style} use:focusable={props.focusableOpts}>
+    <div class={styles.container} style={props.style} use:focusable={props.focusableOpts}
+      onMouseDown={(e) => { if (e.button === 1) e.preventDefault(); }}
+      onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); openInTab(props.video); } }}>
         <div class={styles.videoThumbnail} 
           style={{... props.imageStyle}} 
           draggable={true}

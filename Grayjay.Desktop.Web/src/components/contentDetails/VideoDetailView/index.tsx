@@ -78,6 +78,7 @@ import { IPlatformVideo } from "../../../backend/models/content/IPlatformVideo";
 import HorizontalScrollContainer from "../../containers/HorizontalScrollContainer";
 import HorizontalFlexibleArrayList from "../../containers/HorizontalFlexibleArrayList";
 import SideBar from "../../menus/SideBar";
+import FullscreenTabs from "../../../glass/FullscreenTabs";
 import LiveChatWindow from "../../LiveChatWindow";
 import { focusScope } from '../../../focusScope'; void focusScope;
 import { focusable } from '../../../focusable'; void focusable;
@@ -2085,6 +2086,10 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                             <Show when={video?.state() === VideoState.Minimized || video?.state() === VideoState.Fullscreen || mode() === VideoMode.Theatre}>
                                 <img src={ic_minimize} class={styles.minimize} alt="minimize" onClick={onMinimize} style={{ transform: isMinimized() ? "rotate(-180deg)" : undefined }} onDblClick={(e) => e.stopPropagation()} />
                                 <img src={ic_close} class={styles.close} alt="close" onClick={onClose} onDblClick={(e) => e.stopPropagation()} />
+                            </Show>
+                            {/* Glass tabs: inside the player, because only the player is drawn in fullscreen. */}
+                            <Show when={video?.state() === VideoState.Fullscreen}>
+                                <FullscreenTabs />
                             </Show>
                             <Show when={isMinimized()}>
                                 <DragArea class={styles.draggable} onDrag={handleDrag} onIsDraggingChanged={handleIsDraggingChanged} />

@@ -1,0 +1,112 @@
+// Browser-style vertical tabs for the sidebar (see tabs.ts). Click plays a tab, the x or a
+// middle-click closes it, drag reorders; videos dragged in from the grid become tabs.
+import { Component, For, Show, createSignal, createEffect, on, onCleanup } from 'solid-js';
+import { tabs, tabUrl, closeTab, moveTab, openInTab, lastAdded } from './tabs';
+import { useVideo, VideoState } from '../contexts/VideoProvider';
+import { IPlatformVideo } from '../backend/models/content/IPlatformVideo';
+
+const TAB_TYPE = 'application/x-glass-tab';
+const VIDEO_TYPE = 'application/x-glass-video';
+
+function thumbOf(v: IPlatformVideo): string | undefined {
+  const s = v?.thumbnails?.sources;
+  if (!s?.length) return undefined;
+  // Smallest source that is still sharp at tab size.
+  const ok = s.find((x: any) => (x?.quality ?? 0) >= 240) ?? s[s.length - 1];
+  return ok?.url?.replace('u0026', '&');
+}
+
+const SideBarTabs: Component<{ compact?: boolean }> = (props) => {
+  const video = useVideo();
+  const [dropAt, setDropAt] = createSignal<number | undefined>();
+  const [flash, setFlash] = createSignal<string | undefined>();
+  let flashTimer: number | undefined;
+  let listRef: HTMLDivElement | undefined;
+
+  createEffect(on(lastAdded, (a) => {
+    if (!a) return;
+    setFlash(a.url);
+    window.clearTimeout(flashTimer);
+    flashTimer = window.setTimeout(() => setFlash(undefined), 1200);
+    // Bring the new or existing tab into view.
+    queueMicrotask(() => listRef?.querySelector(`[data-tab-url="${CSS.escape(a.url)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  }, { defer: true }));
+  onCleanup(() => window.clearTimeout(flashTimer));
+
+  const activeUrl = () => (video?.state() !== VideoState.Closed ? tabUrl(video?.video()) : undefined);
+
+  const indexFromEvent = (e: DragEvent, i: number) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    return e.clientY < r.top + r.height / 2 ? i : i + 1;
+  };
+  const accepts = (e: DragEvent) => !!e.dataTransfer && [TAB_TYPE, VIDEO_TYPE].some(t => e.dataTransfer!.types.includes(t));
+
+  const onDrop = (e: DragEvent, at: number) => {
+    e.preventDefault();
+    setDropAt(undefined);
+    const dt = e.dataTransfer; if (!dt) return;
+    const from = dt.getData(TAB_TYPE);
+    if (from !== '') { moveTab(parseInt(from), at); return; }
+    const raw = dt.getData(VIDEO_TYPE);
+    if (raw) {
+      try {
+        const v = JSON.parse(raw) as IPlatformVideo;
+        const before = tabs().length;
+        openInTab(v);
+        const idx = tabs().findIndex(t => tabUrl(t) === tabUrl(v));
+        if (tabs().length > before && idx >= 0) moveTab(idx, at);
+      } catch { }
+    }
+  };
+
+  return (
+    <div class="g-tabs" classList={{ 'g-tabs-compact': !!props.compact }} ref={listRef}
+      onDragOver={(e) => { if (accepts(e)) { e.preventDefault(); if (!tabs().length) setDropAt(0); } }}
+      onDragLeave={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) setDropAt(undefined); }}
+      onDrop={(e) => onDrop(e, tabs().length)}>
+      <Show when={tabs().length} fallback={
+        <Show when={!props.compact}>
+          <div class="g-tabs-empty" classList={{ 'g-tabs-drop': dropAt() !== undefined }}>
+            No tabs yet. Middle-click a video, drag one here, or use ⋯ → Open in new tab.
+          </div>
+        </Show>
+      }>
+        <For each={tabs()}>
+          {(t, i) => (
+            <div class="g-tab" data-tab-url={tabUrl(t)} title={(t.name ?? '') + (t.author?.name ? '\n' + t.author.name : '')}
+              classList={{
+                'g-tab-active': activeUrl() === tabUrl(t),
+                'g-tab-flash': flash() === tabUrl(t),
+                'g-tab-drop-before': dropAt() === i(),
+                'g-tab-drop-after': dropAt() === tabs().length && i() === tabs().length - 1,
+              }}
+              draggable={true}
+              onDragStart={(e) => { e.dataTransfer?.setData(TAB_TYPE, String(i())); e.dataTransfer!.effectAllowed = 'move'; }}
+              onDragOver={(e) => { if (accepts(e)) { e.preventDefault(); e.stopPropagation(); setDropAt(indexFromEvent(e, i())); } }}
+              onDrop={(e) => { e.stopPropagation(); onDrop(e, indexFromEvent(e, i())); }}
+              onDragEnd={() => setDropAt(undefined)}
+              onClick={() => video?.actions.openVideo(t, undefined, video?.state() === VideoState.Fullscreen ? VideoState.Fullscreen : undefined)}
+              onMouseDown={(e) => { if (e.button === 1) e.preventDefault(); }}
+              onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); closeTab(tabUrl(t)); } }}>
+              <div class="g-tab-thumb">
+                <Show when={thumbOf(t)}><img src={thumbOf(t)} referrerPolicy="no-referrer" alt="" draggable={false} /></Show>
+              </div>
+              <Show when={!props.compact}>
+                <div class="g-tab-text">
+                  <div class="g-tab-title">{t.name}</div>
+                  <div class="g-tab-sub">{t.author?.name}</div>
+                </div>
+                <div class="g-tab-close" role="button" title="Close tab"
+                  onClick={(e) => { e.stopPropagation(); closeTab(tabUrl(t)); }}>
+                  <svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+                </div>
+              </Show>
+            </div>
+          )}
+        </For>
+      </Show>
+    </div>
+  );
+};
+
+export default SideBarTabs;

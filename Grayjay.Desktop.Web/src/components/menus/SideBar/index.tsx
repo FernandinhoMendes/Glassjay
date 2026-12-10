@@ -40,6 +40,8 @@ import { Direction, FocusableOptions } from '../../../nav';
 import { focusScope } from '../../../focusScope'; void focusScope;
 import { focusable } from "../../../focusable"; void focusable;
 import { useFocus } from '../../../FocusProvider';
+import SideBarTabs from '../../../glass/SideBarTabs';
+import { tabs, lastAdded } from '../../../glass/tabs';
 
 export interface SideBarProps {
   alwaysMinimized?: boolean;
@@ -108,6 +110,11 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
 
   const [expand$, setExpand] = createSignal(true);
   const [expandType$, setExpandType] = createSignal("subs");
+  // Glass: the section under the buttons shows either the tabs or the subscriptions.
+  const [section$, setSectionSignal] = createSignal<'tabs' | 'subs'>(localStorage.getItem('glassSidebarSection') === 'subs' ? 'subs' : 'tabs');
+  const setSection = (s: 'tabs' | 'subs') => { setSectionSignal(s); try { localStorage.setItem('glassSidebarSection', s); } catch { } };
+  createEffect(on(lastAdded, (a) => { if (a) setSection('tabs'); }, { defer: true }));
+  createEffect(() => setExpandType(section$() === 'subs' ? 'subs' : 'none'));
 
   const [devClicked$, setDevClicked] = createSignal(0);
   const [moreOverlayVisible$, setMoreOverlayVisible] = createSignal(false);
@@ -225,7 +232,11 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
       const topButtonsRootHeight = (canToggleCollapse() ? (56 + 16 /* top margin */ + 4 /* bottom margin */ + 6 /* gap */) : 0) + (48 + 8 /* bottom margin */ + 6 /* gap */);
       const availableSidebarTopButtonsHeight = availableSideBarTopHeight - topButtonsRootHeight;
       const topButtonCount = topButtons$().length;
-      const topButtonsVisible = Math.min(Math.floor((availableSidebarTopButtonsHeight + 6 /* gap */) / (44 + 6 /* gap */)), topButtonCount);
+      // Glass tabs: keep room for the Tabs/Subscriptions section (or the thumbnail rail when
+      // collapsed); buttons that no longer fit go under "More" instead of hiding the tabs.
+      const controller = focus?.isControllerMode() === true;
+      const reserve = controller ? 0 : (collapsed() ? (tabs().length ? 120 : 0) : 190);
+      const topButtonsVisible = Math.max(1, Math.min(Math.floor((availableSidebarTopButtonsHeight - reserve + 6 /* gap */) / (44 + 6 /* gap */)), topButtonCount));
 
       if (useMoreButton) {
         const topButtonListHeight = topButtonsVisible * 44 + (topButtonsVisible - 1) * 6 /* gap */;
@@ -262,6 +273,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
   };
   createEffect(on(topButtons$, () => handleResize()));
   createEffect(on(bottomButtons$, () => handleResize()));
+  createEffect(on([collapsed, () => tabs().length > 0], () => handleResize(), { defer: true }));
 
   onMount(() => {
     window.addEventListener('resize', handleResize);
@@ -401,17 +413,24 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
             />
           </Show>
         </div>
-        <Show when={!isCollapsed() && subscriptions$()?.length && remainingSpace$() > 200 && focus?.isControllerMode() !== true} fallback={<div style="flex-grow:1"></div>}>
+        <Show when={!isCollapsed() && remainingSpace$() > 150 && focus?.isControllerMode() !== true} fallback={
+          <Show when={isCollapsed() && tabs().length && focus?.isControllerMode() !== true} fallback={<div style="flex-grow:1"></div>}>
+            <div class="g-tabs-rail"><SideBarTabs compact /></div>
+          </Show>
+        }>
           <div class={styles.buttonListFill}>
-            <div classList={{[styles.expandHeader]: true, [styles.expanded]: expand$()}} onClick={()=>setExpand(!expand$())}>
-                Subscriptions
-                <div class={styles.toggle}>
-                    <img src={iconChevronDown} />
-                </div>
+            <div class="g-sb-switch" role="tablist">
+              <div role="tab" classList={{ 'g-sb-switch-on': section$() === 'tabs' }} onClick={() => setSection('tabs')}>
+                Tabs<Show when={tabs().length}><span class="g-sb-count">{tabs().length}</span></Show>
+              </div>
+              <div role="tab" classList={{ 'g-sb-switch-on': section$() === 'subs' }} onClick={() => setSection('subs')}>Subscriptions</div>
             </div>
             <Show when={expand$()}>
               <div class={styles.expandItems}>
                 <Switch>
+                  <Match when={section$() === 'tabs'}>
+                    <SideBarTabs />
+                  </Match>
                   <Match when={expandType$() == "subs"}>
                     <ScrollContainer ref={scrollContainerRef}>
                       <FlexibleArrayList outerContainerRef={scrollContainerRef} 

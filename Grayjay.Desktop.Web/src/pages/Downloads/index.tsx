@@ -1,3 +1,5 @@
+import { openInTab } from '../../glass/tabs';
+import iconNewTab from '../../glass/icon_new_tab.svg';
 import { createResource, type Component, For, Show, createMemo, onCleanup, createSignal, Switch, Match, batch, createEffect } from 'solid-js';
 import { createResourceDefault, getBestThumbnail, getDummyVideo, getPlaylistThumbnail, proxyImage, toHumanBitrate, toHumanBytesSize } from '../../utility';
 import { PlatformBackend } from '../../backend/PlatformBackend';
@@ -272,6 +274,7 @@ const DownloadsPage: Component = () => {
           items: [
           
               ... (content?.contentType === ContentType.MEDIA ? [ 
+                  new MenuItemButton("Open in new tab", iconNewTab, undefined, ()=>{ openInTab(content as any as IPlatformVideo); }),
                   new MenuItemButton("Add to queue", iconQueue, undefined, ()=>{
                       video?.actions.addToQueue(content as any as IPlatformVideo);
                   }),

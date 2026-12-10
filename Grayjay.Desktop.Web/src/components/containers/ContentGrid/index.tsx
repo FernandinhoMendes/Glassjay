@@ -1,3 +1,5 @@
+import { openInTab } from '../../../glass/tabs';
+import iconNewTab from '../../../glass/icon_new_tab.svg';
 import { sidebarOpen } from '../../../glass/layoutState';
 import { glass } from '../../../glass/settings';
 import { Component, createSignal, createMemo, Show, Switch, Match, batch, createEffect, onCleanup, onMount, Accessor } from "solid-js";
@@ -105,6 +107,7 @@ const ContentGrid: Component<ContentGridProps> = (props) => {
                         if(author)
                             navigate("/web/channel?url=" + encodeURIComponent(author.url), { state: { author } });
                     }) ] : [],
+                    new MenuItemButton("Open in new tab", iconNewTab, undefined, ()=>{ openInTab(content as IPlatformVideo); }),
                     new MenuItemButton("Add to queue", iconQueue, undefined, ()=>{
                         video?.actions.addToQueue(content as IPlatformVideo);
                     }),
