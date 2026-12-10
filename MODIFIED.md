@@ -47,3 +47,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Docked theatre alignment: title, channel row, description and recommendations line up with the player's edges (--g-watch-gutter 0 in .g-video-docked.g-video-theatre).
 - Collapsed tab rail: room grows with the number of tabs (up to 4 before scrolling) and the thin strip has no scrollbar.
 - Sidebar icon hover: the glow copy now lines up with the icon (its wrapper was stretched to the button height, so the copy sat ~4px lower and looked like a duplicate).
+- Floating pill: tabs show as a row of chips in the top bar, right of the search (SideBarTabs row mode in NavigationBar; wheel scrolls sideways, drag to reorder or drop a video in; search keeps at least 260px).

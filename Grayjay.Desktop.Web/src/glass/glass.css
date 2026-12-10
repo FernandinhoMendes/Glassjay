@@ -2467,3 +2467,32 @@ div[class*="_loader_"]:not([style*="--size"]) { border-color: var(--g-accent) tr
    full sidebar, so the blurred copy (centred in it) sat ~4px below the icon and read as a double. */
 .g-sb-icon-wrap { align-self: flex-start; }
 [class*="_sidebar_"][class*="_collapsed_"]:not([class*="_autoExpanded_"]) .g-sb-icon-wrap { align-self: center; }
+
+/* Floating pill: tabs as a row of chips in the top bar, to the right of the search. */
+.g-topbar-tabs { flex: 1 1 0; min-width: 0; margin-left: 16px; display: flex; align-items: center; height: 56px; }
+.g-tabs.g-tabs-row {
+  flex-direction: row; align-items: center; gap: 8px; height: 100%; padding: 0 2px;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+          mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+.g-tabs.g-tabs-row::-webkit-scrollbar { display: none; }
+.g-tabs-row .g-tab {
+  width: 210px; height: 48px; gap: 8px; padding: 5px 6px 5px 5px; border-radius: 999px;
+  background: rgba(var(--g-base), var(--g-fill-alpha)); border: 1px solid var(--g-outline-color);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+}
+.g-tabs-row .g-tab-thumb { width: 64px; height: 36px; border-radius: 999px; }
+.g-tabs-row .g-tab-text { min-width: 0; flex: 1; }
+.g-tabs-row .g-tab-sub { display: none; }
+.g-tabs-row .g-tab-title { font-size: 12.5px; line-height: 1.25; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.g-tabs-row .g-tab-empty, .g-tabs-row .g-tabs-empty { margin: 0; padding: 0 16px; height: 40px; display: flex; align-items: center; border-radius: 999px; white-space: nowrap; font-size: 12.5px; }
+/* Drop markers turn vertical in a row. */
+.g-tabs-row .g-tab.g-tab-drop-before::before, .g-tabs-row .g-tab.g-tab-drop-after::after { top: 8px; bottom: 8px; width: 3px; height: auto; left: auto; right: auto; }
+.g-tabs-row .g-tab.g-tab-drop-before::before { left: -6px; }
+.g-tabs-row .g-tab.g-tab-drop-after::after { right: -6px; }
+.g-tabs-row .g-tab:hover { background: rgba(var(--g-base), calc(var(--g-fill-alpha) + .12)); }
+.g-tabs-row .g-tab.g-tab-active {
+  background: linear-gradient(180deg, rgba(var(--g-accent-rgb), .32), rgba(var(--g-accent-rgb), .18));
+  border-color: rgba(var(--g-accent-rgb), .45);
+}

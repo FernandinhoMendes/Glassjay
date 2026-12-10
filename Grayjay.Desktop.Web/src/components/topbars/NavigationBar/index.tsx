@@ -14,6 +14,7 @@ import IconButton from '../../buttons/IconButton';
 import iconBuy from '../../../assets/icons/ic_buy.svg';
 import StateGlobal from '../../../state/StateGlobal';
 import { glass } from '../../../glass/settings';
+import SideBarTabs from '../../../glass/SideBarTabs';
  void focusable;
 
 interface NavigationBarProps {
@@ -47,7 +48,7 @@ const NavigationBar: Component<NavigationBarProps> = (props) => {
           onClick={() => navigate(-1)}
         />      
       </Show>
-      <SearchBar id="main-search" style={{ "flex-grow": 1, "max-width": "700px" }} initialText={props.initialText} inputStyle={{ "margin-left": !canGoBack$() ? "0px" : "24px" }} overlayStyle={{ "margin-left": !canGoBack$() ? "0px" : "24px" }} defaultSearchType={props.defaultSearchType} suggestionsVisible={props.suggestionsVisible} focusableGroupOpts={{
+      <SearchBar id="main-search" style={glass.nav === 'pill' ? { flex: "1 1 360px", "min-width": "260px", "max-width": "700px" } : { "flex-grow": 1, "max-width": "700px" }} initialText={props.initialText} inputStyle={{ "margin-left": !canGoBack$() ? "0px" : "24px" }} overlayStyle={{ "margin-left": !canGoBack$() ? "0px" : "24px" }} defaultSearchType={props.defaultSearchType} suggestionsVisible={props.suggestionsVisible} focusableGroupOpts={{
         groupId: 'nav-bar',
         groupIndices: [0],
         groupType: 'horizontal',
@@ -57,7 +58,10 @@ const NavigationBar: Component<NavigationBarProps> = (props) => {
         {props.children}
       </Show>
 
-      <div style={{"flex-grow": 1}}></div>
+      {/* Glass build: with the floating pill there is no sidebar, so the tabs sit in the top bar. */}
+      <Show when={glass.nav === 'pill' && focus?.isControllerMode() !== true} fallback={<div style={{"flex-grow": 1}}></div>}>
+        <div class="g-topbar-tabs"><SideBarTabs row /></div>
+      </Show>
       <Show when={props.childrenAfter}>
         {props.childrenAfter}
       </Show>

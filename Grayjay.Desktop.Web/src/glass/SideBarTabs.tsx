@@ -16,7 +16,7 @@ function thumbOf(v: IPlatformVideo): string | undefined {
   return ok?.url?.replace('u0026', '&');
 }
 
-const SideBarTabs: Component<{ compact?: boolean }> = (props) => {
+const SideBarTabs: Component<{ compact?: boolean; row?: boolean }> = (props) => {
   const video = useVideo();
   const [dropAt, setDropAt] = createSignal<number | undefined>();
   const [flash, setFlash] = createSignal<string | undefined>();
@@ -29,7 +29,7 @@ const SideBarTabs: Component<{ compact?: boolean }> = (props) => {
     window.clearTimeout(flashTimer);
     flashTimer = window.setTimeout(() => setFlash(undefined), 1200);
     // Bring the new or existing tab into view.
-    queueMicrotask(() => listRef?.querySelector(`[data-tab-url="${CSS.escape(a.url)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    queueMicrotask(() => listRef?.querySelector(`[data-tab-url="${CSS.escape(a.url)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }));
   }, { defer: true }));
   onCleanup(() => window.clearTimeout(flashTimer));
 
@@ -37,6 +37,7 @@ const SideBarTabs: Component<{ compact?: boolean }> = (props) => {
 
   const indexFromEvent = (e: DragEvent, i: number) => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    if (props.row) return e.clientX < r.left + r.width / 2 ? i : i + 1;
     return e.clientY < r.top + r.height / 2 ? i : i + 1;
   };
   const accepts = (e: DragEvent) => !!e.dataTransfer && [TAB_TYPE, VIDEO_TYPE].some(t => e.dataTransfer!.types.includes(t));
@@ -60,14 +61,15 @@ const SideBarTabs: Component<{ compact?: boolean }> = (props) => {
   };
 
   return (
-    <div class="g-tabs" classList={{ 'g-tabs-compact': !!props.compact }} ref={listRef}
+    <div class="g-tabs" classList={{ 'g-tabs-compact': !!props.compact, 'g-tabs-row': !!props.row }} ref={listRef}
+      onWheel={(e) => { if (props.row && listRef && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { listRef.scrollLeft += e.deltaY; e.preventDefault(); } }}
       onDragOver={(e) => { if (accepts(e)) { e.preventDefault(); if (!tabs().length) setDropAt(0); } }}
       onDragLeave={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) setDropAt(undefined); }}
       onDrop={(e) => onDrop(e, tabs().length)}>
       <Show when={tabs().length} fallback={
         <Show when={!props.compact}>
           <div class="g-tabs-empty" classList={{ 'g-tabs-drop': dropAt() !== undefined }}>
-            No tabs yet. Middle-click a video, drag one here, or use ⋯ → Open in new tab.
+            {props.row ? 'Tabs: middle-click a video or drag one here' : 'No tabs yet. Middle-click a video, drag one here, or use ⋯ → Open in new tab.'}
           </div>
         </Show>
       }>
