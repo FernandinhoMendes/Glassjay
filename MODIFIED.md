@@ -64,3 +64,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Source page: 10px room above the first button so the TV focus glow isn't clipped.
 - FocusProvider.isEditable: non-text inputs (range, checkbox, ...) aren't editable, so WASD keeps navigating after focusing the Glass clarity slider.
 - Controller/keyboard button hints (.g-ctrl-hints): glass bar, lifted above the floating pill.
+- Floating pill reachable by keyboard/controller: its buttons form the 'sidebar' focus group (the sidebar is hidden in pill mode), horizontal, remembers last; left off a page's edge enters it, up returns to the page.

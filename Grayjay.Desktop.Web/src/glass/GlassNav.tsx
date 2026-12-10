@@ -75,8 +75,20 @@ const GlassNav: Component = () => {
   return (
     <Show when={glass.nav === 'pill' && video?.state() !== VideoState.Fullscreen}>
       <nav class="g-pill" classList={{ "g-pill-away": overlayOpen() }} aria-label="Navigation">
-        <For each={items()}>{(it) => (
-          <button class="g-pill-item" classList={{ 'g-pill-item-on': selected(it) }} onClick={() => go(it)} title={it.name} use:focusable={{ onPress: () => go(it) }}>
+        <For each={items()}>{(it, i) => (
+          // Keyboard / controller: the pill is the "sidebar" group (the sidebar itself is hidden in
+          // this mode), so going left off a page's edge lands here, as it did on the sidebar.
+          // Left/right move along the pill; up goes back to the page.
+          <button class="g-pill-item" classList={{ 'g-pill-item-on': selected(it) }} onClick={() => go(it)} title={it.name} use:focusable={{
+            onPress: () => go(it),
+            groupId: 'sidebar',
+            groupType: 'horizontal',
+            groupIndices: [i()],
+            groupRememberLast: true,
+            groupEscapeDirs: ['up'],
+            groupExitDirs: ['up'],
+            navAnchor: { x: 'center', y: 'top' },
+          }}>
             <span class="g-icon-wrap" style={it.icon !== buy ? { "--gi-url": `url("${it.icon}")` } : undefined}>
               {/* The Buy icon keeps its own colours, as in the sidebar. */}
               <Show when={it.icon !== buy} fallback={<img class="g-pill-img" src={it.icon} alt="" />}>
