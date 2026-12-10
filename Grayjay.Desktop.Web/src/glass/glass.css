@@ -2781,3 +2781,10 @@ body > div > [class*="_menu_"] :is([class*="_menuButton_"], [class*="_menuItem_"
   box-shadow: inset 0 1px 0 #fff, 0 4px 14px rgba(30,40,70,.16), 0 0 18px rgba(var(--g-accent-rgb), .22) !important;
 }
 @media (prefers-reduced-motion: reduce) { .g-pill-glider-move { animation: none; } }
+
+/* Softer: gentler icon hop and squash; selected icon less glowy. */
+@keyframes g-pill-hop { 0% { transform: translateY(0); } 45% { transform: translateY(-1.5px) scale(1.04); } 100% { transform: none; } }
+@keyframes g-glider-squash { 0% { scale: 1 1; } 35% { scale: 1.03 .95; } 100% { scale: 1 1; } }
+.g-pill-glide > .g-pill-item-on .g-icon-wrap { animation-duration: .4s; animation-timing-function: ease-out; filter: brightness(.85) saturate(.9); }
+.g-pill-glide > .g-pill-item-on .g-icon-wrap::before, .g-pill-glide > .g-pill-item-on .g-icon-wrap::after { opacity: .45 !important; }
+.g-pill-glider { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.14), 0 6px 18px rgba(0,0,0,.25), 0 0 14px rgba(var(--g-accent-rgb), .16) !important; }
