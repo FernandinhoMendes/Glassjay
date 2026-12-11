@@ -70,6 +70,16 @@ export function getBestThumbnail(thumbnails?: IThumbnails): IThumbnail | undefin
   return (thumbnails.sources.length > 0) ? thumbnails.sources[Math.max(0, thumbnails.sources.length - 1)] : undefined;
 }
 
+/** Glass build: the smallest thumbnail that is still sharp on a video card. Cards are ~300 px wide,
+ *  and decoding the largest source (up to 2560x1440) while scrolling dropped frames. Falls back to
+ *  the largest when sources have no quality numbers. */
+export function getCardThumbnail(thumbnails?: IThumbnails): IThumbnail | undefined {
+  const s = thumbnails?.sources;
+  if (!s?.length) return undefined;
+  const min = Math.max(360, Math.round(240 * (window.devicePixelRatio || 1)));
+  const ok = [...s].filter(x => (x?.quality ?? 0) >= min).sort((a, b) => a.quality - b.quality)[0];
+  return ok ?? s[s.length - 1];
+}
 export function getPlaylistThumbnail(playlist?: IPlaylist): string | undefined {
   if(playlist && playlist.videos && playlist.videos.length > 0) {
     return getBestThumbnail(playlist.videos[0].thumbnails)?.url;

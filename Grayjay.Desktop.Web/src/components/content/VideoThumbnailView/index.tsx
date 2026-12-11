@@ -4,7 +4,7 @@ import styles from './index.module.css';
 import IconButton from '../../buttons/IconButton';
 import more from '../../../assets/icons/more_horiz_FILL0_wght400_GRAD0_opsz24.svg';
 import addToQueueIcon from '../../../assets/icons/icon_add_to_queue.svg';
-import { dateFromAny, toHumanNowDiffString, toHumanNumber, toHumanTime } from '../../../utility';
+import { getCardThumbnail, dateFromAny, toHumanNowDiffString, toHumanNumber, toHumanTime } from '../../../utility';
 import { DateTime } from 'luxon';
 import { useNavigate } from '@solidjs/router';
 import StateGlobal from '../../../state/StateGlobal';
@@ -30,7 +30,8 @@ const VideoThumbnailView: Component<VideoProps> = (props) => {
   const focus = useFocus();
 
   var bestThumbnail$ = createMemo(()=>{
-    return (props.video?.thumbnails?.sources?.length ?? 0 > 0) ? props.video?.thumbnails.sources[Math.max(0, props.video.thumbnails.sources.length - 1)] : null;
+    // Glass build: card-sized source instead of the largest (see getCardThumbnail).
+    return getCardThumbnail(props.video?.thumbnails) ?? null;
   })
   var progress$ = createMemo(()=>{
     let videoAny = props.video as any;
