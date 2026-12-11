@@ -1,3 +1,4 @@
+import { copyLinkItem } from '../../../glass/copyLink';
 import { openInTab, tabsEnabled } from '../../../glass/tabs';
 import iconNewTab from '../../../glass/icon_new_tab.svg';
 import { sidebarOpen } from '../../../glass/layoutState';
@@ -108,6 +109,7 @@ const ContentGrid: Component<ContentGridProps> = (props) => {
                             navigate("/web/channel?url=" + encodeURIComponent(author.url), { state: { author } });
                     }) ] : [],
                     ...(tabsEnabled() ? [new MenuItemButton("Open in new tab", iconNewTab, undefined, ()=>{ openInTab(content as IPlatformVideo); })] : []),
+                    ...copyLinkItem((content as IPlatformVideo)?.url),
                     new MenuItemButton("Add to queue", iconQueue, undefined, ()=>{
                         video?.actions.addToQueue(content as IPlatformVideo);
                     }),

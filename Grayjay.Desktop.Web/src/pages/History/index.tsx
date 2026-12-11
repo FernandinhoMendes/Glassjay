@@ -1,3 +1,4 @@
+import { copyLinkItem } from '../../glass/copyLink';
 import { openInTab, tabsEnabled } from '../../glass/tabs';
 import iconNewTab from '../../glass/icon_new_tab.svg';
 import { createResource, type Component, createSignal, onMount, createMemo, createEffect, untrack, batch, Match, Switch, Show, on } from 'solid-js';
@@ -131,6 +132,7 @@ const HistoryPage: Component = () => {
           title: "",
           items: [
             ...(tabsEnabled() ? [new MenuItemButton("Open in new tab", iconNewTab, undefined, () => { setShow(false); openInTab(content.video); })] : []),
+            ...copyLinkItem(content.video?.url, () => setShow(false)),
             new MenuItemButton("Add to queue", iconQueue, undefined, () => {
               setShow(false);
               video?.actions.addToQueue(content.video);

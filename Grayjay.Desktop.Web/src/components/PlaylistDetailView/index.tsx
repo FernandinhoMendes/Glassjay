@@ -1,3 +1,4 @@
+import { copyLinkItem } from '../../glass/copyLink';
 import { openInTab, tabsEnabled } from '../../glass/tabs';
 import iconNewTab from '../../glass/icon_new_tab.svg';
 import { type Component, createMemo, createSignal, batch, Show } from 'solid-js';
@@ -73,6 +74,7 @@ const PlaylistDetailView: Component<PlaylistDetailViewProps> = (props) => {
       title: "",
       items: [
         ...(tabsEnabled() ? [new MenuItemButton("Open in new tab", iconNewTab, undefined, () => openInTab(content))] : []),
+        ...copyLinkItem(content?.url),
         new MenuItemButton("Add to queue", iconQueue, undefined, () => props.onAddToQueue(content)),
         // Glass build: Watch later was missing from playlist menus (not offered on Watch Later itself).
         ...(props.type !== "Watch Later" ? [new MenuItemButton("Watch later", iconWatchLater, undefined, async () => { await WatchLaterBackend.add(content); })] : []),

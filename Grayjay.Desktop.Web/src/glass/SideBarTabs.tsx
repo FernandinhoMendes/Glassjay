@@ -2,6 +2,7 @@
 // middle-click closes it, drag reorders; videos dragged in from the grid become tabs.
 // Right-click (or the controller's options button in TV mode) opens a menu to play or close a tab;
 // that's the only way to close one in the collapsed sidebar, which shows thumbnails only.
+import { copyLinkItem } from './copyLink';
 import { Component, For, Show, batch, createMemo, createSignal, createEffect, on, onCleanup } from 'solid-js';
 import { tabs, tabUrl, closeTab, moveTab, openInTab, lastAdded } from './tabs';
 import { useVideo, VideoState } from '../contexts/VideoProvider';
@@ -62,6 +63,7 @@ const SideBarTabs: Component<{ compact?: boolean; row?: boolean; focusGroup?: st
       title: '',
       items: [
         new MenuItemButton('Play', iconPlay, undefined, () => play(t)),
+        ...copyLinkItem(t.url),
         new MenuItemButton('Close tab', iconClose, undefined, () => closeTab(url)),
         ...(others.length ? [new MenuItemButton('Close other tabs', iconClose, undefined, () => others.forEach(x => closeTab(tabUrl(x))))] : []),
       ],

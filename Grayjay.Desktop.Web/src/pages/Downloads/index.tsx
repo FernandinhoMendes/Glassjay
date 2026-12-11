@@ -1,3 +1,4 @@
+import { copyLinkItem } from '../../glass/copyLink';
 import { openInTab, tabsEnabled } from '../../glass/tabs';
 import iconNewTab from '../../glass/icon_new_tab.svg';
 import { createResource, type Component, For, Show, createMemo, onCleanup, createSignal, Switch, Match, batch, createEffect } from 'solid-js';
@@ -276,6 +277,7 @@ const DownloadsPage: Component = () => {
           
               ... (content?.contentType === ContentType.MEDIA ? [ 
                   ...(tabsEnabled() ? [new MenuItemButton("Open in new tab", iconNewTab, undefined, ()=>{ openInTab(content as any as IPlatformVideo); })] : []),
+                  ...copyLinkItem((content as any)?.url),
                   new MenuItemButton("Add to queue", iconQueue, undefined, ()=>{
                       video?.actions.addToQueue(content as any as IPlatformVideo);
                   }),

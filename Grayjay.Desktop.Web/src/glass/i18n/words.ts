@@ -66,6 +66,8 @@ export const WORDS: [string, string, string][] = [
   ["Link", "Ligação", "Enlace"],
   ["Links", "Ligações", "Enlaces"],
   ["Link copied", "Ligação copiada", "Enlace copiado"],
+  ["Copy link", "Copiar ligação", "Copiar enlace"],
+  ["Couldn't copy the link", "Não foi possível copiar a ligação", "No se pudo copiar el enlace"],
   ["Login", "Iniciar sessão", "Iniciar sesión"],
   ["Logout", "Terminar sessão", "Cerrar sesión"],
   ["No", "Não", "No"],
