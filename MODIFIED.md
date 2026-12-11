@@ -116,3 +116,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Classic: Settings' Import button is a flat rounded button. Top-bar tab row: no empty-state hint.
 - Zoom fix: the normal layout sets zoom level 0 (100%) at every start; leaving TV used to send 1, which CEF reads as level 1 (120%) and remembered. TV keeps level 1.4. SetZoom now accepts levels -3..4.
 - Update dialog explains what the in-app update needs (internet, free space, time) and does, step by step; first-update and later-update versions (Program.cs GlassUpdateDetails), translated. Dialog descriptions keep line breaks.
+- Page scrolling: every ScrollContainer (Home and the other main pages) uses the spring wheel scrolling from Settings. The engine's own wheel scrolling dropped a frame per notch (54 fps -> steady 60 fps measured on Home).

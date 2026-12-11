@@ -6,6 +6,7 @@ import IconButton from "../../buttons/IconButton";
 import ic_arrowUp from '../../../assets/icons/arrow_upward.svg';
 import ic_arrowDown from "../../../assets/icons/arrow_downward.svg";
 import { useFocus } from "../../../FocusProvider";
+import { smoothWheel } from "../../../glass/smoothWheel";
 
 export interface ScrollContainerProps {
     ref?: HTMLDivElement;
@@ -62,7 +63,8 @@ const ScrollContainer: Component<ScrollContainerProps> = (p) => {
     return (
         <>
             <div class={styles.scrollWrapper} style={props.wrapperStyle}>
-                <div ref={props.ref} class={styles.containerScroll} onScroll={handleScroll} style={props.scrollStyle}>
+                {/* Glass build: the same spring wheel scrolling as Settings (the engine's own wheel scrolling restarts its jump on every notch). */}
+                <div ref={(el) => { const r = props.ref as unknown; if (typeof r === 'function') (r as (e: HTMLDivElement) => void)(el); smoothWheel(el); }} class={styles.containerScroll} onScroll={handleScroll} style={props.scrollStyle}>
                     {props.children}
                     {/* Glass build: always mounted so it can animate in and out (g-stt / g-stt-on). */}
                     <Show when={focus?.isControllerMode() !== true}>
