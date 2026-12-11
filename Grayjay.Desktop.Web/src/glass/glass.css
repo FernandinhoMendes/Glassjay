@@ -2981,3 +2981,8 @@ body:not([data-input-source="pointer"]) .g-pill-item:focus-visible { background:
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 14px rgba(var(--g-accent-rgb), .12);
 }
 :root[data-glass-amoled="on"] .g-pill-item-on { background: rgba(255, 255, 255, .07); }
+
+/* g-keep:start */
+/* Dialog descriptions keep their line breaks (the glass update dialog lists what it needs and does). */
+[class*="_dialog_"] [class*="_description_"] { white-space: pre-line; }
+/* g-keep:end */

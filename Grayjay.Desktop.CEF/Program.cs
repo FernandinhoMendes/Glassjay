@@ -21,6 +21,34 @@ namespace Grayjay.Desktop
 {
     internal class Program
     {
+        // Glass: what the in-app update needs and does, shown in the update dialog. The first update
+        // also fetches the build tools (into %USERPROFILE%\.gjg); later ones reuse them.
+        // The same two texts are in glass/i18n/words.ts for Portuguese and Spanish.
+        private static string GlassUpdateDetails()
+        {
+            var work = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gjg");
+            bool firstTime = !File.Exists(Path.Combine(work, "node", "node.exe")) || !File.Exists(Path.Combine(work, "dotnet", "dotnet.exe"));
+            return firstTime
+                ? "The update is built on this computer, so it needs:\n" +
+                  "• an internet connection\n" +
+                  "• about 3 GB of free space\n" +
+                  "• 10-20 minutes (this first time)\n\n" +
+                  "What it does:\n" +
+                  "1. Downloads the build tools once: Node.js and the .NET 8 SDK (about 300 MB) into your user folder (.gjg).\n" +
+                  "2. Downloads the new Grayjay source from FUTO and the packages it uses.\n" +
+                  "3. Adds the glass changes and builds the app.\n" +
+                  "4. Closes Grayjay, replaces the app files and opens it again. Settings, subscriptions, sources and downloads are kept.\n\n" +
+                  "If the new version clashes with the glass changes, it stops and nothing is changed. Here's what's new:"
+                : "The update is built on this computer, so it needs:\n" +
+                  "• an internet connection\n" +
+                  "• about 1 GB of free space\n" +
+                  "• a few minutes\n\n" +
+                  "What it does:\n" +
+                  "1. Downloads the new Grayjay source from FUTO and any new packages it uses (the build tools are already here).\n" +
+                  "2. Adds the glass changes and builds the app.\n" +
+                  "3. Closes Grayjay, replaces the app files and opens it again. Settings, subscriptions, sources and downloads are kept.\n\n" +
+                  "If the new version clashes with the glass changes, it stops and nothing is changed. Here's what's new:";
+        }
         // Glass: the smallest window the layout is made for is 800x540 in app (CSS) pixels, scaled by the
         // display scaling since the native side counts physical pixels. JustCef ignores this for the main
         // (views) window, so GlassMinSize enforces it; this is passed along in case a JustCef update honours it.
@@ -861,7 +889,7 @@ namespace Grayjay.Desktop
                                     {
                                         Text = $"Grayjay {(glassChangelog != null ? $"v{glassChangelog.Version} " : "")}is out",
                                         TextDetails = glassScript != null
-                                            ? "Update rebuilds the new version with all your glass changes on top. It takes a few minutes; Grayjay closes and reopens by itself. If the new version clashes with the glass changes, nothing is changed. Here's what's new:"
+                                            ? GlassUpdateDetails()
                                             : "Your glass build doesn't update itself, so nothing has been changed.\nWhen you want the new version, rebuild the glass build on top of it. Here's what's new:",
                                         Code = glassChangelog?.Text,
                                         Actions = glassActions
