@@ -18,7 +18,9 @@ export function smoothWheel(host: HTMLElement, opts: Opts = {}) {
   h.__gSmooth = true;
   const x = opts.axis === 'x';
   const stepMul = opts.step ?? (x ? 1.2 : 1);
-  const w = opts.stiffness ?? 16; // spring frequency (rad/s): settles in ~0.3 s
+  // Spring frequency (rad/s). Pages and lists: 10, so each notch reads as its own glide (eases out
+  // over ~0.5 s). Sideways rows stay a little snappier.
+  const w = opts.stiffness ?? (x ? 14 : 10);
 
   const get = (el: HTMLElement) => (x ? el.scrollLeft : el.scrollTop);
   const set = (el: HTMLElement, v: number) => { if (x) el.scrollLeft = v; else el.scrollTop = v; };

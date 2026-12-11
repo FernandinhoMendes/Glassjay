@@ -118,3 +118,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Update dialog explains what the in-app update needs (internet, free space, time) and does, step by step; first-update and later-update versions (Program.cs GlassUpdateDetails), translated. Dialog descriptions keep line breaks.
 - Page scrolling: every ScrollContainer (Home and the other main pages) uses the spring wheel scrolling from Settings. The engine's own wheel scrolling dropped a frame per notch (54 fps -> steady 60 fps measured on Home).
 - Video cards load the smallest thumbnail that is still sharp (getCardThumbnail, >= 360 quality) instead of the largest (up to 2560x1440), so decoding new thumbnails while scrolling doesn't drop frames.
+- Wheel scrolling: softer spring (10 rad/s for pages and lists, 14 for sideways rows) so each notch eases out as its own short glide (~0.5 s).
