@@ -29,7 +29,7 @@ Glassjay is listed in [MODIFIED.md](MODIFIED.md).
 |---|---|---|
 | ![AMOLED theme](docs/screenshots/amoled.jpg) | ![Classic theme](docs/screenshots/classic.jpg) | ![Light theme](docs/screenshots/light.jpg) |
 
-| Floating-pill navigation | TV layout |
+| Floating-pill navigation | Grayjay's TV layout, with the glass look |
 |---|---|
 | ![Floating pill navigation](docs/screenshots/floating-pill.jpg) | ![TV layout](docs/screenshots/tv-layout.jpg) |
 
@@ -48,7 +48,7 @@ Thumbnails and videos in the screenshots belong to their creators.
 - A glass look for the whole UI, with an Appearance section in Settings: accent colour,
   glass clarity, outlines, what sits behind the glass, sidebar or floating-pill navigation,
   and AMOLED, Classic and Light themes.
-- Tabs in the sidebar or top bar, a TV layout for controllers, smooth spring scrolling,
+- Tabs in the sidebar or top bar, smooth spring scrolling,
   Portuguese and Spanish translations of the interface, and more (see MODIFIED.md).
 - Its own name, logo and data folder, so it can sit next to an official Grayjay install.
 
