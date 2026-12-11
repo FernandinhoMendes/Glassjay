@@ -69,3 +69,29 @@
 /* Appearance page cards and switches: flat, like Grayjay's own panels. */
 :root[data-glass-original="on"] .ga-card { background: #1B1B1B !important; border: 1px solid #2A2A2A !important; box-shadow: none !important; }
 :root[data-glass-original="on"] .ga-card::before, :root[data-glass-original="on"] .ga-card::after { display: none !important; }
+
+/* Settings window: same layout as the glass themes (so switching theme doesn't move anything),
+   flat Grayjay colours instead of glass. */
+:root[data-glass-original="on"] .g-settings {
+  --lg-fill: linear-gradient(#1B1B1B, #1B1B1B);
+  --lg-rim: inset 0 0 0 1px #2A2A2A;
+}
+:root[data-glass-original="on"] .g-settings-dialog::before {
+  background: #141414 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+:root[data-glass-original="on"] .root-container > [class*="_root_"] [class*="_dialog_"].g-settings-dialog {
+  border-color: #2A2A2A !important; box-shadow: 0 20px 60px rgba(0,0,0,.5) !important;
+}
+:root[data-glass-original="on"] .g-settings [class*="_settingsMenu_"],
+:root[data-glass-original="on"] .g-settings .g-set-rows,
+:root[data-glass-original="on"] .g-settings .ga-card { box-shadow: var(--lg-rim) !important; }
+:root[data-glass-original="on"] .g-settings .g-set-rows .g-set-rows { box-shadow: none !important; background: none !important; }
+:root[data-glass-original="on"] .g-settings [class*="_settingsMenuItem_"][class*="_active_"] {
+  background: #2A2A2A !important; box-shadow: none !important;
+}
+:root[data-glass-original="on"] .g-settings [class*="_bottomMenu_"] > div[style*="margin-top"] > *,
+:root[data-glass-original="on"] .g-settings [class*="_selectContainer_"] {
+  background: #252525 !important; box-shadow: inset 0 0 0 1px #333 !important;
+}
+:root[data-glass-original="on"] .g-settings [class*="_bottomMenu_"] > div[style*="margin-top"] > *:hover,
+:root[data-glass-original="on"] .g-settings [class*="_selectContainer_"]:hover { background: #303030 !important; }
