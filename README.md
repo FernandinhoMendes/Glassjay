@@ -45,12 +45,17 @@ Thumbnails and videos in the screenshots belong to their creators.
 
 ## What's different
 
-- A glass look for the whole UI, with an Appearance section in Settings: accent colour,
-  glass clarity, outlines, what sits behind the glass, sidebar or floating-pill navigation,
-  and AMOLED, Classic and Light themes.
-- Tabs in the sidebar or top bar, smooth spring scrolling,
-  Portuguese and Spanish translations of the interface, and more (see MODIFIED.md).
+- A liquid-glass look, with Appearance settings: accent colour, glass clarity, outlines,
+  what sits behind the glass, sidebar or floating-pill navigation, and AMOLED, Classic
+  and Light themes.
+- Tabs in the sidebar or top bar.
+- A modified version of Grayjay's TV layout.
+- Smooth spring scrolling, and lighter thumbnails for smoother pages.
+- Copy link in every video menu.
+- Portuguese and Spanish translations of the interface.
 - Its own name, logo and data folder, so it can sit next to an official Grayjay install.
+
+Full list of changes: [MODIFIED.md](MODIFIED.md).
 
 Plugins are not modified: Glassjay uses the same sources as Grayjay.
 
