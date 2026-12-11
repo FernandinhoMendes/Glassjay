@@ -21,6 +21,17 @@ namespace Grayjay.Desktop
 {
     internal class Program
     {
+        // Glass: the smallest window the layout is made for is 800x540 in app (CSS) pixels, scaled by the
+        // display scaling since the native side counts physical pixels. JustCef ignores this for the main
+        // (views) window, so GlassMinSize enforces it; this is passed along in case a JustCef update honours it.
+        [DllImport("user32.dll")] private static extern uint GetDpiForSystem();
+        private static double GlassDpiScale()
+        {
+            if (!OperatingSystem.IsWindows()) return 1.0;
+            try { var dpi = GetDpiForSystem(); return dpi >= 96 ? dpi / 96.0 : 1.0; } catch { return 1.0; }
+        }
+        private static int GlassMinWidth() => (int)Math.Round(GlassMinSize.MinWidth * GlassDpiScale());
+        private static int GlassMinHeight() => (int)Math.Round(GlassMinSize.MinHeight * GlassDpiScale());
         private static string? StartingUpFile = null;
         private const string StartingUpFileName = "starting";
         private static string? PortFile = null;
@@ -635,8 +646,8 @@ namespace Grayjay.Desktop
                 Logger.i(nameof(Program), "Main: Starting window.");
                 window = await cef.CreateWindowAsync(
                     url: """data:text/html;base64,PCFET0NUWVBFIGh0bWw+PGh0bWw+PGhlYWQ+PG1ldGEgY2hhcnNldD0idXRmLTgiPjxzdHlsZT5odG1sLGJvZHl7bWFyZ2luOjA7aGVpZ2h0OjEwMCU7YmFja2dyb3VuZDojMDcwODBkfSNnLWJvb3R7cG9zaXRpb246Zml4ZWQ7aW5zZXQ6MDt6LWluZGV4OjIxNDc0ODMwMDA7b3ZlcmZsb3c6aGlkZGVuO2JhY2tncm91bmQ6IzA3MDgwZDtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2p1c3RpZnktY29udGVudDpjZW50ZXI7dHJhbnNpdGlvbjpvcGFjaXR5IC43cyBlYXNlfSNnLWJvb3QuZ2Itb3V0e29wYWNpdHk6MDtwb2ludGVyLWV2ZW50czpub25lfSNnLWJvb3QgLmdiLWJsb2J7cG9zaXRpb246YWJzb2x1dGU7Ym9yZGVyLXJhZGl1czo1MCU7ZmlsdGVyOmJsdXIoMTF2bWluKTtvcGFjaXR5Oi41NX0jZy1ib290IC5nYi1he3dpZHRoOjYwdm1heDtoZWlnaHQ6NjB2bWF4O2xlZnQ6LTE4dm1heDt0b3A6LTIydm1heDtiYWNrZ3JvdW5kOiMwMTgyRTd9I2ctYm9vdCAuZ2ItYnt3aWR0aDo1MHZtYXg7aGVpZ2h0OjUwdm1heDtyaWdodDotMTZ2bWF4O2JvdHRvbTotMjB2bWF4O2JhY2tncm91bmQ6IzViMmJkOX0jZy1ib290IC5nYi1je3dpZHRoOjM0dm1heDtoZWlnaHQ6MzR2bWF4O2xlZnQ6MzglO3RvcDo1MiU7YmFja2dyb3VuZDojMDFENkU2O29wYWNpdHk6LjI1fSNnLWJvb3QgLmdiLXNoYWRle3Bvc2l0aW9uOmFic29sdXRlO2luc2V0OjA7YmFja2dyb3VuZDpyYWRpYWwtZ3JhZGllbnQoZWxsaXBzZSBhdCBjZW50ZXIscmdiYSg3LDgsMTMsMCkgMCxyZ2JhKDcsOCwxMywuNTUpIDc1JSl9I2ctYm9vdCAuZ2ItY2VudGVye3Bvc2l0aW9uOnJlbGF0aXZlO2Rpc3BsYXk6ZmxleDtmbGV4LWRpcmVjdGlvbjpjb2x1bW47YWxpZ24taXRlbXM6Y2VudGVyO2dhcDozLjJ2bWluO3RyYW5zaXRpb246dHJhbnNmb3JtIC43cyBjdWJpYy1iZXppZXIoLjIsLjgsLjMsMSl9I2ctYm9vdCAuZ2ItZ2xhc3N7d2lkdGg6MTQuNXZtaW47aGVpZ2h0OjE0LjV2bWluO2JvcmRlci1yYWRpdXM6NTAlO2Rpc3BsYXk6Z3JpZDtwbGFjZS1pdGVtczpjZW50ZXI7YmFja2dyb3VuZDpyZ2JhKDI1NSwyNTUsMjU1LC4wNyk7Ym9yZGVyOjFweCBzb2xpZCByZ2JhKDI1NSwyNTUsMjU1LC4xNik7Ym94LXNoYWRvdzowIDJ2bWluIDZ2bWluIHJnYmEoMCwwLDAsLjQ1KSxpbnNldCAwIC4xdm1pbiAwIHJnYmEoMjU1LDI1NSwyNTUsLjI1KSxpbnNldCAwIC0xdm1pbiAzdm1pbiByZ2JhKDEsMTMwLDIzMSwuMTIpOy13ZWJraXQtYmFja2Ryb3AtZmlsdGVyOmJsdXIoMi41dm1pbikgc2F0dXJhdGUoMS42KTtiYWNrZHJvcC1maWx0ZXI6Ymx1cigyLjV2bWluKSBzYXR1cmF0ZSgxLjYpO2FuaW1hdGlvbjpnYi1icmVhdGhlIDMuMnMgZWFzZS1pbi1vdXQgaW5maW5pdGV9I2ctYm9vdCAuZ2ItbG9nb3t3aWR0aDo4LjN2bWluO2hlaWdodDo4LjN2bWluO3RyYW5zZm9ybTp0cmFuc2xhdGVZKC41NXZtaW4pO2ZpbHRlcjpkcm9wLXNoYWRvdygwIC40dm1pbiAxLjV2bWluIHJnYmEoMSwxNTAsMjMxLC40NSkpfSNnLWJvb3QgLmdiLXRyYWNre3dpZHRoOjEyLjh2bWluO2hlaWdodDouNDN2bWluO2JvcmRlci1yYWRpdXM6LjQzdm1pbjtvdmVyZmxvdzpoaWRkZW47YmFja2dyb3VuZDpyZ2JhKDI1NSwyNTUsMjU1LC4xMCl9I2ctYm9vdCAuZ2ItdHJhY2sgaXtkaXNwbGF5OmJsb2NrO3dpZHRoOjQwJTtoZWlnaHQ6MTAwJTtib3JkZXItcmFkaXVzOjRweDtiYWNrZ3JvdW5kOmxpbmVhci1ncmFkaWVudCg5MGRlZyx0cmFuc3BhcmVudCwjMDFENkU2LCMwMTgyRTcsdHJhbnNwYXJlbnQpO2FuaW1hdGlvbjpnYi1zbGlkZSAxLjNzIGVhc2UtaW4tb3V0IGluZmluaXRlfUBrZXlmcmFtZXMgZ2ItYnJlYXRoZXswJSwxMDAle3RyYW5zZm9ybTpzY2FsZSgxKX01MCV7dHJhbnNmb3JtOnNjYWxlKDEuMDQpfX1Aa2V5ZnJhbWVzIGdiLXNsaWRlezAle3RyYW5zZm9ybTp0cmFuc2xhdGVYKC0xMTAlKX0xMDAle3RyYW5zZm9ybTp0cmFuc2xhdGVYKDI4MCUpfX08L3N0eWxlPjwvaGVhZD48Ym9keT48ZGl2IGlkPSJnLWJvb3QiPjxzcGFuIGNsYXNzPSJnYi1ibG9iIGdiLWEiPjwvc3Bhbj48c3BhbiBjbGFzcz0iZ2ItYmxvYiBnYi1iIj48L3NwYW4+PHNwYW4gY2xhc3M9ImdiLWJsb2IgZ2ItYyI+PC9zcGFuPjxzcGFuIGNsYXNzPSJnYi1zaGFkZSI+PC9zcGFuPjxkaXYgY2xhc3M9ImdiLWNlbnRlciI+PGRpdiBjbGFzcz0iZ2ItZ2xhc3MiPjxzdmcgY2xhc3M9Z2ItbG9nbyBmaWxsPW5vbmUgIHZpZXdCb3g9IjAgMCA0OCA0OCIgeG1sbnM9aHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmc+PHBhdGggZD0iTTIzLjg2MTIgNDEuMjUxNkw0Ni4yMjI1IDcuMDAyMkgxLjVMMjMuODYxMiA0MS4yNTE2WiJmaWxsPXVybCgjcGFpbnQwX2xpbmVhcl84MjhfOTUwNikgLz48cGF0aCBkPSJNNi44MTI1IDMwLjg3MTVDNy43MjM4MSAyOS44OTk0IDkuOTgzODkgMjcuNjc1OCAxMS43MzM2IDI2LjU1NzlDMTMuNDgzMyAyNS40NDAxIDE1LjU4MTQgMjIuMjQ0NCAxNi40MTE3IDIwLjc4NjNDMTguOTQzMSAxNy4wNiAyNC42MTM1IDkuMjc5NDUgMjcuMDQzNyA3Ljk2NzEzQzI3LjQ4MTEgNy42MjY4OSAyOC4xMTcgNy4wOTYzMiAyOC4zODAzIDYuODczNThDMjkuMjkxNiA0Ljg0ODQgMzIuMzkwMSAxLjQwNTY2IDM3LjQ5MzQgMy44MzU4NkMzNy45MzA5IDMuNjkwMDMgMzkuMDEyMyAzLjY1MzU4IDM5LjQ5ODMgMy42NTM1OEMzOS4xMTM1IDMuOTE2ODYgMzguMzA3NSA0LjY4NjQgMzguMTYxNyA1LjY1ODQ4QzM3Ljc3MjkgOC4zMzE2NCAzNi4yOTg2IDkuODkxMDMgMzUuNjEgMTAuMzM2NUMzNS4xMjQgMTMuNDM1IDM0LjQ1NTcgMTYuMTY5IDMyLjk5NzYgMTcuMTQxTDM0LjMzNDIgMTkuNTEwNEMzNi4zMzkxIDIxLjYzNjkgNDAuNDk0NyAyNi4yMjk5IDQxLjA3NzcgMjcuNTkwOEMzOS4xMzM4IDI2Ljk1ODkgMzcuODc4MiAyNi4zNTU0IDM3LjQ5MzQgMjYuMTMyN0w0MS4wNzc3IDMxLjA1MzhDMzguOTcxOCAzMC44OTE4IDM0LjIzNyAyOS41MjI4IDMyLjE0NzEgMjUuMzQyOUMzMi45NzMzIDI3LjU3ODYgMzMuNzg3NCAzMC4zNjUyIDM0LjA5MTIgMzEuNDc5QzMyLjk1NzEgMzAuNTQ3NSAzMC41MTg4IDI3Ljg0NTkgMjkuODM4NCAyNC40OTIzQzMwLjAzMjggMjcuNzQ4NyAzMC4wMDA0IDMwLjA2MTQgMjkuOTU5OSAzMC44MTA3QzI5LjQxMzEgMzAuMzA0NSAyOC4xNDk0IDI4LjczMjkgMjcuNDY4OSAyNi40OTcyVjMwLjI2NEMyNi42NTI5IDI5LjEyOTQgMjUuMDExMiAyNi4zNzUgMjQuODYyOSAyNC4yOTY2QzI0Ljk5OTggMjYuNjUyNCAyNC45MTY0IDI3Ljc1NjcgMjQuODU2NSAyOC4wMTZMMjEuNzU4MSAyNS4wOTk5QzIwLjkyNzcgMjUuNTQ1NCAxOC42OTYxIDI2LjU1NzkgMTYuNDExNyAyNy4wNDRDMTQuODU2NCAyOC4zNTYzIDEyLjk2ODkgMzEuNjQxMSAxMi4yMTk2IDMzLjExOTRWMzEuMjM2TDEwLjE1NCAzMy4zMDE3TDEwLjg4MyAzMS4xMTQ1TDkuNTQ2NDQgMzIuMjY4OUM5LjI0MjY1IDMyLjQ1MTEgOC41Mzc5IDMyLjgxNTYgOC4xNDkxIDMyLjgxNTZDOC4yOTQ4OSAzMi40NzU0IDguNTc0MzkgMzIuMTA2OCA4LjY5NTkgMzEuOTY1MUw2LjkzNDAxIDMyLjYzMzRDNy4xMzY1MSAzMi4wNDYxIDcuNzcyNDIgMzAuNzUgOC42OTU5IDMwLjI2NEM3LjQzMjE5IDMwLjc1IDYuOTEzNzggMzAuODcxNSA2LjgxMjUgMzAuODcxNVoiZmlsbD13aGl0ZSAvPjxkZWZzPjxsaW5lYXJHcmFkaWVudCBncmFkaWVudFVuaXRzPXVzZXJTcGFjZU9uVXNlIGlkPXBhaW50MF9saW5lYXJfODI4Xzk1MDYgeDE9MjMuODYxMiB4Mj0yMy44NjEyIHkxPTQxLjI1MTYgeTI9LTQuNDE0Mjg+PHN0b3Agc3RvcC1jb2xvcj0jMDFENkU2IC8+PHN0b3Agc3RvcC1jb2xvcj0jMDE4MkU3IG9mZnNldD0xIC8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PC9zdmc+PC9kaXY+PGRpdiBjbGFzcz0iZ2ItdHJhY2siPjxpPjwvaT48L2Rpdj48L2Rpdj48L2Rpdj48L2JvZHk+PC9odG1sPg==""",
-                    minimumWidth: 900,
-                    minimumHeight: 550,
+                    minimumWidth: GlassMinWidth(),
+                    minimumHeight: GlassMinHeight(),
                     preferredWidth: 1300,
                     preferredHeight: 950,
                     title: "Grayjay",
@@ -648,6 +659,8 @@ namespace Grayjay.Desktop
                     bridgeRpcHandler: linuxCdm != null ? linuxCdm.HandleAsync : null
                 );
                 await window.SetModifyRequestsAsync(true, false);
+                var mainWindow = window;
+                GlassMinSize.Start(() => mainWindow.GetZoomAsync().WaitAsync(TimeSpan.FromSeconds(1)).GetAwaiter().GetResult());
                 linuxCdm?.AttachWindow(window, warm: GrayjaySettings.Instance.Playback.WarmupWidevineOnStartup);
                 if (scaleFactor != null && scaleFactor != 1.0)
                 {
