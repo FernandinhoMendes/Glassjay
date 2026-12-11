@@ -12,6 +12,28 @@ Grayjay useful, please support FUTO by buying it.
 FUTO's original readme is in [README.Grayjay.md](README.Grayjay.md). Every change made in
 Glassjay is listed in [MODIFIED.md](MODIFIED.md).
 
+## Screenshots
+
+![Glassjay with the glass look (Dark theme)](docs/screenshots/glass-dark.jpg)
+
+| AMOLED | Classic | Light |
+|---|---|---|
+| ![AMOLED theme](docs/screenshots/amoled.jpg) | ![Classic theme](docs/screenshots/classic.jpg) | ![Light theme](docs/screenshots/light.jpg) |
+
+| Floating-pill navigation | TV layout |
+|---|---|
+| ![Floating pill navigation](docs/screenshots/floating-pill.jpg) | ![TV layout](docs/screenshots/tv-layout.jpg) |
+
+| Tabs in the sidebar | Copy link and Open in new tab |
+|---|---|
+| ![Tabs in the sidebar](docs/screenshots/tabs.jpg) | ![Video menu with Copy link](docs/screenshots/copy-link.jpg) |
+
+| Video page | Appearance settings |
+|---|---|
+| ![Video page](docs/screenshots/video-page.jpg) | ![Appearance settings](docs/screenshots/appearance-settings.jpg) |
+
+Thumbnails and videos in the screenshots belong to their creators.
+
 ## What's different
 
 - A glass look for the whole UI, with an Appearance section in Settings: accent colour,
