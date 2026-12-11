@@ -1,172 +1,108 @@
 name: Bug Report
-description: Let us know about an unexpected error, a crash, or an incorrect behavior.
-labels: ["Bug", "Desktop"]
+description: Something in Glassjay is broken, crashes or looks wrong.
+labels: ["bug"]
 title: "Bug: "
-type: bug
-projects: ["futo-org/19"]
 body:
   - type: markdown
     attributes:
       value: |
-        # Thank you for taking the time to fill out this bug report.
+        # Thanks for reporting a bug.
 
-        The [Grayjay.Desktop](https://github.com/futo-org/Grayjay.Desktop) issue tracker is reserved for issues relating to the Grayjay Desktop Application
-        If you have a flatpak specific issue, please open the issue on the [flatpak repository](https://github.com/flathub/app.grayjay.Grayjay/issues)
+        Glassjay is an unofficial, modified version of Grayjay. It is not made or supported by FUTO, so please don't send Glassjay bugs to FUTO.
 
-        For general usage questions, please see: [The Official FUTO Grayjay Zulip Channel](https://chat.futo.org/#narrow/stream/46-Grayjay)
+        If the same thing also happens in **official Grayjay**, it's probably not caused by Glassjay. Please report it to [FUTO's Grayjay Desktop tracker](https://github.com/futo-org/Grayjay.Desktop/issues) instead.
 
-        ## Filing a bug report
-
-        To fix your issues faster, we need clear reproduction cases - ideally allowing us to make it happen locally.
-        * Please include all needed context. For example, OS, Application, your Grayjay Configurations and Plugin versioning info.
-        * if you've found out a particular series of UI interactions can introduce buggy behavior, please label those steps 1-n with markdown
+        Problems with a source (YouTube, Twitch, PeerTube…) usually come from its plugin, which Glassjay doesn't change.
 
   - type: textarea
     id: reproduction-steps
     attributes:
-      label: Reproduction steps
-      description: Please provide us with the steps to reproduce the issue if possible. This step makes a big difference if we are going to be able to fix it so be as precise as possible.
+      label: Steps to reproduce
+      description: What did you do before it happened? Be as precise as you can.
       placeholder: |
-        0. Play a Youtube video
-        1. Press on Download button
-        2. Select quality 1440p
-        3. Grayjay crashes when attempting to download
+        1. Switch the theme to AMOLED
+        2. Open a video in a new tab
+        3. Close the tab from the sidebar
     validations:
       required: true
 
   - type: textarea
     id: actual-result
     attributes:
-      label: Actual result
-      description: What happend?
-      placeholder: Tell us what you saw!
+      label: What happened
+      description: A screenshot helps a lot, especially for anything visual.
     validations:
       required: true
 
   - type: textarea
     id: expected-result
     attributes:
-      label: Expected result
-      description: What was suppose to happen?
-      placeholder: Tell us what you expected to happen!
-    validations:
-      required: true
-
-  - type: input
-    id: grayjay-version
-    attributes:
-      label: Grayjay Version
-      description: In the application, select More > Settings, scroll to the bottom and locate the value next to "Version Name".
-      placeholder: "2"
+      label: What you expected
     validations:
       required: true
 
   - type: dropdown
-    id: plugin
+    id: official
     attributes:
-      label: What plugins are you seeing the problem on?
+      label: Does it also happen in official Grayjay?
+      options:
+        - "No, only in Glassjay"
+        - "I haven't tried"
+        - "Yes (please also report it to FUTO)"
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Glassjay version
+      description: Settings → Info, or the release you installed.
+      placeholder: "1.25.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options:
+        - "Dark (glass)"
+        - "AMOLED"
+        - "Classic"
+        - "Light"
+        - "System"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: layout
+    attributes:
+      label: Layout and navigation
       multiple: true
       options:
-        - "All"
-        - "Apple Podcasts"
-        - "BiliBili (CN)"
-        - "Bitchute"
-        - "Crunchyroll"
-        - "CuriosityStream"
-        - "Dailymotion"
-        - "Kick"
-        - "Nebula"
-        - "Odysee"
-        - "Patreon"
-        - "PeerTube"
-        - "Rumble"
-        - "SoundCloud"
-        - "Spotify"
-        - "TedTalks"
-        - "Twitch"
-        - "Youtube"
-        - "Other"
-    validations:
-      required: true
+        - "Standard layout"
+        - "TV layout"
+        - "Sidebar"
+        - "Floating pill"
 
   - type: input
-    id: plugin-version
-    attributes:
-      label: Plugin Version
-      description: In the application, select Sources > [the broken plugin], write down the value under "Version".
-      placeholder: "12"
-
-  - type: dropdown
     id: os
     attributes:
-      label: Which operating system are you using?
-      multiple: true
-      options:
-        - "Linux"
-        - "MacOS"
-        - "Windows"
+      label: Operating system
+      placeholder: "Windows 11 24H2"
     validations:
       required: true
 
   - type: input
-    id: os-version
+    id: plugin
     attributes:
-      label: Which OS version are you using?
-      placeholder: "Windows 10/Ubuntu 22.04/MacOS 15.5"
-    validations:
-      required: true
-
-  - type: checkboxes
-    id: flatpak
-    attributes:
-      label: Are you using flatpak?
-      options:
-      - label: Check this if you installed flatpak version for Linux. If unsure, leave blank.
-
-
-  - type: checkboxes
-    id: login
-    attributes:
-      label: When do you experience the issue?
-      options:
-      - label: While logged in
-      - label: While logged out
-      - label: N/A
-
-  - type: dropdown
-    id: vpn
-    attributes:
-      label: Are you using a VPN?
-      multiple: false
-      options:
-        - "No"
-        - "Yes"
-    validations:
-      required: true
-
-  - type: textarea
-    id: grayjay-references
-    attributes:
-      label: References
-      description: |
-        Are there any other GitHub issues, whether open or closed, that are related to the problem you've described above? If so, please create a list below that mentions each of them. For example:
-        ```
-          - #10
-        ```
-      placeholder:
-      value:
-    validations:
-      required: false
+      label: Source / plugin involved (if any)
+      description: Name and version, from Sources → the plugin.
+      placeholder: "YouTube, version 12"
 
   - type: textarea
     id: logs
     attributes:
-      label: Relevant log output
-      description: Please copy and paste any relevant log output. This will be automatically formatted into code, so no need for backticks.
+      label: Log output
+      description: Paste anything relevant from log.txt in the Glassjay install folder. Remove any personal details first.
       render: shell
-
-  - type: markdown
-    attributes:
-      value: |
-        **Note:** If the submit button is disabled and you have filled out all required fields, please check that you did not forget a **Title** for the issue.
-

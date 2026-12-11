@@ -1,11 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Flatpak specific issue?
-    url: https://github.com/flathub/app.grayjay.Grayjay/issues
-    about: Please open an issue on flatpak repo for flatpak specific issues.
-  - name: Need a Grayjay License?
+  - name: Bug in official Grayjay?
+    url: https://github.com/futo-org/Grayjay.Desktop/issues
+    about: If it also happens in official Grayjay, report it to FUTO.
+  - name: Buy a Grayjay licence
     url: https://pay.futo.org/api/PaymentPortal
-    about: Purchase a Grayjay license with FutoPay
-  - name: Plugin Building, Usage, or other Questions
-    url: https://chat.futo.org/#narrow/stream/46-Grayjay
-    about: Grayjays Community Chat
+    about: Grayjay is made by FUTO. Support them by buying a licence.
