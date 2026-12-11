@@ -101,9 +101,9 @@ const SideBarTabs: Component<{ compact?: boolean; row?: boolean; focusGroup?: st
       onDragLeave={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) setDropAt(undefined); }}
       onDrop={(e) => onDrop(e, tabs().length)}>
       <Show when={tabs().length} fallback={
-        <Show when={!props.compact}>
+        <Show when={!props.compact && !props.row}>
           <div class="g-tabs-empty" classList={{ 'g-tabs-drop': dropAt() !== undefined }}>
-            {props.row ? 'Tabs: middle-click a video or drag one here' : 'No tabs yet. Middle-click a video, drag one here, or use ⋯ → Open in new tab.'}
+            {'No tabs yet. Middle-click a video, drag one here, or use ⋯ → Open in new tab.'}
           </div>
         </Show>
       }>

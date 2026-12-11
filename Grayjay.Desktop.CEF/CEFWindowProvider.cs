@@ -450,7 +450,7 @@ namespace Grayjay.Desktop.CEF
 
             public async Task SetZoomAsync(double zoom, CancellationToken cancellationToken = default)
             {
-                await _window.SetZoomAsync(zoom, cancellationToken);
+                await _window.SetZoomAsync(zoom, cancellationToken); GlassMinSize.SetZoomLevel(zoom); // main window only (the hook checks the title)
             }
 
             public async Task CloseAsync(CancellationToken cancellationToken = default)

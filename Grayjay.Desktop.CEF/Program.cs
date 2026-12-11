@@ -660,7 +660,8 @@ namespace Grayjay.Desktop
                 );
                 await window.SetModifyRequestsAsync(true, false);
                 var mainWindow = window;
-                GlassMinSize.Start(() => mainWindow.GetZoomAsync().WaitAsync(TimeSpan.FromSeconds(1)).GetAwaiter().GetResult());
+                GlassMinSize.Start(() => mainWindow.GetZoomAsync());
+                window.OnFrameLoadEnd += (info) => { if (info.Url != null && info.Url.EndsWith("/web/index.html")) GlassMinSize.RefreshZoom(); };
                 linuxCdm?.AttachWindow(window, warm: GrayjaySettings.Instance.Playback.WarmupWidevineOnStartup);
                 if (scaleFactor != null && scaleFactor != 1.0)
                 {
@@ -671,6 +672,7 @@ namespace Grayjay.Desktop
                             if (frameLoadInfo.Url != null && frameLoadInfo.Url.EndsWith("/web/index.html"))
                             {
                                 await window.SetZoomAsync(scaleFactor.Value);
+                                GlassMinSize.SetZoomLevel(scaleFactor.Value);
                                 Logger.i(nameof(Program), "Set page scale factor.");
                             }
                             Logger.i(nameof(Program), "OnLoadEnd: " + frameLoadInfo.Url);

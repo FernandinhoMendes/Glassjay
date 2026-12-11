@@ -110,3 +110,7 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Minimum window size: the page never gets smaller than 800x540 (follows display scaling and page zoom, e.g. 120% / the TV layout). JustCef ignores its minimum for the main (views) window, so Grayjay.Desktop.CEF/GlassMinSize.cs watches for the end of a resize and grows the window back if it is too small.
 - Minimum window size is now a hard stop while dragging: Grayjay.Desktop.CEF/GlassNative/glassminsize.dll (built with GlassNative/build.ps1, MSVC) is hooked onto the main window's thread and raises the minimum the window reports; the snap-back stays as a fallback.
 - Classic: the Settings window keeps the glass themes' layout (rules under .g-settings stay on; original.css makes them flat), so switching theme no longer moves things; the Appearance page's .ga container counts as our own.
+- Minimum size: the zoom is no longer polled every 3s over the window's IPC link (suspected in a window that lost its token); it's read at page load and at resize start, and pushed when SetZoom changes it.
+- AMOLED: the floating pill is near-black (no colour from what's behind it); darker glider.
+- Standard glass buttons have no backdrop blur (it left a seam line across buttons in scrolling panels).
+- Classic: Settings' Import button is a flat rounded button. Top-bar tab row: no empty-state hint.

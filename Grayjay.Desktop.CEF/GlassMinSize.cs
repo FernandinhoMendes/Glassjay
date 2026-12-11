@@ -25,7 +25,7 @@ namespace Grayjay.Desktop.CEF
         private static SetMinFn? _setMin;
         private static IntPtr _dll, _hookProc;
         private static readonly HashSet<uint> _hookedThreads = new();
-        private static Timer? _zoomTimer; // page zoom changes after startup (scale setting, TV layout)
+
         private const uint WINEVENT_OUTOFCONTEXT = 0x0000;
         private const uint WINEVENT_SKIPOWNPROCESS = 0x0002;
         private const uint SWP_NOMOVE = 0x0002, SWP_NOZORDER = 0x0004, SWP_NOACTIVATE = 0x0010;
@@ -50,14 +50,38 @@ namespace Grayjay.Desktop.CEF
         [StructLayout(LayoutKind.Sequential)] private struct MSG { public IntPtr h; public uint m; public IntPtr w, l; public uint t; public int x, y; }
 
         private static WinEventProc? _proc; // kept alive for the native callback
-        private static Func<double>? _zoom;
+        private static double _zoomLevel; // CEF zoom level of the main window, set by SetZoomLevel
         private static readonly string _baseDir = AppContext.BaseDirectory;
 
-        // zoom: the page zoom (Grayjay's scale setting, the TV layout), since the minimum is in page pixels.
-        public static void Start(Func<double>? zoom = null)
+        // Called wherever the main window's zoom is set (Grayjay's scale setting, the TV layout): the minimum
+        // is in page pixels. Pushed rather than asked for, so this adds no traffic to the window's IPC link.
+        public static void SetZoomLevel(double level)
         {
+            if (double.IsNaN(level)) return;
+            _zoomLevel = level;
+            try { UpdateMin(); } catch { }
+        }
+
+        // The engine also restores a zoom it saved for the page, so the level is read once at page load and
+        // at the start of each resize (one call each, no polling).
+        private static Func<Task<double>>? _readZoom;
+        private static int _reading;
+        public static void RefreshZoom()
+        {
+            var read = _readZoom;
+            if (read == null || Interlocked.Exchange(ref _reading, 1) == 1) return;
+            _ = Task.Run(async () =>
+            {
+                try { SetZoomLevel(await read().WaitAsync(TimeSpan.FromSeconds(2))); }
+                catch { }
+                finally { Interlocked.Exchange(ref _reading, 0); }
+            });
+        }
+
+        public static void Start(Func<Task<double>>? readZoom = null)
+        {
+            _readZoom = readZoom;
             if (!OperatingSystem.IsWindows() || _proc != null) return;
-            _zoom = zoom;
             var t = new Thread(() =>
             {
                 try
@@ -77,7 +101,6 @@ namespace Grayjay.Desktop.CEF
                 catch { }
             }) { IsBackground = true, Name = "GlassMinSize" };
             t.Start();
-            _zoomTimer = new Timer(_ => { try { UpdateMin(); } catch { } }, null, TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(3));
         }
 
         private static void LoadHookDll()
@@ -122,8 +145,7 @@ namespace Grayjay.Desktop.CEF
         // CEF reports a zoom level; the factor is 1.2^level (level 1 = 120%).
         private static double Zoom()
         {
-            double z = 1.0;
-            try { var level = _zoom?.Invoke(); if (level != null) z = Math.Pow(1.2, level.Value); } catch { }
+            double z = Math.Pow(1.2, _zoomLevel);
             return double.IsNaN(z) || z < 0.5 || z > 3.0 ? 1.0 : z;
         }
 
@@ -133,7 +155,7 @@ namespace Grayjay.Desktop.CEF
             {
                 if (hwnd == IntPtr.Zero || idObject != 0 || GetAncestor(hwnd, GA_ROOT) != hwnd) return;
                 if (!IsOurMainWindow(hwnd)) return;
-                if (ev == EVENT_SYSTEM_MOVESIZESTART) { HookWindow(hwnd); UpdateMin(); return; }
+                if (ev == EVENT_SYSTEM_MOVESIZESTART) { HookWindow(hwnd); UpdateMin(); RefreshZoom(); return; }
                 if (IsZoomed(hwnd) || IsIconic(hwnd)) return;
                 if (!GetWindowRect(hwnd, out var r)) return;
                 var dpi = GetDpiForWindow(hwnd);

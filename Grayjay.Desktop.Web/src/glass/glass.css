@@ -678,8 +678,8 @@ html, body { background: #07090F !important; }
   background: var(--lg-fill) padding-box, var(--lg-rim) border-box !important;
   border: 1px solid transparent !important;
   box-shadow: var(--lg-glow) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(1.12);
-  backdrop-filter: blur(16px) saturate(1.9) brightness(1.12);
+  /* No backdrop blur: these sit on solid pages, and inside scrolling panels the blur was cut at the
+     panel's edge, leaving a thin line across the button. */
   transition: filter .18s ease, transform .18s ease;
 }
 [class*="_container_"][style*="--btn-bg: #019BE7" i],
@@ -2966,3 +2966,18 @@ body:not([data-input-source="pointer"]) .g-pill-item:focus-visible { background:
 }
 
 /* g-keep:end */
+
+/* AMOLED floating pill: near-black like the rest of the theme. With a clear glass setting the pill
+   used to pick up the colours of whatever was behind it (a bright video turned it beige/blue). */
+:root[data-glass-amoled="on"] .g-pill {
+  background: rgba(0, 0, 0, max(.72, calc(var(--g-fill-alpha) + .3))) !important;
+  -webkit-backdrop-filter: blur(calc(var(--g-blur) + 14px)) saturate(1) brightness(.55) !important;
+  backdrop-filter: blur(calc(var(--g-blur) + 14px)) saturate(1) brightness(.55) !important;
+  border-color: rgba(255, 255, 255, .09) !important;
+}
+:root[data-glass-amoled="on"] .g-pill-glider {
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(255, 255, 255, .10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 14px rgba(var(--g-accent-rgb), .12);
+}
+:root[data-glass-amoled="on"] .g-pill-item-on { background: rgba(255, 255, 255, .07); }
