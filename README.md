@@ -12,6 +12,12 @@ Grayjay useful, please support FUTO by buying it.
 FUTO's original readme is in [README.Grayjay.md](README.Grayjay.md). Every change made in
 Glassjay is listed in [MODIFIED.md](MODIFIED.md).
 
+> [!NOTE]
+> **Made with very heavy AI help.** Nearly all of Glassjay's changes (code, styling,
+> logo, build scripts and this readme) were written with an AI coding assistant,
+> directed and tested by a human. Expect rough edges, and please report anything
+> that breaks.
+
 ## Screenshots
 
 ![Glassjay with the glass look (Dark theme)](docs/screenshots/glass-dark.jpg)
