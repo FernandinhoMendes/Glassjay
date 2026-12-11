@@ -137,8 +137,9 @@ const GlassAppearance: Component = () => {
           { value: 'light', label: 'Light' },
           { value: 'dark', label: 'Dark' },
           { value: 'amoled', label: 'AMOLED' },
+          { value: 'original', label: 'Original' },
         ]} />
-        <div class="ga-hint">AMOLED is near-black, for OLED screens and dark rooms. Light mode is an early preview: some screens are still dark.</div>
+        <div class="ga-hint">AMOLED is near-black, for OLED screens and dark rooms. Original is Grayjay's own look without the glass; tabs, the pill, language and the other additions keep working. Light mode is an early preview: some screens are still dark.</div>
       </div>
 
       <button class="ga-reset" onClick={() => resetGlass()} use:focusable={{ onPress: () => resetGlass() }}>Reset appearance</button>

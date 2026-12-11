@@ -1,0 +1,43 @@
+/* Glass build: "Original" theme (Settings → Appearance → Theme → Original).
+   The glass restyles of Grayjay's screens are switched off at build time (glass-original.mjs),
+   so Grayjay looks like itself. What's left here is for the glass build's own additions (tabs,
+   floating pill, Appearance page, …): flat Grayjay-coloured surfaces instead of glass. */
+:root[data-glass-original="on"] {
+  --g-base: 27, 27, 27 !important;
+  --g-fill-alpha: 1 !important;
+  --g-blur: 0px !important;
+  --g-saturate: 1 !important;
+  --g-text: #FFFFFF !important;
+  --g-text-dim: rgba(255, 255, 255, 0.6) !important;
+  --g-hair: #2A2A2A !important;
+  --g-outline-color: #2A2A2A !important;
+  --g-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+  --g-edge: none !important;
+}
+:root[data-glass-original="on"] body { background: #000 !important; }
+
+/* No glass anywhere: no blur, no refraction, no glass background behind the app. */
+:root[data-glass-original="on"] *,
+:root[data-glass-original="on"] *::before,
+:root[data-glass-original="on"] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-glass-original="on"] .g-backdrop,
+:root[data-glass-original="on"] .g-glass-svg { display: none !important; }
+
+/* Floating pill and its sliding highlight: solid, like Grayjay's own bars. */
+:root[data-glass-original="on"] .g-pill { background: #141414 !important; border: 1px solid #2A2A2A !important; box-shadow: 0 8px 24px rgba(0, 0, 0, .55) !important; }
+:root[data-glass-original="on"] .g-pill-glider { background: #2A2A2A !important; border: 0 !important; box-shadow: none !important; }
+:root[data-glass-original="on"] .g-pill-glider::before,
+:root[data-glass-original="on"] .g-pill-glider::after { display: none !important; }
+:root[data-glass-original="on"] .g-pill-item-on { color: #FFFFFF !important; }
+
+/* Tabs: plain dark cards. */
+:root[data-glass-original="on"] .g-tab { background: #1B1B1B !important; border-color: #2A2A2A !important; box-shadow: none !important; }
+:root[data-glass-original="on"] .g-tab:hover { background: #252525 !important; }
+
+/* Sidebar: the glass build's logo is a big image (the glass skin sized it), and on the buy
+   button the glass build's own icon sits next to Grayjay's, so only Grayjay's shows here. */
+:root[data-glass-original="on"] [class*="_grayjay_"] > img { width: 40px; height: 40px; border-radius: 10px; }
+:root[data-glass-original="on"] .g-sb-icon-wrap { display: none !important; }

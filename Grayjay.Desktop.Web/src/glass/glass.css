@@ -2892,6 +2892,7 @@ body:not([data-input-source="pointer"]) .g-pill-item:focus-visible { background:
 :root.g-modal-open .g-backdrop * { animation-play-state: paused !important; }
 .g-settings [class*="_settingsContainer_"] [class*="_containerScroll_"] { will-change: scroll-position; contain: paint; }
 
+/* g-keep:start */
 /* ======================================================================================
    Narrow windows (about 1100 CSS px and below; at 120% Windows scaling that's a ~1300 px window).
    Everything here is skipped in the TV layout: TV zooms the page, which also makes it "narrow",
@@ -2963,3 +2964,5 @@ body:not([data-input-source="pointer"]) .g-pill-item:focus-visible { background:
   :root[data-glass-nav="pill"]:not([data-glass-layout="tv"]) .g-pill-item { min-width: 0 !important; width: 48px !important; height: 48px !important; padding: 0 !important; gap: 0 !important; flex: none; }
   :root[data-glass-nav="pill"]:not([data-glass-layout="tv"]) .g-pill-item > span:not(.g-icon-wrap) { display: none; }
 }
+
+/* g-keep:end */

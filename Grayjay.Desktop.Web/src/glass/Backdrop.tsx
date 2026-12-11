@@ -6,6 +6,7 @@ import { useInterfaceLanguage } from './i18n';
 import { useVideo, VideoState } from '../contexts/VideoProvider';
 import './glass.css';
 import './light.css';
+import './original.css';
 
 function bestThumb(sources?: { url: string; quality: number }[]): string | undefined {
   if (!sources?.length) return undefined;
@@ -185,6 +186,8 @@ const Backdrop: Component = () => {
   const wantsThumbs = () => glass.backdrop === 'thumbnails' || (glass.backdrop === 'video' && !videoThumb());
 
   return (
+    // Original theme: no glass background at all (and no thumbnail mirroring work behind it).
+    <Show when={glass.theme !== 'original'}>
     <div class="g-backdrop" aria-hidden="true">
       {/* Gradient sits underneath: shows on its own, or softly fills gaps between glows. */}
       <Switch>
@@ -201,6 +204,7 @@ const Backdrop: Component = () => {
       </Show>
       <div class="g-backdrop-shade" />
     </div>
+    </Show>
   );
 };
 

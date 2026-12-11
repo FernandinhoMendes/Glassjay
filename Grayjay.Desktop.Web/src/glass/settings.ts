@@ -8,7 +8,7 @@ import { Backend } from '../backend/Backend';
 
 export type Backdrop = 'thumbnails' | 'video' | 'gradient';
 export type NavStyle = 'sidebar' | 'pill';
-export type ThemeMode = 'system' | 'light' | 'dark' | 'amoled';
+export type ThemeMode = 'system' | 'light' | 'dark' | 'amoled' | 'original';
 export type LayoutMode = 'standard' | 'tv';
 
 /** How much bigger everything is in the TV layout. */
@@ -80,7 +80,7 @@ const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)');
 
 function resolvedTheme(): 'light' | 'dark' {
   if (glass.theme === 'system') return systemDark?.matches === false ? 'light' : 'dark';
-  return glass.theme === 'amoled' ? 'dark' : glass.theme;
+  return glass.theme === 'amoled' || glass.theme === 'original' ? 'dark' : glass.theme;
 }
 
 function sanitize(raw: any): Partial<GlassSettings> {
@@ -91,7 +91,7 @@ function sanitize(raw: any): Partial<GlassSettings> {
   if (typeof raw.clarity === 'number') out.clarity = Math.min(100, Math.max(0, raw.clarity));
   if (typeof raw.outlines === 'boolean') out.outlines = raw.outlines;
   if (typeof raw.accent === 'string' && /^#[0-9a-f]{6}$/i.test(raw.accent)) out.accent = raw.accent;
-  if (['system', 'light', 'dark', 'amoled'].includes(raw.theme)) out.theme = raw.theme;
+  if (['system', 'light', 'dark', 'amoled', 'original'].includes(raw.theme)) out.theme = raw.theme;
   if (typeof raw.refraction === 'boolean') out.refraction = raw.refraction;
   if (typeof raw.ambient === 'boolean') out.ambient = raw.ambient;
   if (['standard', 'tv'].includes(raw.layout)) out.layout = raw.layout;
@@ -120,7 +120,9 @@ export function startGlass() {
       root.dataset.glassRefraction = glass.refraction ? 'on' : 'off';
       root.dataset.glassTheme = resolvedTheme();
       root.dataset.glassAmoled = glass.theme === 'amoled' ? 'on' : 'off';
-      try { localStorage.setItem('g-amoled', glass.theme === 'amoled' ? '1' : '0'); } catch {} // read by the boot splash in index.html
+      // 'original': Grayjay's own look (glass restyles switched off, see vite.config.ts), new features kept.
+      root.dataset.glassOriginal = glass.theme === 'original' ? 'on' : 'off';
+      try { localStorage.setItem('g-amoled', glass.theme === 'amoled' || glass.theme === 'original' ? '1' : '0'); } catch {} // read by the boot splash in index.html
       root.dataset.glassLayout = glass.layout;
       root.dataset.glassKeepSidebar = glass.keepSidebar && glass.nav === 'sidebar' ? 'on' : 'off';
     });

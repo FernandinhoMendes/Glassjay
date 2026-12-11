@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import solidPlugin from 'vite-plugin-solid';
+import glassOriginal from './glass-original.mjs';
 // import devtools from 'solid-devtools/vite';
 
 export default defineConfig({
@@ -20,6 +21,8 @@ export default defineConfig({
       protocol: "ws"
     }
   },
+  // Glass build: the "Original" theme switches the glass restyles off (see glass-original.mjs).
+  css: { postcss: { plugins: [glassOriginal()] } },
   build: {
     target: 'esnext',
   }
