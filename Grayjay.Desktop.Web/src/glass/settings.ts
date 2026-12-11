@@ -12,6 +12,7 @@ export type ThemeMode = 'system' | 'light' | 'dark' | 'amoled' | 'original';
 export type LayoutMode = 'standard' | 'tv';
 
 /** How much bigger everything is in the TV layout. */
+// CEF zoom LEVEL, not a factor: factor = 1.2^level (0 = 100%, 1.4 = about 129%).
 export const TV_ZOOM = 1.4;
 
 export interface GlassSettings {
@@ -127,15 +128,13 @@ export function startGlass() {
       root.dataset.glassKeepSidebar = glass.keepSidebar && glass.nav === 'sidebar' ? 'on' : 'off';
     });
 
-    // TV layout: real page zoom through Grayjay's window. Only touched once the saved
-    // value is known, and back to 1 only when switching away from TV.
-    let zoomed = false;
+    // TV layout: real page zoom through Grayjay's window, once the saved value is known.
+    // The normal layout is level 0 (100%), set at every start too: the engine remembers the last
+    // zoom per site, and this used to send 1 (= 120%) when leaving TV, which then stuck.
     createEffect(on(() => [glass.layout, loadedSignal()] as const, ([layout, ready]) => {
       if (!ready) return;
       const tv = layout === 'tv';
-      if (!tv && !zoomed) return;
-      zoomed = tv;
-      Backend.GET('/window/SetZoom?zoom=' + (tv ? TV_ZOOM : 1)).catch(e => console.error('Glass: zoom failed', e));
+      Backend.GET('/window/SetZoom?zoom=' + (tv ? TV_ZOOM : 0)).catch(e => console.error('Glass: zoom failed', e));
     }));
 
     // Save (debounced, so dragging the slider is one write) once the saved values are in.

@@ -60,12 +60,12 @@ namespace Grayjay.ClientServer.Controllers
                 StateWindow.RemoveState(id);
         }
 
-        // Glass build: TV layout page zoom (1 = normal).
+        // Glass build: page zoom as a CEF zoom level (0 = 100%, factor = 1.2^level); used by the TV layout.
         [HttpGet]
         public async Task<bool> SetZoom(double zoom)
         {
             if (double.IsNaN(zoom)) return false;
-            zoom = Math.Clamp(zoom, 0.5, 3.0);
+            zoom = Math.Clamp(zoom, -3.0, 4.0);
             foreach (var w in GrayjayServer.Instance.AppWindows)
             {
                 try { await w.SetZoomAsync(zoom); }
