@@ -17,6 +17,9 @@ Glassjay is listed in [MODIFIED.md](MODIFIED.md).
 > logo, build scripts and this readme) were written with an AI coding assistant,
 > directed and tested by a human. Expect rough edges, and please report anything
 > that breaks.
+>
+> **A personal project first and foremost.** Glassjay is made for my own use and
+> shared in case others like it. Don't expect frequent updates.
 
 ## Screenshots
 
