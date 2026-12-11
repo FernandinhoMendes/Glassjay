@@ -7,13 +7,25 @@ namespace Grayjay.Desktop.CEF
     // Glass: smallest main window, 800x540 in app (CSS) pixels.
     // The main window uses CEF views, where JustCef never applies its minimum size (GetMinimumSize is
     // commented out in the native ipc.cc), and the window lives in justcefnative.exe, so its window
-    // procedure can't be hooked from here. Instead: when the user finishes resizing the main window and
-    // it's smaller than the minimum (scaled for the monitor it's on), it grows back to the minimum.
+    // procedure can't be subclassed from here. So glassminsize.dll (GlassNative\) is set as a hook on the
+    // window's thread and raises the minimum Windows asks for while resizing: the window stops at the limit.
+    // Fallback if the DLL can't load: when a resize ends below the minimum, the window grows back.
     internal static class GlassMinSize
     {
         public const int MinWidth = 800, MinHeight = 540;
 
-        private const uint EVENT_SYSTEM_MOVESIZEEND = 0x000B;
+        private const uint EVENT_SYSTEM_MOVESIZESTART = 0x000A, EVENT_SYSTEM_MOVESIZEEND = 0x000B;
+        private const int WH_CALLWNDPROCRET = 12;
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr LoadLibrary(string path);
+        [DllImport("kernel32.dll", CharSet = CharSet.Ansi)] private static extern IntPtr GetProcAddress(IntPtr mod, string name);
+        [DllImport("user32.dll")] private static extern IntPtr SetWindowsHookEx(int id, IntPtr proc, IntPtr mod, uint thread);
+        [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc cb, IntPtr l);
+        private delegate bool EnumProc(IntPtr h, IntPtr l);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] private delegate void SetMinFn(int w, int h);
+        private static SetMinFn? _setMin;
+        private static IntPtr _dll, _hookProc;
+        private static readonly HashSet<uint> _hookedThreads = new();
+        private static Timer? _zoomTimer; // page zoom changes after startup (scale setting, TV layout)
         private const uint WINEVENT_OUTOFCONTEXT = 0x0000;
         private const uint WINEVENT_SKIPOWNPROCESS = 0x0002;
         private const uint SWP_NOMOVE = 0x0002, SWP_NOZORDER = 0x0004, SWP_NOACTIVATE = 0x0010;
@@ -51,12 +63,68 @@ namespace Grayjay.Desktop.CEF
                 try
                 {
                     _proc = OnEvent;
-                    if (SetWinEventHook(EVENT_SYSTEM_MOVESIZEEND, EVENT_SYSTEM_MOVESIZEEND, IntPtr.Zero, _proc, 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS) == IntPtr.Zero) return;
+                    LoadHookDll();
+                    // Hook the main window as soon as it shows (it's created before this runs).
+                    for (int i = 0; i < 120 && _hookedThreads.Count == 0 && _dll != IntPtr.Zero; i++)
+                    {
+                        var main = FindMainWindow();
+                        if (main != IntPtr.Zero) { HookWindow(main); break; }
+                        Thread.Sleep(500);
+                    }
+                    if (SetWinEventHook(EVENT_SYSTEM_MOVESIZESTART, EVENT_SYSTEM_MOVESIZEEND, IntPtr.Zero, _proc, 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS) == IntPtr.Zero) return;
                     while (GetMessage(out var msg, IntPtr.Zero, 0, 0)) { TranslateMessage(ref msg); DispatchMessage(ref msg); }
                 }
                 catch { }
             }) { IsBackground = true, Name = "GlassMinSize" };
             t.Start();
+            _zoomTimer = new Timer(_ => { try { UpdateMin(); } catch { } }, null, TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(3));
+        }
+
+        private static void LoadHookDll()
+        {
+            try
+            {
+                var path = Path.Combine(_baseDir, "glassminsize.dll");
+                if (!File.Exists(path)) return;
+                _dll = LoadLibrary(path);
+                if (_dll == IntPtr.Zero) return;
+                _hookProc = GetProcAddress(_dll, "GlassHookProc");
+                var set = GetProcAddress(_dll, "GlassSetMin");
+                if (_hookProc == IntPtr.Zero || set == IntPtr.Zero) { _dll = IntPtr.Zero; return; }
+                _setMin = Marshal.GetDelegateForFunctionPointer<SetMinFn>(set);
+            }
+            catch { _dll = IntPtr.Zero; }
+        }
+
+        // Tells the DLL the minimum (shared between processes), page zoom applied; it adds DPI and frame.
+        private static void UpdateMin()
+        {
+            var z = Zoom();
+            _setMin?.Invoke((int)Math.Round(MinWidth * z), (int)Math.Round(MinHeight * z));
+        }
+
+        private static void HookWindow(IntPtr hwnd)
+        {
+            if (_dll == IntPtr.Zero) return;
+            var tid = GetWindowThreadProcessId(hwnd, out _);
+            if (tid == 0 || _hookedThreads.Contains(tid)) return;
+            UpdateMin();
+            if (SetWindowsHookEx(WH_CALLWNDPROCRET, _hookProc, _dll, tid) != IntPtr.Zero) _hookedThreads.Add(tid);
+        }
+
+        private static IntPtr FindMainWindow()
+        {
+            IntPtr found = IntPtr.Zero;
+            EnumWindows((h, l) => { if (IsOurMainWindow(h)) { found = h; return false; } return true; }, IntPtr.Zero);
+            return found;
+        }
+
+        // CEF reports a zoom level; the factor is 1.2^level (level 1 = 120%).
+        private static double Zoom()
+        {
+            double z = 1.0;
+            try { var level = _zoom?.Invoke(); if (level != null) z = Math.Pow(1.2, level.Value); } catch { }
+            return double.IsNaN(z) || z < 0.5 || z > 3.0 ? 1.0 : z;
         }
 
         private static void OnEvent(IntPtr hook, uint ev, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
@@ -64,16 +132,12 @@ namespace Grayjay.Desktop.CEF
             try
             {
                 if (hwnd == IntPtr.Zero || idObject != 0 || GetAncestor(hwnd, GA_ROOT) != hwnd) return;
-                if (IsZoomed(hwnd) || IsIconic(hwnd)) return;
                 if (!IsOurMainWindow(hwnd)) return;
+                if (ev == EVENT_SYSTEM_MOVESIZESTART) { HookWindow(hwnd); UpdateMin(); return; }
+                if (IsZoomed(hwnd) || IsIconic(hwnd)) return;
                 if (!GetWindowRect(hwnd, out var r)) return;
                 var dpi = GetDpiForWindow(hwnd);
-                var scale = dpi >= 96 ? dpi / 96.0 : 1.0;
-                double z = 1.0;
-                // CEF reports a zoom level; the factor is 1.2^level (level 1 = 120%).
-                try { var level = _zoom?.Invoke(); if (level != null) z = Math.Pow(1.2, level.Value); } catch { }
-                if (double.IsNaN(z) || z < 0.5 || z > 3.0) z = 1.0;
-                scale *= z;
+                var scale = (dpi >= 96 ? dpi / 96.0 : 1.0) * Zoom();
                 int w = r.R - r.L, h = r.B - r.T;
                 // The minimum is for the page, so add the title bar and borders.
                 int frameW = 0, frameH = 0;
