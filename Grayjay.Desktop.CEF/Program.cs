@@ -678,7 +678,7 @@ namespace Grayjay.Desktop
                     minimumHeight: GlassMinHeight(),
                     preferredWidth: 1300,
                     preferredHeight: 950,
-                    title: "Grayjay",
+                    title: "Glassjay",
                     iconPath: Utilities.FindFile("grayjay.png"),
                     appId: "com.futo.grayjay.desktop",
                     fullscreen: isFullscreen,

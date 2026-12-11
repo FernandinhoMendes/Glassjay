@@ -1,93 +1,53 @@
+# Glassjay
 
-# Grayjay Desktop
-Grayjay is a multi-platform media application that allows you to watch content from multiple platforms in a single application. Using an extendable plugin system developers can make new integrations with additional platforms. Plugins are cross-compatible between Android and Desktop.
+Glassjay is an **unofficial, modified version of [Grayjay Desktop](https://grayjay.app/desktop/)**
+with a liquid-glass look. It is not made, supported or endorsed by FUTO.
 
-FUTO is an organization dedicated to developing, both through in-house engineering and investment, technologies that frustrate centralization and industry consolidation.
+Grayjay is made by FUTO Holdings, Inc. and is licensed under the
+[Source First License 1.1](LICENSE.md). Glassjay keeps that licence unchanged:
+it may only be used and shared **free of charge, for non-commercial purposes**,
+and its payment features (Buy Grayjay) work as they do in Grayjay. If you find
+Grayjay useful, please support FUTO by buying it.
 
-For more elaborate showcase of features and downloads, check out the website.
-Website: https://grayjay.app/desktop/
+FUTO's original readme is in [README.Grayjay.md](README.Grayjay.md). Every change made in
+Glassjay is listed in [MODIFIED.md](MODIFIED.md).
 
-**NOTE for MacOS Users:** Our Apple signing/notarization is not entirely done yet, thus you have to run the following command once to run the application.
-```
-xattr -c ./Grayjay_osx-arm64.app
+## What's different
 
-```
-or
-```
-xattr -c ./Grayjay_osx-x64.app
-```
+- A glass look for the whole UI, with an Appearance section in Settings: accent colour,
+  glass clarity, outlines, what sits behind the glass, sidebar or floating-pill navigation,
+  and AMOLED, Classic and Light themes.
+- Tabs in the sidebar or top bar, a TV layout for controllers, smooth spring scrolling,
+  Portuguese and Spanish translations of the interface, and more (see MODIFIED.md).
+- Its own name, logo and data folder, so it can sit next to an official Grayjay install.
 
+Plugins are not modified: Glassjay uses the same sources as Grayjay.
 
-### Home
-Here you find the recommendations found on respective applications.
+## Install (Windows)
 
-![Home](https://gitlab.futo.org/videostreaming/Grayjay.Desktop/-/raw/master/imgs/home.PNG)
+Download `Glassjay-<version>-Setup-x64.exe` from Releases and run it. It installs for your
+user only, into `%LOCALAPPDATA%\Programs\Glassjay`, and keeps its data in that folder.
 
+## Updates
 
-### Sources
-Here you install new source plugins, change which sources are used, or configure your source behavior.
+When FUTO releases a new Grayjay version, Glassjay offers to update. The update is built on
+your own computer: it downloads the new official source from FUTO, applies the Glassjay
+changes on top and builds it. The first time, it also downloads Node.js and the .NET 8 SDK
+(about 300 MB) into `%USERPROFILE%\.gjg`. If the changes don't fit the new version, nothing
+is changed.
 
-![Sources](https://gitlab.futo.org/videostreaming/Grayjay.Desktop/-/raw/master/imgs/sources.PNG)
+## Building
 
-### Details
-Here is an example of what the video player looks like, we support various views so that you can view the video how you like. By default we show a theater view that becomes smaller when reading comments, while not entirely hiding it.
+Needs git, Node.js, the .NET 8 SDK, Inno Setup 6+ and a MinGit folder (portable git, shipped
+inside the app for the updater).
 
-|  |  |
-|--|--|
-| ![Details 1](https://gitlab.futo.org/videostreaming/Grayjay.Desktop/-/raw/master/imgs/detail1.PNG) | ![Details 2](https://gitlab.futo.org/videostreaming/Grayjay.Desktop/-/raw/master/imgs/detail2.PNG) |
-
-### Downloads
-Grayjay also supports downloads, allowing offline viewing of videos, as well as exporting them to files usable outside of Grayjay.
-
-![Downloads](https://gitlab.futo.org/videostreaming/Grayjay.Desktop/-/raw/master/imgs/download.PNG)
-
-### Channel
-![Channels](https://gitlab.futo.org/videostreaming/Grayjay.Desktop/-/raw/master/imgs/channel.PNG)
-
-
-### More..
-Grayjay Desktop has way more features than this, but for that, check out the website or download it yourself!
-
-
-
-## NixOS config
-
-Below a NixOS configuration in case you like to use Grayjay on NixOS.
-```
-(pkgs.buildFHSEnv {
-  name = "fhs";
-  targetPkgs = _: with pkgs; [
-    libz
-    icu
-    libgbm
-    openssl # For updater
-
-    xorg.libX11
-    xorg.libXcomposite
-    xorg.libXdamage
-    xorg.libXext
-    xorg.libXfixes
-    xorg.libXrandr
-    xorg.libxcb
-
-    gtk3
-    glib
-    nss
-    nspr
-    dbus
-    atk
-    cups
-    libdrm
-    expat
-    libxkbcommon
-    pango
-    cairo
-    udev
-    alsa-lib
-    mesa
-    libGL
-    libsecret
-  ];
-}).env
+```powershell
+cd Grayjay.Desktop.Web; npm install; cd ..
+powershell -ExecutionPolicy Bypass -File Glassjay.Build\build-installer.ps1 -MinGit <MinGit folder>
 ```
 
+The installer lands in `Glassjay.Build\Output`. The update patch is made from the commits
+between the `glass-base` tag (the official Grayjay release Glassjay is based on) and `main`.
+
+The window minimum-size helper (`Grayjay.Desktop.CEF\GlassNative\glassminsize.dll`) is
+prebuilt; `GlassNative\build.ps1` rebuilds it with the Visual Studio C++ build tools.

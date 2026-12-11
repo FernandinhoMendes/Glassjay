@@ -14,40 +14,41 @@ public static class Directories
         else
             dir = AppContext.BaseDirectory;
 
+        // Glassjay: its own data folder ("Glassjay"), so it never shares data with an official Grayjay install.
         if (!File.Exists(Path.Combine(dir, "Portable")) || OperatingSystem.IsMacOS())
         {
             string userDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             if (OperatingSystem.IsWindows())
             {
-                string oldStyleDir = Path.Combine(userDir, "Grayjay");
+                string oldStyleDir = Path.Combine(userDir, "Glassjay");
                 if (Directory.Exists(oldStyleDir))
                     dir = oldStyleDir;
                 else
                 {
                     string appDataDir = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-                    dir = Path.Combine(appDataDir, "Grayjay");
+                    dir = Path.Combine(appDataDir, "Glassjay");
                 }
             }
             else if (OperatingSystem.IsLinux())
             {
-                string oldStyleDir = Path.Combine(userDir, "Grayjay");
+                string oldStyleDir = Path.Combine(userDir, "Glassjay");
                 if (Directory.Exists(oldStyleDir))
                     dir = oldStyleDir;
                 else
                 {
                     string? xdgDataHome = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
                     if (!string.IsNullOrEmpty(xdgDataHome) && Directory.Exists(xdgDataHome))
-                        dir = Path.Combine(xdgDataHome, "Grayjay");
+                        dir = Path.Combine(xdgDataHome, "Glassjay");
                     else
                     {
                         string localShareDir = Path.Combine(userDir, ".local", "share");
                         if (Directory.Exists(localShareDir))
-                            dir = Path.Combine(localShareDir, "Grayjay");
+                            dir = Path.Combine(localShareDir, "Glassjay");
                         else
                         {
                             string configDir = Path.Combine(userDir, ".config");
                             if (Directory.Exists(configDir))
-                                dir = Path.Combine(configDir, "Grayjay");
+                                dir = Path.Combine(configDir, "Glassjay");
                             else
                                 dir = oldStyleDir; // Fallback to old-style
                         }
@@ -57,7 +58,7 @@ public static class Directories
             else if (OperatingSystem.IsMacOS())
             {
                 if (DirectoryIsWriteableReadable(Path.Combine(userDir, "Library/Application Support")))
-                    dir = Path.Combine(userDir, "Library/Application Support", "Grayjay");
+                    dir = Path.Combine(userDir, "Library/Application Support", "Glassjay");
                 else
                     dir = Path.Combine(userDir, "Containers", "com.futo.grayjay.desktop", "Data", "Library", "Application Support");
             }

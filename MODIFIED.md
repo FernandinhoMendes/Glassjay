@@ -1,7 +1,8 @@
-﻿# Modified copy
+# Modified copy: Glassjay
 
-This is a modified copy of Grayjay Desktop, changed for personal, non-commercial use
-under the Source First License 1.1 (see LICENSE.md, unchanged).
+Glassjay is a modified copy of Grayjay Desktop, changed and shared free of charge for
+non-commercial use under the Source First License 1.1 (see LICENSE.md, unchanged).
+It is not made or endorsed by FUTO.
 
 What was changed:
 - A "glass" look for the UI (Grayjay.Desktop.Web/src/glass/), with an Appearance
@@ -9,7 +10,7 @@ What was changed:
   behind the glass, sidebar or floating-pill navigation, and theme.
 - Small hooks in Grayjay.Desktop.Web/src/index.tsx, pages/Settings/index.tsx and
   components/menus/SideBar/index.tsx to load the above.
-- A different app icon.
+- A different name (Glassjay) and app icon (branding/glassjay.svg).
 - The app-update prompt (Grayjay.Desktop.CEF/Program.cs) only reports new official
   versions; it never installs them, because that would replace this build.
 
@@ -119,3 +120,5 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Page scrolling: every ScrollContainer (Home and the other main pages) uses the spring wheel scrolling from Settings. The engine's own wheel scrolling dropped a frame per notch (54 fps -> steady 60 fps measured on Home).
 - Video cards load the smallest thumbnail that is still sharp (getCardThumbnail, >= 360 quality) instead of the largest (up to 2560x1440), so decoding new thumbnails while scrolling doesn't drop frames.
 - Wheel scrolling: softer spring (10 rad/s for pages and lists, 14 for sideways rows) so each notch eases out as its own short glide (~0.5 s).
+- Renamed to Glassjay for publishing: window title, Glassjay.exe, installer (Glassjay.Build/, AppId Glassjay, install folder Programs\Glassjay), non-portable data folder "Glassjay" instead of "Grayjay" (Directories.cs), sidebar wordmark, page title and the About notice. New logo (branding/) drawn in the style of the original; FUTO's logo stays on the Buy Grayjay page and the official-sources button. The installer copies data once from an old "Grayjay Glass" install. FUTO's readme moved to README.Grayjay.md.
+- Sidebar tabs: the empty "No tabs yet…" hint is removed (the top-bar one already was).

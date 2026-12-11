@@ -351,7 +351,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
             <img src={grayjay} />
             <Show when={!isCollapsed()}>
               <div style="font-size: 20px; top: 2px; left: 60px; position: absolute;">
-              Grayjay
+              Glassjay
               </div>
             </Show>
             <Show when={!isCollapsed()}>

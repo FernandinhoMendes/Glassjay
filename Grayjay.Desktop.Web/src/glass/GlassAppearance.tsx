@@ -3,7 +3,7 @@ import { Component, For, JSX, Show } from 'solid-js';
 import { ACCENTS, Backdrop, LayoutMode, NavStyle, ThemeMode, glass, resetGlass, setGlass } from './settings';
 import { focusable } from '../focusable'; void focusable;
 import Toggle from '../components/basics/inputs/Toggle';
-import grayjayLogo from '../assets/grayjay.svg';
+import grayjayLogo from '../assets/glassjay.svg';
 
 function Segmented<T extends string>(props: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
@@ -49,7 +49,7 @@ const GlassAppearance: Component = () => {
         <div class="ga-preview">
           <div class="ga-preview-bar g-glass g-glass-refract">
             <img src={grayjayLogo} alt="" />
-            <span>Grayjay</span>
+            <span>Glassjay</span>
             <svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
           </div>
         </div>
@@ -150,7 +150,7 @@ const GlassAppearance: Component = () => {
       <button class="ga-reset" onClick={() => resetGlass()} use:focusable={{ onPress: () => resetGlass() }}>Reset appearance</button>
 
       <p class="ga-notice">
-        This is a modified copy of Grayjay with a glass look, made for personal use.
+        Glassjay is a modified version of Grayjay with a glass look. It is not made or endorsed by FUTO.
         Grayjay is made by FUTO Holdings, Inc. and licensed under the Source First License 1.1.
       </p>
     </div>

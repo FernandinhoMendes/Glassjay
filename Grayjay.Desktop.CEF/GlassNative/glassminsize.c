@@ -1,9 +1,9 @@
 // Glass: minimum size for the main window while it's being resized.
 // JustCef's main window (CEF views, in justcefnative.exe) reports no minimum size, so Windows lets
-// it shrink to nothing. Grayjay.exe installs this as a WH_CALLWNDPROCRET hook on the window's
+// it shrink to nothing. Glassjay.exe installs this as a WH_CALLWNDPROCRET hook on the window's
 // thread; inside the window's process it attaches a window procedure that, after the window answers
 // WM_GETMINMAXINFO, raises the minimum to the page size set with GlassSetMin (page pixels times page zoom), scaled for the monitor's DPI, plus the frame.
-// Build: GlassNative\build.ps1 (MSVC). Only acts on top-level windows titled "Grayjay".
+// Build: GlassNative\build.ps1 (MSVC). Only acts on top-level windows titled "Glassjay".
 #include <windows.h>
 
 #pragma data_seg(".gshared")
@@ -25,8 +25,8 @@ static BOOL IsMainWindow(HWND hwnd)
 {
     WCHAR title[16];
     if (GetAncestor(hwnd, GA_ROOT) != hwnd) return FALSE;
-    if (GetWindowTextW(hwnd, title, 16) != 7) return FALSE;
-    return lstrcmpW(title, L"Grayjay") == 0;
+    if (GetWindowTextW(hwnd, title, 16) != 8) return FALSE; // "Glassjay"
+    return lstrcmpW(title, L"Glassjay") == 0;
 }
 
 __declspec(dllexport) void __stdcall GlassStats(int* calls, int* mmi, int* applied)

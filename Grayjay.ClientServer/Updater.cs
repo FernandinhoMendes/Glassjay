@@ -1,4 +1,4 @@
-﻿using Grayjay.ClientServer.Settings;
+using Grayjay.ClientServer.Settings;
 using Grayjay.ClientServer.States;
 using Grayjay.Desktop.POC;
 using Grayjay.Desktop.POC.Port.States;
@@ -28,9 +28,9 @@ namespace Grayjay.ClientServer
         public static string GetSelfExecutablePath()
         {
             if (OperatingSystem.IsWindows())
-                return Path.GetFileName("Grayjay.exe");
+                return Path.GetFileName("Glassjay.exe");
             else if (OperatingSystem.IsLinux())
-                return Path.GetFileName("Grayjay");
+                return Path.GetFileName("Glassjay");
             else if (OperatingSystem.IsMacOS())
                 return Path.GetFileName("../Grayjay.Desktop.app");
             else throw new NotImplementedException();

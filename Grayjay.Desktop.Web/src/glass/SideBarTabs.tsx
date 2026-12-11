@@ -100,13 +100,8 @@ const SideBarTabs: Component<{ compact?: boolean; row?: boolean; focusGroup?: st
       onDragOver={(e) => { if (accepts(e)) { e.preventDefault(); if (!tabs().length) setDropAt(0); } }}
       onDragLeave={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) setDropAt(undefined); }}
       onDrop={(e) => onDrop(e, tabs().length)}>
-      <Show when={tabs().length} fallback={
-        <Show when={!props.compact && !props.row}>
-          <div class="g-tabs-empty" classList={{ 'g-tabs-drop': dropAt() !== undefined }}>
-            {'No tabs yet. Middle-click a video, drag one here, or use ⋯ → Open in new tab.'}
-          </div>
-        </Show>
-      }>
+      {/* Glass build: no empty-state hint (removed at the user's request). */}
+      <Show when={tabs().length}>
         <For each={tabs()}>
           {(t, i) => (
             <div class="g-tab" data-tab-url={tabUrl(t)} title={(t.name ?? '') + (t.author?.name ? '\n' + t.author.name : '')}

@@ -411,3 +411,11 @@ Grayjay_Steam.zip
 /Grayjay.Desktop.CEF/output.txt
 
 /Grayjay.ClientServer/wwwroot/web/assets/
+
+# Glassjay build output
+Glassjay.Build/stage/
+Glassjay.Build/updater/
+Glassjay.Build/Output/
+Grayjay.Desktop.CEF/GlassNative/*.obj
+Grayjay.Desktop.CEF/GlassNative/*.lib
+Grayjay.Desktop.CEF/GlassNative/*.exp

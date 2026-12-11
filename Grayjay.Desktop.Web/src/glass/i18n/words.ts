@@ -127,7 +127,7 @@ export const WORDS: [string, string, string][] = [
   ["No home results", "Sem resultados no Início", "No hay resultados en Inicio"],
   ["Install, configure, or enable more sources", "Instale, configure ou ative mais fontes", "Instala, configura o activa más fuentes"],
   ["Go to Sources", "Ir para Fontes", "Ir a Fuentes"],
-  ["Please install some sources to use Grayjay.", "Instale algumas fontes para usar o Grayjay.", "Instala algunas fuentes para usar Grayjay."],
+  ["Please install some sources to use Glassjay.", "Instale algumas fontes para usar o Glassjay.", "Instala algunas fuentes para usar Glassjay."],
   ["No sources?", "Sem fontes?", "¿Sin fuentes?"],
   ["You have no sources", "Não tem fontes", "No tienes fuentes"],
   ["No results found", "Nenhum resultado encontrado", "No se encontraron resultados"],
@@ -507,7 +507,7 @@ export const WORDS: [string, string, string][] = [
   ["Language", "Idioma", "Idioma"],
   ["Changes the app's own text. Video titles, channels and comments stay as they are.", "Muda o texto da própria app. Os títulos dos vídeos, canais e comentários ficam como estão.", "Cambia el texto de la propia app. Los títulos de los vídeos, los canales y los comentarios no cambian."],
   ["Reset appearance", "Repor aspeto", "Restablecer apariencia"],
-  ["This is a modified copy of Grayjay with a glass look, made for personal use. Grayjay is made by FUTO Holdings, Inc. and licensed under the Source First License 1.1.", "Esta é uma cópia modificada do Grayjay com um visual de vidro, feita para uso pessoal. O Grayjay é feito pela FUTO Holdings, Inc. e licenciado sob a Source First License 1.1.", "Esta es una copia modificada de Grayjay con aspecto de cristal, hecha para uso personal. Grayjay está hecho por FUTO Holdings, Inc. y tiene licencia Source First License 1.1."],
+  ["Glassjay is a modified version of Grayjay with a glass look. It is not made or endorsed by FUTO. Grayjay is made by FUTO Holdings, Inc. and licensed under the Source First License 1.1.", "O Glassjay é uma versão modificada do Grayjay com um visual de vidro. Não é feito nem apoiado pela FUTO. O Grayjay é feito pela FUTO Holdings, Inc. e licenciado sob a Source First License 1.1.", "Glassjay es una versión modificada de Grayjay con aspecto de cristal. No está hecho ni respaldado por FUTO. Grayjay está hecho por FUTO Holdings, Inc. y tiene licencia Source First License 1.1."],
 
   // ---- Settings: Grayjay's own (names and descriptions come from the backend) ----
   ["All", "Tudo", "Todo"],

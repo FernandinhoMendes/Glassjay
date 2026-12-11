@@ -171,13 +171,13 @@ namespace Grayjay.Desktop.CEF
             catch { }
         }
 
-        // The main window: a top-level window titled "Grayjay" owned by this install's justcefnative.exe
+        // The main window: a top-level window titled "Glassjay" owned by this install's justcefnative.exe
         // (login/interceptor windows have other titles and keep their own sizes).
         private static bool IsOurMainWindow(IntPtr hwnd)
         {
             var sb = new StringBuilder(64);
             GetWindowText(hwnd, sb, sb.Capacity);
-            if (sb.ToString() != "Grayjay") return false;
+            if (sb.ToString() != "Glassjay") return false;
             GetWindowThreadProcessId(hwnd, out var pid);
             try
             {
