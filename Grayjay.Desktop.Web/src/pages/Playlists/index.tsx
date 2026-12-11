@@ -210,8 +210,8 @@ const PlaylistsPage: Component = () => {
     <div class={styles.container}>
       <NavigationBar isRoot={true} defaultSearchType={ContentType.PLAYLIST} />
         <ScrollContainer ref={scrollContainerRef}>
-          {/* Glass build: the floating pill has its own Watch Later button, so no Watch Later row here. */}
-      <Show when={(video?.watchLater()?.length ?? 0) > 0 && glass.nav !== 'pill'}>
+          {/* Glass build: Watch Later has its own button (sidebar and floating pill), so no Watch Later row here. */}
+      <Show when={false && (video?.watchLater()?.length ?? 0) > 0}>
             <div class={styles.containerWatchLater}>
               <div class={styles.containerWatchLaterHeader}>
                 <div class={styles.textHeader} style={{"margin-left": "24px"}}>Watch Later</div>
