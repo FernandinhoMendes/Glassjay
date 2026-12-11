@@ -16,7 +16,13 @@ const GRAYJAY_TARGET = /\[class[*^|~$]?=|\.root-(content|container)\b|^\s*(html|
 // Our own components: g-…, ga-… (Appearance page), gb-… (boot splash) classes and ids.
 const OWN = /[.#]g[a-z]{0,2}-[\w-]+/;
 
+// Classes the glass build only added onto Grayjay's own screens to restyle them (Settings cards,
+// share/rating/sync cards, glows): treated like Grayjay's classes, so Classic shows them plain.
+// The Appearance page (.ga-…) inside Settings is ours and stays styled.
+const RESTYLE_WRAPPER = /\.g-(settings(-dialog)?|set-[\w-]+|rating-pill|share|sync-[\w-]+|ambient[\w-]*|sb-sheen)\b/;
+
 function keepSelector(sel) {
+  if (RESTYLE_WRAPPER.test(sel) && !/\.ga-[\w-]+/.test(sel)) return false;
   if (FEATURE_ATTR.test(sel)) return true;
   if (OWN.test(sel) && !GRAYJAY_TARGET.test(sel)) return true;
   return false;

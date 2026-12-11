@@ -43,6 +43,8 @@ const GlassAppearance: Component = () => {
           )}</For>
         </div>
 
+        <Show when={glass.theme === 'original'}><div class="ga-off-note">Not used in Classic: there's no glass to adjust.</div></Show>
+        <div class="ga-glass-only" classList={{ 'ga-off': glass.theme === 'original' }} inert={glass.theme === 'original' || undefined}>
         <Row title="Glass clarity" description="How see-through menus and navigation are. Text stays readable either way." />
         <div class="ga-preview">
           <div class="ga-preview-bar g-glass g-glass-refract">
@@ -72,8 +74,10 @@ const GlassAppearance: Component = () => {
         <Row inline title="Refraction" description="Bends what's behind the glass near its edges. Turn off if scrolling feels slow.">
           <div class="ga-toggle-wrap" use:focusable={{ onPress: () => setGlass('refraction', !glass.refraction) }}><Toggle value={glass.refraction} onToggle={(v) => setGlass('refraction', v)} /></div>
         </Row>
+        </div>
       </div>
 
+      <div class="ga-glass-only" classList={{ 'ga-off': glass.theme === 'original' }} inert={glass.theme === 'original' || undefined}>
       <div class="ga-label ga-label-out">Behind the glass</div>
       <div class="ga-card">
         <Segmented<Backdrop> value={glass.backdrop} onChange={(v) => setGlass('backdrop', v)} options={[
@@ -86,6 +90,7 @@ const GlassAppearance: Component = () => {
             : glass.backdrop === 'video' ? 'Colours from the video you are watching. Falls back to thumbnails when nothing is playing.'
             : 'A slowly drifting gradient in your accent colour.'}
         </div>
+      </div>
       </div>
 
       <div class="ga-label ga-label-out">Navigation</div>
@@ -137,9 +142,9 @@ const GlassAppearance: Component = () => {
           { value: 'light', label: 'Light' },
           { value: 'dark', label: 'Dark' },
           { value: 'amoled', label: 'AMOLED' },
-          { value: 'original', label: 'Original' },
+          { value: 'original', label: 'Classic' },
         ]} />
-        <div class="ga-hint">AMOLED is near-black, for OLED screens and dark rooms. Original is Grayjay's own look without the glass; tabs, the pill, language and the other additions keep working. Light mode is an early preview: some screens are still dark.</div>
+        <div class="ga-hint">AMOLED is near-black, for OLED screens and dark rooms. Classic is Grayjay's normal look without the glass; tabs, the pill, language and the other additions keep working. Light mode is an early preview: some screens are still dark.</div>
       </div>
 
       <button class="ga-reset" onClick={() => resetGlass()} use:focusable={{ onPress: () => resetGlass() }}>Reset appearance</button>

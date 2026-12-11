@@ -246,7 +246,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
       // Nav icons come first: the rail only takes the space they leave (at least one thumbnail), and scrolls past that.
       const allButtonsHeight = topButtonCount * 50 - 6;
       const railSpare = Math.max(82, availableSidebarTopButtonsHeight - allButtonsHeight);
-      const reserve = controller ? 0 : (collapsed() ? (railTabs ? Math.min(railTabs * 50 + 32, railSpare) : 0) : 190);
+      const reserve = collapsed() ? (railTabs ? Math.min(railTabs * 50 + 32, railSpare) : 0) : (controller ? 0 : 190);
       const topButtonsVisible = Math.max(1, Math.min(Math.floor((availableSidebarTopButtonsHeight - reserve + 6 /* gap */) / (44 + 6 /* gap */)), topButtonCount));
 
       if (useMoreButton) {
@@ -347,7 +347,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
               />
             </div>
           </Show>
-          <div class={styles.grayjay} oncontextmenu={()=>setDevClicked(devClicked$() + 1)}>
+          <div class={styles.grayjay} classList={{ "g-logo-collapsed": isCollapsed() }} oncontextmenu={()=>setDevClicked(devClicked$() + 1)}>
             <img src={grayjay} />
             <Show when={!isCollapsed()}>
               <div style="font-size: 20px; top: 2px; left: 60px; position: absolute;">
@@ -425,8 +425,8 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
           </Show>
         </div>
         <Show when={!isCollapsed() && remainingSpace$() > 150 && focus?.isControllerMode() !== true} fallback={
-          <Show when={isCollapsed() && tabs().length && focus?.isControllerMode() !== true} fallback={<div style="flex-grow:1"></div>}>
-            <div class="g-tabs-rail"><SideBarTabs compact /></div>
+          <Show when={isCollapsed() && tabs().length} fallback={<div style="flex-grow:1"></div>}>
+            <div class="g-tabs-rail"><SideBarTabs compact focusGroup="sidebar" focusBase={visibleTopButtonCount$() + 1 + (moreTopButtonCount$() > 0 ? 1 : 0)} /></div>
           </Show>
         }>
           <div class={styles.buttonListFill + " g-sb-fill"}>
@@ -442,7 +442,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
               <div class={styles.expandItems}>
                 <Switch>
                   <Match when={section$() === 'tabs'}>
-                    <SideBarTabs />
+                    <SideBarTabs focusGroup="sidebar" focusBase={visibleTopButtonCount$() + 1 + (moreTopButtonCount$() > 0 ? 1 : 0)} />
                   </Match>
                   <Match when={expandType$() == "subs"}>
                     <div style="height:100%;width:100%;min-height:0" ref={(el) => smoothWheel(el)}>

@@ -41,3 +41,31 @@
    button the glass build's own icon sits next to Grayjay's, so only Grayjay's shows here. */
 :root[data-glass-original="on"] [class*="_grayjay_"] > img { width: 40px; height: 40px; border-radius: 10px; }
 :root[data-glass-original="on"] .g-sb-icon-wrap { display: none !important; }
+
+/* Appearance page: the glass-only settings are greyed out in Classic (they change nothing there). */
+.ga-glass-only.ga-off { opacity: .38; filter: grayscale(1); pointer-events: none; user-select: none; }
+.ga-off-note { font-size: 13px; color: rgba(255,255,255,.75); margin: 4px 0 8px; font-style: italic; }
+
+/* Glow layers (ambient light around the player, sidebar sheen) aren't used in Classic. */
+:root[data-glass-original="on"] :is(.g-ambient, .g-ambient-thumbs, .g-ambient-thumb, .g-sb-sheen, .g-mini-glow, .g-mirror) { display: none !important; }
+
+/* Collapsed sidebar: Grayjay's "Alpha" label sits under the logo; leave room so it doesn't run into Home. */
+:root[data-glass-original="on"] [class*="_grayjay_"].g-logo-collapsed { margin-bottom: 26px !important; }
+
+/* Subscriptions in the sidebar: back to roomy rows (only the spacing changes). */
+:root[data-glass-original="on"] .g-sb-creator { padding-top: 9px !important; padding-bottom: 9px !important; }
+
+/* Sidebar buttons: a clicked button keeps keyboard focus, and Grayjay paints focus like hover,
+   so e.g. "Buy Grayjay" stayed lit after opening something else. Only keyboard/controller focus shows now. */
+:root[data-glass-original="on"] [class*="_sideBarButton_"]:focus:not(:focus-visible):not(:hover) { background: transparent; }
+:root[data-glass-original="on"] [class*="_sideBarButton_"][class*="_selected_"]:focus:not(:focus-visible):not(:hover) { background: rgba(255, 255, 255, 0.105); }
+
+/* Tab lists: Grayjay's dark scrollbar instead of the light default. */
+:root[data-glass-original="on"] :is(.g-tabs, .g-tabs-rail) { scrollbar-width: thin; scrollbar-color: #555 transparent; }
+:root[data-glass-original="on"] :is(.g-tabs, .g-tabs-rail)::-webkit-scrollbar { width: 8px; height: 8px; }
+:root[data-glass-original="on"] :is(.g-tabs, .g-tabs-rail)::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+:root[data-glass-original="on"] :is(.g-tabs, .g-tabs-rail)::-webkit-scrollbar-track { background: transparent; }
+
+/* Appearance page cards and switches: flat, like Grayjay's own panels. */
+:root[data-glass-original="on"] .ga-card { background: #1B1B1B !important; border: 1px solid #2A2A2A !important; box-shadow: none !important; }
+:root[data-glass-original="on"] .ga-card::before, :root[data-glass-original="on"] .ga-card::after { display: none !important; }

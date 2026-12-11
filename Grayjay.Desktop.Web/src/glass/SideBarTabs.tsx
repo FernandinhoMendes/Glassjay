@@ -1,10 +1,19 @@
 // Browser-style vertical tabs for the sidebar (see tabs.ts). Click plays a tab, the x or a
 // middle-click closes it, drag reorders; videos dragged in from the grid become tabs.
-import { Component, For, Show, createSignal, createEffect, on, onCleanup } from 'solid-js';
+// Right-click (or the controller's options button in TV mode) opens a menu to play or close a tab;
+// that's the only way to close one in the collapsed sidebar, which shows thumbnails only.
+import { Component, For, Show, batch, createMemo, createSignal, createEffect, on, onCleanup } from 'solid-js';
 import { tabs, tabUrl, closeTab, moveTab, openInTab, lastAdded } from './tabs';
 import { useVideo, VideoState } from '../contexts/VideoProvider';
 import { smoothWheel } from './smoothWheel';
 import { IPlatformVideo } from '../backend/models/content/IPlatformVideo';
+import SettingsMenu, { Menu, MenuItemButton } from '../components/menus/Overlays/SettingsMenu';
+import Anchor, { AnchorStyle } from '../utility/Anchor';
+import { InputSource } from '../nav';
+import { focusable } from '../focusable'; void focusable;
+import { Portal } from 'solid-js/web';
+import iconClose from '../assets/icons/icon24_close.svg';
+import iconPlay from '../assets/icons/icon24_play.svg';
 
 const TAB_TYPE = 'application/x-glass-tab';
 const VIDEO_TYPE = 'application/x-glass-video';
@@ -17,7 +26,7 @@ function thumbOf(v: IPlatformVideo): string | undefined {
   return ok?.url?.replace('u0026', '&');
 }
 
-const SideBarTabs: Component<{ compact?: boolean; row?: boolean }> = (props) => {
+const SideBarTabs: Component<{ compact?: boolean; row?: boolean; focusGroup?: string; focusBase?: number }> = (props) => {
   const video = useVideo();
   const [dropAt, setDropAt] = createSignal<number | undefined>();
   const [flash, setFlash] = createSignal<string | undefined>();
@@ -33,6 +42,31 @@ const SideBarTabs: Component<{ compact?: boolean; row?: boolean }> = (props) => 
     queueMicrotask(() => listRef?.querySelector(`[data-tab-url="${CSS.escape(a.url)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }));
   }, { defer: true }));
   onCleanup(() => window.clearTimeout(flashTimer));
+
+  // Tab menu (right-click / controller options).
+  const [menuTab, setMenuTab] = createSignal<IPlatformVideo>();
+  const [menuShow, setMenuShow] = createSignal(false);
+  const [menuSource, setMenuSource] = createSignal<InputSource>();
+  const menuAnchor = new Anchor(null, menuShow, props.row ? AnchorStyle.BottomRight : AnchorStyle.BottomLeft);
+  const play = (t: IPlatformVideo) => video?.actions.openVideo(t, undefined, video?.state() === VideoState.Fullscreen ? VideoState.Fullscreen : undefined);
+  const openMenu = (el: HTMLElement, t: IPlatformVideo, source: InputSource) => {
+    menuAnchor.setElement(el);
+    batch(() => { setMenuTab(t); setMenuSource(source); setMenuShow(true); });
+  };
+  const menu = createMemo<Menu>(() => {
+    const t = menuTab();
+    if (!t) return { title: '', items: [] } as Menu;
+    const url = tabUrl(t);
+    const others = tabs().filter(x => tabUrl(x) !== url);
+    return {
+      title: '',
+      items: [
+        new MenuItemButton('Play', iconPlay, undefined, () => play(t)),
+        new MenuItemButton('Close tab', iconClose, undefined, () => closeTab(url)),
+        ...(others.length ? [new MenuItemButton('Close other tabs', iconClose, undefined, () => others.forEach(x => closeTab(tabUrl(x))))] : []),
+      ],
+    } as Menu;
+  });
 
   const activeUrl = () => (video?.state() !== VideoState.Closed ? tabUrl(video?.video()) : undefined);
 
@@ -87,7 +121,19 @@ const SideBarTabs: Component<{ compact?: boolean; row?: boolean }> = (props) => 
               onDragOver={(e) => { if (accepts(e)) { e.preventDefault(); e.stopPropagation(); setDropAt(indexFromEvent(e, i())); } }}
               onDrop={(e) => { e.stopPropagation(); onDrop(e, indexFromEvent(e, i())); }}
               onDragEnd={() => setDropAt(undefined)}
-              onClick={() => video?.actions.openVideo(t, undefined, video?.state() === VideoState.Fullscreen ? VideoState.Fullscreen : undefined)}
+              onClick={() => play(t)}
+              onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); openMenu(e.currentTarget as HTMLElement, t, 'pointer' as InputSource); }}
+              use:focusable={{
+                groupId: props.focusGroup ?? 'glass-tabs',
+                groupType: props.row ? 'horizontal' : 'vertical',
+                groupIndices: [(props.focusBase ?? 0) + i()],
+                groupRememberLast: true,
+                ...(props.focusGroup === 'sidebar' ? { navAnchor: { x: 'left', y: 'center' }, groupEscapeDirs: ['right'], groupEscapeTo: { right: ['sources'] }, groupExitDirs: ['right'] } : {}),
+                onPress: () => play(t),
+                onPressLabel: 'Play',
+                onOptions: (el: HTMLElement, source: InputSource) => openMenu(el, t, source),
+                onOptionsLabel: 'Close or play',
+              }}
               onMouseDown={(e) => { if (e.button === 1) e.preventDefault(); }}
               onAuxClick={(e) => { if (e.button === 1) { e.preventDefault(); closeTab(tabUrl(t)); } }}>
               <div class="g-tab-thumb">
@@ -107,6 +153,8 @@ const SideBarTabs: Component<{ compact?: boolean; row?: boolean }> = (props) => 
           )}
         </For>
       </Show>
+      {/* Rendered at page level: the tab lists scroll and clip, and the menu is placed in page coordinates. */}
+      <Portal><SettingsMenu menu={menu()} show={menuShow()} onHide={() => batch(() => { setMenuShow(false); setMenuTab(undefined); })} anchor={menuAnchor} inputSource={menuSource()} /></Portal>
     </div>
   );
 };
