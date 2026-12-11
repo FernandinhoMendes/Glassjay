@@ -55,6 +55,7 @@ import { WatchLaterBackend } from '../../backend/WatchLaterBackend';
 import { focusable } from '../../focusable'; void focusable;
 import Button from '../../components/buttons/Button';
 import { InputSource } from '../../nav';
+import { smoothWheel } from '../../glass/smoothWheel';
 
 const DownloadsPage: Component = () => {
   const navigate = useNavigate();
@@ -633,7 +634,7 @@ const DownloadsPage: Component = () => {
             <h2 style="margin-bottom: 5px;">Downloaded</h2>
             <div class={styles.downloadFilterBar}>
               <InputText placeholder='Search' onTextChanged={(v) => setVideoSearch(v)} focusable={true} inputContainerStyle={{ 'height': '38px' }} />
-              <div class={styles.filters}>
+              <div class={styles.filters + " g-chip-row"} ref={(el) => smoothWheel(el, { axis: "x" })}>
                   <TogglePill name='Media' value={videoType$() == "media"} onToggle={()=>{setVideoType("media")}} focusableOpts={{}} />
                   <TogglePill name='Videos' value={videoType$() == "video"} onToggle={()=>{setVideoType("video")}} focusableOpts={{}} />
                   <TogglePill name='Audio' value={videoType$() == "audio"} onToggle={()=>{setVideoType("audio")}} focusableOpts={{}} />

@@ -2242,7 +2242,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                                     "margin-right": "40px",
                                     "margin-left": "40px",
                                     "margin-top": "28px"
-                                }} class={styles.recommendations}>
+                                }} class={styles.recommendations + " g-reco-row"}>
                                     <HorizontalScrollContainer ref={horizontalScrollRecommendContainerRef} subtle={true}>
                                         <HorizontalFlexibleArrayList outerContainerRef={horizontalScrollRecommendContainerRef}
                                             onEnd={onScrollEndRecommendations}

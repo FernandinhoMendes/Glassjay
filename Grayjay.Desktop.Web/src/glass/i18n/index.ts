@@ -8,12 +8,13 @@
 import { createEffect, on } from 'solid-js';
 import { glass } from '../settings';
 import { WORDS } from './words';
+import { PLUGIN_WORDS } from './pluginWords';
 
 export type Language = 'en' | 'pt-PT' | 'es';
 type Lang = Exclude<Language, 'en'>;
 
 const dict: Record<Lang, Map<string, string>> = { 'pt-PT': new Map(), es: new Map() };
-for (const [en, pt, es] of WORDS) {
+for (const [en, pt, es] of [...WORDS, ...PLUGIN_WORDS]) {
   if (pt) dict['pt-PT'].set(en, pt);
   if (es) dict.es.set(en, es);
 }

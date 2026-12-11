@@ -2891,3 +2891,75 @@ body:not([data-input-source="pointer"]) .g-pill-item:focus-visible { background:
 :root.g-modal-open .g-backdrop-layer *,
 :root.g-modal-open .g-backdrop * { animation-play-state: paused !important; }
 .g-settings [class*="_settingsContainer_"] [class*="_containerScroll_"] { will-change: scroll-position; contain: paint; }
+
+/* ======================================================================================
+   Narrow windows (about 1100 CSS px and below; at 120% Windows scaling that's a ~1300 px window).
+   Everything here is skipped in the TV layout: TV zooms the page, which also makes it "narrow",
+   and it has its own sizing.
+   ====================================================================================== */
+
+/* Filter chip rows (Subscriptions, Downloads): one line that scrolls sideways (wheel works too)
+   instead of wrapping into a second line the video grid then covers. */
+.g-chip-row { white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-right: 24px; }
+.g-chip-row::-webkit-scrollbar { display: none; }
+
+/* Scroll-to-top arrow: a little room under the last row so it never sits on a card's buttons. */
+.root-content [class*="_scrollWrapper_"] > [class*="_containerScroll_"]::after { content: ""; display: block; height: 52px; pointer-events: none; }
+
+/* Playlist / Watch later: the search row and the list line up with the title instead of the window edge. */
+:root:not([data-glass-layout="tv"]) .g-pl-page [class*="_containerFilters_"] { margin-left: 32px !important; margin-right: 32px !important; width: auto !important; }
+:root:not([data-glass-layout="tv"]) .g-pl-page [class*="_containerFilters_"] + div { padding: 0 20px; box-sizing: border-box; }
+
+/* Recommendations row under a video: aligned with the description box, fades out at the right edge. */
+:root:not([data-glass-layout="tv"]) .g-reco-row { margin-left: 20px !important; margin-right: 20px !important; }
+:root:not([data-glass-layout="tv"]) .g-reco-row .g-hrow {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent);
+}
+
+@media (max-width: 1100px) {
+  /* Sources: the list gets narrower and more compact so the settings on the right get the room. */
+  :root:not([data-glass-layout="tv"]) [class*="_panelLeft_"] { flex: 0 1 clamp(240px, 36%, 380px) !important; width: auto !important; min-width: 0 !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelRight_"] { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; padding-left: 16px !important; padding-right: 12px !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelLeft_"] [class*="_source_"] { height: 62px !important; margin-left: 16px !important; width: calc(100% - 28px) !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelLeft_"] [class*="_source_"] [class*="_thumb_"] { left: 10px !important; top: 23px !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelLeft_"] [class*="_source_"] [class*="_image_"] { left: 30px !important; top: 9px !important; width: 44px !important; height: 44px !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelLeft_"] [class*="_source_"] [class*="_image_"] img { max-width: 34px !important; max-height: 34px !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelLeft_"] [class*="_source_"] [class*="_name_"] { left: 84px !important; top: 21px !important; right: 96px; font-size: 16px !important; white-space: nowrap; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelLeft_"] [class*="_source_"] [class*="_actions_"] { top: 13px !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelLeft_"] [class*="_source_"] [class*="_chev_"] { margin-left: 8px !important; margin-right: 8px !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelLeft_"] .g-src-install { padding-left: 16px !important; padding-right: 12px !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelLeft_"] .g-src-install > * { height: 46px !important; }
+  /* Source details: a smaller header and buttons, so more of the settings fit below them. */
+  :root:not([data-glass-layout="tv"]) [class*="_panelRight_"] [class*="_header_"] { margin-bottom: 14px !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelRight_"] [class*="_header_"] > [class*="_icon_"] { width: 56px !important; height: 56px !important; border-radius: 14px !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelRight_"] [class*="_header_"] > [class*="_icon_"] img { max-width: 34px !important; max-height: 34px !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelRight_"] [class*="_descriptor_"] { margin-left: 14px !important; min-width: 0; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelRight_"] [class*="_descriptor_"] [class*="_title_"] { font-size: 24px !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_panelRight_"] [class*="_descriptor_"] [class*="_description_"] {
+    font-size: 14px !important; margin-bottom: 6px !important;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  :root:not([data-glass-layout="tv"]) [class*="_panelRight_"] [class*="_settings_"] [style*="--btn-bg"] { height: 40px !important; margin-bottom: 8px !important; }
+
+  /* Creators: the search / source / sort controls wrap onto a second row instead of running off the edge. */
+  :root:not([data-glass-layout="tv"]) [class*="_containerFilters_"] { flex-wrap: wrap !important; row-gap: 10px !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_containerFilters_"] > * { flex: 1 1 200px; min-width: 0 !important; }
+  :root:not([data-glass-layout="tv"]) [class*="_containerFilters_"] > * * { min-width: 0; }
+  /* Downloads: the filter bar wraps instead of pushing the view buttons off the edge. */
+  :root:not([data-glass-layout="tv"]) [class*="_downloadFilterBar_"] { flex-wrap: wrap !important; row-gap: 10px; min-width: 0; }
+  :root:not([data-glass-layout="tv"]) [class*="_downloadFilterBar_"] > * { min-width: 0; }
+  /* Creator cards: the (Un)subscribe label stays on one line. */
+  :root:not([data-glass-layout="tv"]) [class*="_containerCreator_"] > div:last-child { width: 100%; min-width: 0; }
+  :root:not([data-glass-layout="tv"]) [class*="_containerCreator_"] > div:last-child > :first-child { min-width: 0; flex: 1 1 auto; }
+  :root:not([data-glass-layout="tv"]) [class*="_containerCreator_"] > div:last-child > :first-child * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px !important; }
+}
+
+/* Floating pill: on narrower windows it goes icon-only (names stay as tooltips), and it never
+   grows wider than the window; if it still doesn't fit it scrolls. */
+@media (max-width: 1060px) {
+  :root[data-glass-nav="pill"]:not([data-glass-layout="tv"]) .g-pill { max-width: calc(100vw - 24px); box-sizing: border-box; padding: 6px !important; gap: 2px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  :root[data-glass-nav="pill"]:not([data-glass-layout="tv"]) .g-pill::-webkit-scrollbar { display: none; }
+  :root[data-glass-nav="pill"]:not([data-glass-layout="tv"]) .g-pill-item { min-width: 0 !important; width: 48px !important; height: 48px !important; padding: 0 !important; gap: 0 !important; flex: none; }
+  :root[data-glass-nav="pill"]:not([data-glass-layout="tv"]) .g-pill-item > span:not(.g-icon-wrap) { display: none; }
+}

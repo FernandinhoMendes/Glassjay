@@ -38,6 +38,7 @@ import EmptyContentView from '../../components/EmptyContentView';
 import { DialogButton, DialogDescriptor, IDialogOutput } from '../../overlays/OverlayDialog';
 import { SettingsBackend } from '../../backend/SettingsBackend';
 import { focusable } from '../../focusable'; void focusable;
+import { smoothWheel } from '../../glass/smoothWheel';
 
 //const subs = await SubscriptionsBackend.subscriptions();
 //const subPager = await SubscriptionsBackend.subscriptionPager();
@@ -421,7 +422,7 @@ const SubscriptionsPage: Component = () => {
               </div>
             </Show>
             <Show when={!!filters}>
-              <div class={styles.filters}>
+              <div class={styles.filters + " g-chip-row"} ref={(el) => smoothWheel(el, { axis: "x" })}>
                 <For each={filters}>{(filter, i) =>
                   <div 
                     class={styles.filter}

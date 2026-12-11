@@ -68,12 +68,17 @@ export function smoothWheel(host: HTMLElement, opts: Opts = {}) {
     const main = x ? (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) : e.deltaY;
     const el = scrollerFor(e.target);
     if (!el) return;
-    e.preventDefault();
     const delta = e.deltaMode === 1 ? main * 40 : e.deltaMode === 2 ? main * (x ? el.clientWidth : el.clientHeight) : main;
     const view = x ? el.clientWidth : el.clientHeight;
     // Short lists: one notch never moves more than about 40% of what's visible.
     const step = Math.sign(delta) * Math.min(Math.abs(delta * stepMul), Math.max(40, view * 0.4));
     let s = states.get(el);
+    // Sideways rows: at the end in that direction, let the wheel scroll the page instead.
+    if (x) {
+      const at = s ? s.target : get(el);
+      if ((step > 0 && at >= max(el) - 1) || (step < 0 && at <= 1)) return;
+    }
+    e.preventDefault();
     if (!s) {
       const p = get(el);
       s = { cur: p, vel: 0, target: p, raf: 0, t: performance.now() };

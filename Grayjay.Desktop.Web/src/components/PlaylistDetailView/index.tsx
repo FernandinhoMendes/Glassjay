@@ -124,7 +124,7 @@ const PlaylistDetailView: Component<PlaylistDetailViewProps> = (props) => {
   let dragSession: DragSession | undefined;
   let scrollContainerRef: HTMLDivElement | undefined;
   return (
-    <div class={styles.container}>
+    <div class={styles.container + " g-pl-page"}>
       <NavigationBar />
       <LoaderContainer isLoading={props.isLoading} loadingText={`Loading ${props.type}`} style={{
         "flex-grow": 1,
