@@ -29,7 +29,9 @@ namespace Grayjay.Desktop
             var work = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gjg");
             bool firstTime = !File.Exists(Path.Combine(work, "node", "node.exe")) || !File.Exists(Path.Combine(work, "dotnet", "dotnet.exe"));
             return firstTime
-                ? "The update is built on this computer, so it needs:\n" +
+                ? "⚠ Glassjay isn't made by FUTO, and its changes haven't been tested with this new Grayjay version yet. After updating, some screens may look wrong or things may stop working.\n" +
+                  "Back up first: close Glassjay and copy its folder (normally %LOCALAPPDATA%\\Programs\\Glassjay) somewhere safe. To go back, put the copy back in its place.\n\n" +
+                  "The update is built on this computer, so it needs:\n" +
                   "• an internet connection\n" +
                   "• about 3 GB of free space\n" +
                   "• 10-20 minutes (this first time)\n\n" +
@@ -39,7 +41,9 @@ namespace Grayjay.Desktop
                   "3. Adds the glass changes and builds the app.\n" +
                   "4. Closes Grayjay, replaces the app files and opens it again. Settings, subscriptions, sources and downloads are kept.\n\n" +
                   "If the new version clashes with the glass changes, it stops and nothing is changed. Here's what's new:"
-                : "The update is built on this computer, so it needs:\n" +
+                : "⚠ Glassjay isn't made by FUTO, and its changes haven't been tested with this new Grayjay version yet. After updating, some screens may look wrong or things may stop working.\n" +
+                  "Back up first: close Glassjay and copy its folder (normally %LOCALAPPDATA%\\Programs\\Glassjay) somewhere safe. To go back, put the copy back in its place.\n\n" +
+                  "The update is built on this computer, so it needs:\n" +
                   "• an internet connection\n" +
                   "• about 1 GB of free space\n" +
                   "• a few minutes\n\n" +
