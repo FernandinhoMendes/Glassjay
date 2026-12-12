@@ -144,7 +144,7 @@
                 app:motionTarget="@id/fragview_videodetail">
                 <CustomAttribute
                     app:attributeName="TopPadding"
-                    app:customDimension="1dp" />
+                    app:customDimension="7dp" />
             </KeyAttribute>
             <KeyAttribute
                 app:framePosition="100"
@@ -186,10 +186,10 @@
 
         <Constraint
             android:id="@id/touchContainer"
-            android:layout_height="60dp"
+            android:layout_height="64dp"
             android:layout_width="match_parent"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
+            android:layout_marginStart="18dp"
+            android:layout_marginEnd="18dp"
             android:layout_marginBottom="76dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -197,10 +197,10 @@
 
         <Constraint
             android:id="@id/fragview_videodetail"
-            android:layout_height="60dp"
+            android:layout_height="64dp"
             android:layout_width="match_parent"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
+            android:layout_marginStart="18dp"
+            android:layout_marginEnd="18dp"
             android:layout_marginBottom="76dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

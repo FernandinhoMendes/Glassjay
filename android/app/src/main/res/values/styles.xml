@@ -7,9 +7,9 @@
     <style name="Widget.Theme.FutoVideo.MyView" parent="">
         <item name="android:background">@color/black</item>
     </style>
-    <style name="roundedCorners_4dp" parent="">
+    <style name="roundedCorners_4dp" parent=""> <!-- Glassjay: 12dp (was 4dp), thumbnails match the rounder glass -->
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">4dp</item>
+        <item name="cornerSize">12dp</item>
     </style>
     <style name="roundedCorners_6dp" parent="">
         <item name="cornerFamily">rounded</item>
@@ -39,15 +39,15 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">8dp</item>
     </style>
-    <style name="roundedCorners_4dp_top" parent="">
+    <style name="roundedCorners_4dp_top" parent=""> <!-- Glassjay: 12dp (was 4dp), thumbnails match the rounder glass -->
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeTopLeft">4dp</item>
-        <item name="cornerSizeTopRight">4dp</item>
+        <item name="cornerSizeTopLeft">12dp</item>
+        <item name="cornerSizeTopRight">12dp</item>
     </style>
-    <style name="roundedCorners_4dp_bottom" parent="">
+    <style name="roundedCorners_4dp_bottom" parent=""> <!-- Glassjay: 12dp (was 4dp), thumbnails match the rounder glass -->
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeBottomLeft">4dp</item>
-        <item name="cornerSizeBottomRight">4dp</item>
+        <item name="cornerSizeBottomLeft">12dp</item>
+        <item name="cornerSizeBottomRight">12dp</item>
     </style>
 
 <!--this section here attempts to emulate the look of the default material 3 bottom sheet i got the values from the material 3 theme-->

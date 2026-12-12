@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Glassjay: accent #019BE7 (was #2D63ED). -->
 <layer-list
     xmlns:android="http://schemas.android.com/apk/res/android" >
     <item android:id="@+id/player_progress_shape"
         android:left="-5px">
         <clip>
             <shape android:shape="rectangle">
-                <solid android:color="#2D63ED"/>
+                <solid android:color="#019BE7"/>
                 <stroke android:color="#00000000" android:width="5dp" />
             </shape>
         </clip>

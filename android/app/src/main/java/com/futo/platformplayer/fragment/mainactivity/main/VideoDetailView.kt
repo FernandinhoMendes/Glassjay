@@ -3453,14 +3453,24 @@ class VideoDetailView : ConstraintLayout {
     }
 
     fun setVideoMinimize(value : Float) {
-        val padRight = (resources.displayMetrics.widthPixels * 0.70 * value).toInt()
-        _player.setPadding(0, _player.paddingTop, padRight, 0)
-        _cast.setPadding(0, _cast.paddingTop, padRight, 0)
+        val padRight = ((resources.displayMetrics.widthPixels - 36f * resources.displayMetrics.density * value) * 0.70 * value).toInt() // Glassjay: the mini card has 18dp side margins
+        // Glassjay: as the mini player the video is an inset, rounded thumbnail (not cut by the card's corners).
+        _glassMini = value
+        val inset = (7f * resources.displayMetrics.density * value).toInt()
+        _player.setPadding(inset, _player.paddingTop, padRight, inset)
+        _cast.setPadding(inset, _cast.paddingTop, padRight, inset)
+        com.futo.platformplayer.glass.GlassCorners.setInner(_player, 12f * resources.displayMetrics.density * value)
+        // ...and the progress line stays clear of the rounded corners.
+        val side = ((-6f + 28f * value) * resources.displayMetrics.density).toInt()
+        (_playerProgress.layoutParams as? MarginLayoutParams)?.let {
+            if (it.leftMargin != side) { it.leftMargin = side; it.rightMargin = side; _playerProgress.layoutParams = it }
+        }
     }
 
     fun setTopPadding(value: Float) {
-        _player.setPadding(_player.paddingLeft, value.toInt(), _player.paddingRight, 0)
+        _player.setPadding(_player.paddingLeft, value.toInt(), _player.paddingRight, (7f * resources.displayMetrics.density * _glassMini).toInt())
     }
+    private var _glassMini = 0f
 
     //Tasks
     private val _taskLoadVideo = if(!isInEditMode) TaskHandler<String, IPlatformVideoDetails>(

@@ -72,7 +72,7 @@
         android:layout_height="match_parent"
         android:gravity="center"
         android:orientation="vertical"
-        android:background="@drawable/background_1b_round_6dp">
+        android:background="@color/transparent">
 
         <TextView
             android:layout_width="wrap_content"
@@ -113,7 +113,7 @@
         android:layout_height="match_parent"
         android:gravity="center"
         android:orientation="vertical"
-        android:background="@drawable/background_1b_round_6dp">
+        android:background="@color/transparent">
 
         <TextView
             android:layout_width="wrap_content"

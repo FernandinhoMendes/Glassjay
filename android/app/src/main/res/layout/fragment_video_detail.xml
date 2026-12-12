@@ -16,7 +16,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:cardBackgroundColor="#F2111420"
-        app:cardCornerRadius="18dp"
+        app:cardCornerRadius="22dp"
         app:cardElevation="0dp" /> <!-- Glassjay: was a square #222222 card, which showed corners behind the rounded mini player -->
 
     <com.futo.platformplayer.fragment.mainactivity.main.VideoDetailView

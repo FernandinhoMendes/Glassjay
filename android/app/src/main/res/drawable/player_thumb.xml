@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Glassjay: accent #019BE7 (was #2D63ED). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
-            <solid android:color="#2D63ED"/>
+            <solid android:color="#019BE7"/>
             <size android:width="12dp"
                 android:height="12dp"/>
         </shape>

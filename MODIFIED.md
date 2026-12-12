@@ -172,3 +172,10 @@ android/ is FUTO's Grayjay Android app (tag 422), added as a git subtree. Change
   video qualities read "1080p60" / "4K (2160p)" with codec and size underneath, audio reads "AAC · 131 kbps"
   sorted best first (GlassQuality.kt, VideoDetailView.kt); selected options show a checkmark
   (overlay_slide_up_menu_option.xml, SlideUpMenuItem.kt).
+- Mini player: 64dp tall, lined up with the bottom pill (18dp side margins), 22dp corners with a light rim,
+  the video as an inset rounded thumbnail and the progress line clear of the corners (videodetail_scene.xml,
+  fragment_video_detail.xml, fragview_video_detail.xml, GlassCorners.kt, VideoDetailView.kt).
+- Consistency pass: thumbnails use 12dp corners (styles.xml roundedCorners_4dp*), feed rows have a left margin,
+  the Explore groups bar has a glass rim, the Playlists header fits the glass dropdown (fragment_playlists.xml,
+  PlaylistsFragment.kt), the Comments login screen has no backing card, and leftover #2D63ED drawables
+  (player progress/thumb, loader, checkbox, primary round backgrounds) use the accent.
