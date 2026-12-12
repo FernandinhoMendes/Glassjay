@@ -310,12 +310,10 @@ class MenuBottomBarFragment : MainActivityFragment() {
             //_bottomButtonImages.clear();
             _layoutBottomBarButtons.removeAllViews();
 
-            _layoutBottomBarButtons.addView(Space(context).apply {
-                layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
-            })
-
-            for ((index, button) in buttons.withIndex()) {
+            // Glassjay: equal-width tabs (no spacers), so the selected glass capsule fills its slot.
+            for (button in buttons) {
                 val menuButton = MenuButton(context, button, _fragment, false);
+                menuButton.layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
                 menuButton.setOnClickListener {
                     updateMenuIcons()
                     button.action(_fragment)
@@ -323,18 +321,8 @@ class MenuBottomBarFragment : MainActivityFragment() {
                 }
 
                 _layoutBottomBarButtons.addView(menuButton)
-                if (index < buttonDefinitions.size - 1) {
-                    _layoutBottomBarButtons.addView(Space(context).apply {
-                        layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
-                    })
-                }
-
                 _bottomButtons.add(menuButton)
             }
-
-            _layoutBottomBarButtons.addView(Space(context).apply {
-                layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
-            })
         }
 
         private fun updateMoreButtons(buttons: MutableList<ButtonDefinition>) {
@@ -561,17 +549,14 @@ class MenuBottomBarFragment : MainActivityFragment() {
                 _buttonImage = findViewById(R.id.image_button);
                 //_buttonImage.setImageResource(if (def.isActive(fragment)) def.iconActive else def.icon);
                 _buttonImage.setImageResource(definition.iconActive);
-                if(definition.isActive(fragment) || isMore) {
-                    this.alpha = 1f;
-                }
-                else {
-                    this.alpha = 0.5f;
-                }
+                _isBottomTab = !isMore;
 
                 _textButton = findViewById(R.id.text_button);
                 _textButton.text = resources.getString(def.string);
 
                 val root = findViewById<LinearLayout>(R.id.root);
+                _root = root;
+                applyActive(definition.isActive(fragment) || isMore);
                 root.setOnClickListener {
                     this.performClick();
                 }
@@ -581,12 +566,23 @@ class MenuBottomBarFragment : MainActivityFragment() {
                 //_buttonImage.setImageResource(if (definition.isActive(fragment)) definition.iconActive else definition.icon);
                 _buttonImage.setImageResource(definition.iconActive);
                 val isActive = overrideValue ?: definition.isActive(fragment) || isMore
-                if(isActive) {
-                    this.alpha = 1f;
+                applyActive(isActive);
+            }
+
+            private var _isBottomTab = false;
+            private var _root: LinearLayout? = null;
+
+            /** Glassjay: the selected bottom tab sits in a lighter glass capsule, tinted with the accent. */
+            private fun applyActive(isActive: Boolean) {
+                if (!_isBottomTab) {
+                    this.alpha = if (isActive) 1f else 0.5f;
+                    return;
                 }
-                else {
-                    this.alpha = 0.5f;
-                }
+                this.alpha = if (isActive) 1f else 0.62f;
+                _root?.setBackgroundResource(if (isActive) R.drawable.glass_tab_selected else 0);
+                val color = context.getColor(if (isActive) R.color.glass_accent_light else R.color.glass_tab_text);
+                _buttonImage.imageTintList = if (isActive) android.content.res.ColorStateList.valueOf(color) else null;
+                _textButton.setTextColor(color);
             }
         }
     }

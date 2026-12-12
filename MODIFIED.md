@@ -1,4 +1,4 @@
-# Modified copy: Glassjay
+﻿# Modified copy: Glassjay
 
 Glassjay is a modified copy of Grayjay Desktop, changed and shared free of charge for
 non-commercial use under the Source First License 1.1 (see LICENSE.md, unchanged).
@@ -16,7 +16,7 @@ What was changed:
 
 Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 
-- TV layout: a Layout switch in Settings → Appearance (Standard / TV). TV turns on 1.4x page zoom through a new `Window/SetZoom` endpoint (`IWindow.SetZoomAsync` in Grayjay.ClientServer, implemented in CEFWindowProvider; app windows are remembered in GrayjayServer). It also adds a large accent focus glow and lifts the focused card. The Appearance controls and the floating pill now work with a controller.
+- TV layout: a Layout switch in Settings â†’ Appearance (Standard / TV). TV turns on 1.4x page zoom through a new `Window/SetZoom` endpoint (`IWindow.SetZoomAsync` in Grayjay.ClientServer, implemented in CEFWindowProvider; app windows are remembered in GrayjayServer). It also adds a large accent focus glow and lifts the focused card. The Appearance controls and the floating pill now work with a controller.
 
 - Controller fix (FocusProvider.tsx): gamepad polling no longer stops on window blur or on a drifting connect/disconnect count. It merges all connected pads, ignores document.hasFocus() (it only pauses while the window is hidden), catches errors per frame, and has a watchdog that restarts a stalled loop. This fixes the controller going dead under Steam Input.
 - Player (VideoPlayerView): seeking with a controller/keyboard shows the controls and progress bar, and quick repeated skips add up from the last target. The X/options hint is labelled "Quality & settings".
@@ -55,7 +55,7 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Light mode: scroll-to-top button is a light circle (its arrow was dark on Grayjay's dark circle).
 - Light mode: default text colour (body, white in Grayjay) is dark; the player keeps white.
 - Loading placeholders: glass shapes (rounded thumbnail, pill text bars) with a soft transform-based sweep, light/dark aware; source logo keeps its colours.
-- Solid icon buttons (card ⋯, scroll-to-top) are glass circles in both modes; light mode: pop-up menus are light glass (player menus stay dark).
+- Solid icon buttons (card â‹¯, scroll-to-top) are glass circles in both modes; light mode: pop-up menus are light glass (player menus stay dark).
 - Pop-up menus: liquid glass (see-through, blur 34px + saturate, sheen, bright rim, pop-in animation), dark and light.
 - Buttons (Grayjay Button with --btn-bg): label centred with inline-flex (fixed glass heights left it low, e.g. source page Logout/Import).
 - Light mode: off toggles have a grey track and a shadowed knob.
@@ -94,7 +94,7 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Sidebar subscriptions smooth scroll: host is now a real box (display:contents hosts can't block native wheel scrolling in Chromium, so the list jumped and the glide stacked on top).
 - Sidebar subscriptions: scroll-to-top arrow only appears at the end of the list (ScrollContainer scrollToTopAtEnd).
 - Scroll-to-top/bottom buttons stay mounted and animate: pop in (springy scale + rise), fade out.
-- Interface language (Settings > Appearance > Language: English / Português (Portugal) / Español). glass/i18n translates on-screen text (text nodes + placeholder/title/aria-label) by exact match against glass/i18n/words.ts (~560 entries incl. Grayjay's backend setting names), plus patterns for view/subscriber counts and 'x ago'. Instant switch, restores English; video titles/channels/comments untouched (.g-no-i18n opts out).
+- Interface language (Settings > Appearance > Language: English / PortuguÃªs (Portugal) / EspaÃ±ol). glass/i18n translates on-screen text (text nodes + placeholder/title/aria-label) by exact match against glass/i18n/words.ts (~560 entries incl. Grayjay's backend setting names), plus patterns for view/subscriber counts and 'x ago'. Instant switch, restores English; video titles/channels/comments untouched (.g-no-i18n opts out).
 - Settings window: smooth eased wheel scrolling (smoothWheel on .g-settings, covers the content and the side menu).
 - Settings scrolling perf: no backdrop-filter on content inside the settings window (it sits on the frosted window already); the clarity preview keeps its glass but pauses it while scrolling (.g-scrolling).
 - smoothWheel now drives Chromium's native smooth scroll (scrollTo behavior:'smooth', compositor thread) with an accumulated target, instead of a JS per-frame glide that stuttered whenever the main thread was busy. Applies to Settings, sidebar subscriptions and all tab lists.
@@ -104,7 +104,7 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Horizontal rows (HorizontalScrollContainer, .g-hrow) scroll with the mouse wheel via smoothWheel x; the wheel falls through to the page at a row's end.
 - i18n: glass/i18n/pluginWords.ts translates Grayjay's per-source settings and the installed plugins' settings/descriptions on screen only (plugins untouched); fixed "views" pieces; playlist rows now say "N views".
 - Settings: removed the .g-scrolling toggle (re-layering the preview at scroll start/stop caused a hitch).
-- Theme "Original" (Appearance → Theme): Grayjay's own look with every glass-build feature kept. Build-time PostCSS plugin (Grayjay.Desktop.Web/glass-original.mjs) wraps glass.css rules that restyle Grayjay's screens in :where(:root:not([data-glass-original=on])) (no specificity change); own .g-/.ga- components, data-glass-nav/layout/video/keep-sidebar rules, variable-only rules and /* g-keep */ regions stay on. glass/original.css flattens the remaining own components (no blur, solid pill/tabs), Backdrop isn't rendered. Also translated the Tabs (Separadores) description.
+- Theme "Original" (Appearance â†’ Theme): Grayjay's own look with every glass-build feature kept. Build-time PostCSS plugin (Grayjay.Desktop.Web/glass-original.mjs) wraps glass.css rules that restyle Grayjay's screens in :where(:root:not([data-glass-original=on])) (no specificity change); own .g-/.ga- components, data-glass-nav/layout/video/keep-sidebar rules, variable-only rules and /* g-keep */ regions stay on. glass/original.css flattens the remaining own components (no blur, solid pill/tabs), Backdrop isn't rendered. Also translated the Tabs (Separadores) description.
 - Playlists page: the Watch Later row is hidden in every nav mode (was pill only).
 - Theme "Original" renamed "Classic" in the UI (value stays 'original'). In Classic: glass-only Appearance settings greyed out with a note; Settings cards/rows, share/rating/sync cards and glows count as Grayjay restyles (RESTYLE_WRAPPER in glass-original.mjs) so they're plain; flat Appearance cards; collapsed-sidebar logo no longer runs into Home (.g-logo-collapsed); roomier sidebar subscription rows; clicked sidebar buttons don't stay lit; dark scrollbar in tab lists.
 - Tabs: right-click a tab (sidebar, collapsed rail, top-bar row, fullscreen) for Play / Close tab / Close other tabs. In TV/controller mode tabs are shown and focusable (sidebar group, or their own row group): press plays, the options button opens the same menu.
@@ -121,7 +121,7 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Video cards load the smallest thumbnail that is still sharp (getCardThumbnail, >= 360 quality) instead of the largest (up to 2560x1440), so decoding new thumbnails while scrolling doesn't drop frames.
 - Wheel scrolling: softer spring (10 rad/s for pages and lists, 14 for sideways rows) so each notch eases out as its own short glide (~0.5 s).
 - Renamed to Glassjay for publishing: window title, Glassjay.exe, installer (Glassjay.Build/, AppId Glassjay, install folder Programs\Glassjay), non-portable data folder "Glassjay" instead of "Grayjay" (Directories.cs), sidebar wordmark, page title and the About notice. New logo (branding/) drawn in the style of the original; FUTO's logo stays on the Buy Grayjay page and the official-sources button. The installer copies data once from an old "Grayjay Glass" install. FUTO's readme moved to README.Grayjay.md.
-- Sidebar tabs: the empty "No tabs yet…" hint is removed (the top-bar one already was).
+- Sidebar tabs: the empty "No tabs yetâ€¦" hint is removed (the top-bar one already was).
 - "Copy link" in every video options menu (Home/search/channel grids, Downloads, History, playlists and Watch Later, sidebar tab menu): glass/copyLink.ts copies the video's page URL and shows a toast. Translated.
 - .github/ISSUE_TEMPLATE: issue templates rewritten for Glassjay (no FUTO project board or links that would send Glassjay bugs to FUTO; asks whether the bug also happens in official Grayjay; theme/layout fields). Documentation template removed.
 - Download dialog: the audio track picked by default is the best-scoring one that isn't "normalized" volume, preferring the original language over dubs (glass/audioQuality.ts bestDefaultAudioIndex).
@@ -129,7 +129,7 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - History fix (StateHistory.AddVideoMetadata): a video never played no longer counts as watched when the plugin sends no length (duration -1), so Subscriptions' "hide watched" doesn't hide those.
 - Settings -> Appearance -> Video page: "Hide recommendations" and "Hide comments" (not even fetched when hidden); the video and description use the space.
 - Sleep timer in the player's settings menu: 15/30/45/60 min, end of this video, or custom minutes. The sound fades out over 5 s, then the video pauses and the volume goes back. A countdown chip in the player cancels it (glass/sleepTimer.ts).
-- First start: a popup asks which language to use (English / Português / Español). Not shown to people who already have appearance settings saved.
+- First start: a popup asks which language to use (English / PortuguÃªs / EspaÃ±ol). Not shown to people who already have appearance settings saved.
 - Support links (README "Support" section and .github/FUNDING.yml Sponsor button): buying Grayjay from FUTO comes first, then an optional Buy Me a Coffee for Glassjay. Nothing changes in the app.
 - Update dialog (Program.cs GlassUpdateDetails) starts with a warning: Glassjay's changes aren't tested with the new Grayjay version yet and things may break, so back up the Glassjay folder first. Translated.
 
@@ -140,7 +140,7 @@ android/ is FUTO's Grayjay Android app (tag 422), added as a git subtree. Change
   panel that blurs what is behind it on Android 12+, tinted only on older versions),
   res/values/glass.xml (colours, attributes) and res/drawable/glass_backdrop.xml (gradient backdrop).
 - activity_main.xml uses the gradient backdrop instead of plain black.
-- fragment_overview_bottom_bar.xml: the bottom bar is a floating glass pill.
+- fragment_overview_bottom_bar.xml, view_bottom_menu_button.xml, MenuBottomBarFragment.kt: the bottom bar is a floating liquid-glass pill with equal-width tabs; the selected tab sits in a lighter glass capsule tinted with the accent.
 - overlay_slide_up_menu.xml + SlideUpMenuOverlay.kt: slide-up menus sit on a glass sheet that
   follows the menu while it slides.
 - Root .gitmodules lists android/'s submodules (FUTO's plugins and futopay, unmodified).

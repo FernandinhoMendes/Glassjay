@@ -40,12 +40,18 @@ class GlassPanel @JvmOverloads constructor(
     private val sheenPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1f * resources.displayMetrics.density
+        strokeWidth = 1.2f * resources.displayMetrics.density
         color = context.getColor(R.color.glass_outline)
+    }
+    private val edgeGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 6f * resources.displayMetrics.density
+        maskFilter = android.graphics.BlurMaskFilter(4f * resources.displayMetrics.density, android.graphics.BlurMaskFilter.Blur.NORMAL)
     }
 
     private val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     private var node: RenderNode? = null
+    private var blurEffect: RenderEffect? = null
     private val loc = IntArray(2)
     private val srcLoc = IntArray(2)
     private val preDraw = ViewTreeObserver.OnPreDrawListener { capture(); true }
@@ -86,6 +92,14 @@ class GlassPanel @JvmOverloads constructor(
         outline.addRoundRect(RectF(inset, inset, w - inset, h - inset), radii, Path.Direction.CW)
         sheenPaint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(),
             intArrayOf(context.getColor(R.color.glass_sheen), Color.TRANSPARENT), floatArrayOf(0f, 0.6f), Shader.TileMode.CLAMP)
+        // Liquid-glass rim: light catches the top edge strongly and the bottom edge softly.
+        strokePaint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(),
+            intArrayOf(Color.argb(150, 255, 255, 255), Color.argb(28, 255, 255, 255), Color.argb(14, 255, 255, 255), Color.argb(70, 255, 255, 255)),
+            floatArrayOf(0f, 0.35f, 0.7f, 1f), Shader.TileMode.CLAMP)
+        // Soft inner glow along the edge, like light bending through thick glass.
+        edgeGlowPaint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(),
+            intArrayOf(Color.argb(40, 255, 255, 255), Color.TRANSPARENT, Color.argb(22, 255, 255, 255)),
+            floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
     }
 
     /**
@@ -104,7 +118,10 @@ class GlassPanel @JvmOverloads constructor(
         val n = node ?: RenderNode("glass").also { node = it }
         getLocationInWindow(loc)
         n.setPosition(0, 0, width, height)
-        n.setRenderEffect(RenderEffect.createBlurEffect(blurRadius, blurRadius, Shader.TileMode.CLAMP))
+        n.setRenderEffect(blurEffect ?: RenderEffect.createChainEffect(
+            RenderEffect.createColorFilterEffect(android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(1.7f) })),
+            RenderEffect.createBlurEffect(blurRadius, blurRadius, Shader.TileMode.CLAMP)
+        ).also { blurEffect = it })
         val c = n.beginRecording(width, height)
         capturing++
         try {
@@ -149,6 +166,7 @@ class GlassPanel @JvmOverloads constructor(
         if (canBlur && n != null && n.hasDisplayList() && canvas.isHardwareAccelerated) canvas.drawRenderNode(n)
         canvas.drawRect(rect, tintPaint)
         canvas.drawRect(rect, sheenPaint)
+        canvas.drawPath(clip, edgeGlowPaint)
         canvas.restore()
         canvas.drawPath(outline, strokePaint)
     }

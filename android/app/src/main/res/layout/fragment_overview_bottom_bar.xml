@@ -121,11 +121,13 @@
     <com.futo.platformplayer.glass.GlassPanel
         android:id="@+id/bottom_bar_glass"
         android:layout_width="0dp"
-        android:layout_height="52dp"
-        android:layout_marginLeft="10dp"
-        android:layout_marginRight="10dp"
-        android:layout_marginBottom="4dp"
-        app:glassRadius="26dp"
+        android:layout_height="62dp"
+        android:layout_marginLeft="18dp"
+        android:layout_marginRight="18dp"
+        android:layout_marginBottom="6dp"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp"
+        app:glassRadius="31dp"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintBottom_toBottomOf="parent">
