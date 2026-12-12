@@ -33,6 +33,7 @@
             android:inputType="text"
             android:imeOptions="actionDone"
             android:singleLine="true"
+            android:paddingStart="16dp"
             android:paddingEnd="46dp" />
 
         <ImageButton

@@ -74,6 +74,7 @@ class SlideUpMenuItem : FrameLayout {
 
     fun setOptionSelected(isSelected: Boolean): Boolean {
         selectedOption = isSelected;
+        findViewById<ImageView>(R.id.slide_up_menu_item_check)?.isVisible = isSelected; // Glassjay
         if (!isSelected) {
             _root.setBackgroundResource(R.drawable.background_slide_up_option);
         } else {

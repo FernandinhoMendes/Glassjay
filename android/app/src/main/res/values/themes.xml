@@ -90,6 +90,26 @@
         <!-- Glassjay: dialogs float as glass cards over a dimmed (and on Android 12+, blurred) app. -->
         <item name="alertDialogTheme">@style/Theme.Glassjay.Dialog</item>
         <item name="android:alertDialogTheme">@style/Theme.Glassjay.Dialog</item>
+
+        <!-- Glassjay: dropdowns are glass pills that open a glass menu. -->
+        <item name="spinnerStyle">@style/Glassjay.Spinner</item>
+        <item name="android:spinnerStyle">@style/Glassjay.Spinner</item>
+        <item name="popupMenuStyle">@style/Glassjay.PopupMenu</item>
+        <item name="android:popupMenuStyle">@style/Glassjay.PopupMenu</item>
+        <item name="listPopupWindowStyle">@style/Glassjay.PopupMenu</item>
+        <item name="android:listPopupWindowStyle">@style/Glassjay.PopupMenu</item>
+    </style>
+
+    <style name="Glassjay.Spinner" parent="Widget.AppCompat.Spinner">
+        <item name="android:background">@drawable/glass_field</item>
+        <item name="android:popupBackground">@drawable/glass_menu</item>
+        <item name="android:dropDownVerticalOffset">6dp</item>
+        <item name="android:popupElevation">12dp</item>
+    </style>
+
+    <style name="Glassjay.PopupMenu" parent="Widget.AppCompat.ListPopupWindow">
+        <item name="android:popupBackground">@drawable/glass_menu</item>
+        <item name="android:popupElevation">12dp</item>
     </style>
 
     <style name="Theme.Glassjay.Dialog" parent="Theme.MaterialComponents.Dialog.Alert">

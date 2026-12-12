@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Glassjay: liquid-glass skin colours and attributes. -->
 <resources>
-    <color name="glass_accent">#2D63ED</color>
-    <color name="glass_accent_light">#6E9BFF</color>
-    <color name="glass_base">#07080C</color>
-    <color name="glass_glow_a">#552D63ED</color>
-    <color name="glass_glow_b">#3D7A4DD8</color>
-    <color name="glass_glow_c">#2A1FA6B8</color>
+    <color name="glass_accent">#019BE7</color>
+    <color name="glass_accent_light">#4CC3FF</color>
+    <color name="glass_base">#0A0C14</color>
+    <color name="glass_glow_a">#7A019BE7</color>
+    <color name="glass_glow_b">#663A2BFF</color>
+    <color name="glass_glow_c">#5C8A3DFF</color>    <color name="glass_glow_d">#33FF9F45</color>
+    <color name="glass_text">#F4F6FA</color>
+    <color name="glass_text_dim">#BDEBF0FA</color>
     <color name="glass_tint">#3A1A1E28</color>
     <color name="glass_tab_selected">#2EFFFFFF</color>
     <color name="glass_tab_text">#E6FFFFFF</color>

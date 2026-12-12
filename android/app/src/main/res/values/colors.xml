@@ -10,8 +10,8 @@
     <color name="gray_e0">#E0E0E0</color>
     <color name="gray_30">#303030</color>
 
-    <color name="colorPrimaryDark">#1044C8</color>
-    <color name="colorPrimary">#2D63ED</color>
+    <color name="colorPrimaryDark">#0179B5</color> <!-- Glassjay (was #1044C8) -->
+    <color name="colorPrimary">#019BE7</color> <!-- Glassjay accent (was #2D63ED) -->
 
     <color name="gray_2f">#2F2F2F</color>
     <color name="gray_23">#232323</color>

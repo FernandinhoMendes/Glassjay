@@ -151,9 +151,17 @@ open class PreviewVideoView : LinearLayout {
 
         stopPreview();
 
-        _creatorThumbnail?.setThumbnail(content.author.thumbnail, false);
+        // Glassjay: fill in the creator picture when the source didn't send one.
+        val thumbnail = com.futo.platformplayer.glass.GlassAvatars.resolve(content.author) { found ->
+            if (currentVideo?.author?.url != content.author.url) return@resolve
+            _creatorThumbnail?.setThumbnail(found, true)
+            _imageChannel?.let {
+                it.visibility = View.VISIBLE
+                Glide.with(it).load(found).placeholder(R.drawable.placeholder_channel_thumbnail).into(it)
+            }
+        }
+        _creatorThumbnail?.setThumbnail(thumbnail, false);
 
-        val thumbnail = content.author.thumbnail
         if (thumbnail != null) {
             _imageChannel?.visibility = View.VISIBLE
             _imageChannel?.let {

@@ -74,7 +74,20 @@ class VideoDetailFragment() : MainFragment() {
             Logger.i(TAG, "state ${_state} -> ${value}")
             _state = value
             onStateChanged(value)
+            updateGlassCorners()
         }
+
+    // Glassjay: the video page is square when full, rounded only as the floating mini player.
+    private fun updateGlassCorners(progress: Float? = null) {
+        val v = _viewDetail ?: return
+        val amount = when {
+            isInPictureInPicture -> 0f
+            progress != null -> 1f - progress
+            _state == State.MINIMIZED -> 1f
+            else -> 0f
+        }
+        com.futo.platformplayer.glass.GlassCorners.set(v, amount)
+    }
 
     val currentUrl get() = _viewDetail?.currentUrl;
 
@@ -355,6 +368,7 @@ class VideoDetailFragment() : MainFragment() {
             it.onEnterPictureInPicture.subscribe {
                 Logger.i(TAG, "onEnterPictureInPicture")
                 isInPictureInPicture = true;
+                updateGlassCorners();
                 _viewDetail?.handleEnterPictureInPicture();
                 _viewDetail?.invalidate();
             };
@@ -371,6 +385,7 @@ class VideoDetailFragment() : MainFragment() {
         _view!!.setTransitionListener(object : MotionLayout.TransitionListener {
             override fun onTransitionChange(motionLayout: MotionLayout?, startId: Int, endId: Int, progress: Float) {
                 _viewDetail?.stopAllGestures()
+                updateGlassCorners(progress) // Glassjay: rounded only as the mini player
 
                 if (!isTransitioning && (progress < 0.9 && progress > 0.1)) {
                     isTransitioning = true;
@@ -381,6 +396,7 @@ class VideoDetailFragment() : MainFragment() {
             }
             override fun onTransitionCompleted(motionLayout: MotionLayout?, currentId: Int) {
                 val progress = motionLayout?.progress ?: return;
+                updateGlassCorners(progress)
 
                 // This callback may also fire when no video is open (such as when the layout is
                 // first drawn at app startup). Only update the relevant transition state if a video
@@ -518,6 +534,7 @@ class VideoDetailFragment() : MainFragment() {
     }
     fun leavePictureInPictureMode(isStop: Boolean) {
         isInPictureInPicture = false;
+        updateGlassCorners();
         _leavingPiP = true;
 
         UIDialogs.dismissAllDialogs();

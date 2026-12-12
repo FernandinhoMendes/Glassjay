@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glassjay: from Glassjay Desktop's icon24_tutorials.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M9.38464 1.2016C7.95699 0.466196 5.1433 1.88718 4.33501 3.13815C3.97491 3.69794 4.00039 4.10135 4.00039 4.33022V16.5746L14.5519 23L16.5361 21.9397V10.0152L5.70249 3.92793C6.28384 3.21189 7.59132 2.33875 8.57169 2.68943L18.2213 7.74022L18.2213 21.0242L20.2105 19.962V6.67834L9.38464 1.2016Z" android:fillColor="#FFFFFFFF" />
+</vector>

@@ -8,7 +8,7 @@
         android:layout_width="120dp"
         android:layout_height="wrap_content"
         android:textSize="14dp"
-        android:textColor="@color/gray_ac"
+        android:textColor="@color/glass_text"
         android:fontFamily="@font/inter_light"
         android:text="@string/home_screen" />
 

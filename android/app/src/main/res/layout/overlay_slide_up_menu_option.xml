@@ -32,7 +32,7 @@
                 android:gravity="center_vertical"
                 android:layout_marginLeft="20dp"
                 tools:text="Cat videos"
-                android:textSize="11dp"
+                android:textSize="13dp"
                 android:layout_marginTop="2dp"
                 android:fontFamily="@font/inter_light"
                 android:textColor="@color/white" />
@@ -43,10 +43,10 @@
                 android:gravity="center_vertical"
                 android:layout_marginLeft="20dp"
                 tools:text="test Description"
-                android:textSize="11dp"
+                android:textSize="10.5dp"
                 android:layout_marginTop="2dp"
                 android:fontFamily="@font/inter_light"
-                android:textColor="#ACACAC" />
+                android:textColor="@color/glass_text_dim" />
         </LinearLayout>
         <TextView
             android:id="@+id/slide_up_menu_item_subtext"
@@ -59,5 +59,15 @@
             android:layout_marginTop="2dp"
             android:fontFamily="@font/inter_light"
             android:textColor="#ACACAC" />
+        <!-- Glassjay: checkmark on the selected option -->
+        <ImageView
+            android:id="@+id/slide_up_menu_item_check"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginRight="15dp"
+            android:visibility="gone"
+            android:importantForAccessibility="no"
+            app:tint="@color/glass_accent_light"
+            app:srcCompat="@drawable/ic_check" />
     </LinearLayout>
 </merge>

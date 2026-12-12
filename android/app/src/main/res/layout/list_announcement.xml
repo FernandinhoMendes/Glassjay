@@ -6,12 +6,16 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:layout_marginTop="0dp"
-    android:layout_marginBottom="0dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginBottom="6dp"
+    android:layout_marginLeft="12dp"
+    android:layout_marginRight="12dp"
+    android:background="@drawable/glass_card"
     android:id="@+id/root"
     android:clickable="true"
-    android:paddingTop="10dp"
-    android:paddingLeft="10dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="6dp"
+    android:paddingLeft="14dp"
     android:paddingRight="10dp">
 
     <ImageView
@@ -163,5 +167,6 @@
         app:layout_constraintTop_toBottomOf="@id/container_buttons"
         android:layout_width="match_parent"
         android:layout_height="1px"
+        android:visibility="invisible"
         android:background="#181818" />
 </androidx.constraintlayout.widget.ConstraintLayout>

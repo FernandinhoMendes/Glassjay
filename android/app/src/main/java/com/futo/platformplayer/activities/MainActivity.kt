@@ -349,6 +349,7 @@ class MainActivity : AppCompatActivity, IWithResultLauncher {
 
         _fragContainerTopBar = findViewById(R.id.fragment_top_bar);
         _fragContainerMain = findViewById(R.id.fragment_main);
+        com.futo.platformplayer.glass.GlassInsets.attach(_fragContainerMain) { _glassBottomPx }
         _fragContainerBotBar = findViewById(R.id.fragment_bottom_bar);
         _fragContainerVideoDetail = findViewById(R.id.fragment_overlay);
         _fragContainerOverlay = findViewById(R.id.fragment_overlay_container);
@@ -1483,11 +1484,13 @@ class MainActivity : AppCompatActivity, IWithResultLauncher {
         if (_fragVideoDetail.state == VideoDetailFragment.State.MINIMIZED)
             paddingBottom += HEIGHT_VIDEO_MINIMIZED_DP;
 
-        _fragContainerMain.setPadding(
-            0, 0, 0, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, paddingBottom, resources.displayMetrics)
-                .toInt()
-        );
+        // Glassjay: content runs under the glass pill; the space goes inside each scrolling list instead.
+        _glassBottomPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, paddingBottom, resources.displayMetrics).toInt()
+        _fragContainerMain.setPadding(0, 0, 0, 0);
+        com.futo.platformplayer.glass.GlassInsets.apply(_fragContainerMain, _glassBottomPx)
     }
+
+    private var _glassBottomPx = 0;
 
     var _callbackPermissionAudio: ((Boolean)->Unit)? = null;
     var _callbackPermissionVideo: ((Boolean)->Unit)? = null;

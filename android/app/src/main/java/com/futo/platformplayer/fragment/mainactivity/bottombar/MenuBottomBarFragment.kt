@@ -459,7 +459,7 @@ class MenuBottomBarFragment : MainActivityFragment() {
             }
 
             if (!StatePayment.instance.hasPaid) {
-                newCurrentButtonDefinitions.add(ButtonDefinition(98, R.drawable.ic_paid, R.drawable.ic_paid_filled, R.string.buy, canToggle = false, { it.currentMain is BuyFragment }, { it.navigate<BuyFragment>(withHistory = true) }))
+                newCurrentButtonDefinitions.add(ButtonDefinition(98, R.drawable.glass_nav_buy, R.drawable.glass_nav_buy, R.string.buy, canToggle = false, { it.currentMain is BuyFragment }, { it.navigate<BuyFragment>(withHistory = true) }))
             }
 
             //Add conditional buttons here, when you add a conditional button, be sure to add the register and unregister events for when the button needs to be updated
@@ -594,8 +594,9 @@ class MenuBottomBarFragment : MainActivityFragment() {
 
         @UnstableApi
         //Add configurable buttons here
+        // Glassjay: glass_nav_* icons are Glassjay Desktop's sidebar icons.
         var buttonDefinitions = listOf(
-            ButtonDefinition(0, R.drawable.ic_home, R.drawable.ic_home_filled, R.string.home, canToggle = true, { it.currentMain is HomeFragment }, {
+            ButtonDefinition(0, R.drawable.glass_nav_home, R.drawable.glass_nav_home, R.string.home, canToggle = true, { it.currentMain is HomeFragment }, {
                 val currentMain = it.currentMain
                 if (currentMain is HomeFragment) {
                     currentMain.scrollToTop(false)
@@ -604,23 +605,23 @@ class MenuBottomBarFragment : MainActivityFragment() {
                     it.navigateTab<HomeFragment>()
                 }
             }),
-            ButtonDefinition(1, R.drawable.ic_subscriptions, R.drawable.ic_subscriptions_filled, R.string.subscriptions, canToggle = true, { it.currentMain is SubscriptionsFeedFragment }, { it.navigateTab<SubscriptionsFeedFragment>() }),
+            ButtonDefinition(1, R.drawable.glass_nav_subscriptions, R.drawable.glass_nav_subscriptions, R.string.subscriptions, canToggle = true, { it.currentMain is SubscriptionsFeedFragment }, { it.navigateTab<SubscriptionsFeedFragment>() }),
             //if(Build.VERSION.SDK_INT > Build.VERSION_CODES.P)
                 ButtonDefinition(12, R.drawable.ic_library, R.drawable.ic_library, R.string.library, canToggle = false, { it.currentMain is LibraryFragment }, { it.navigateTab<LibraryFragment>() })
             ,//else null,
-            ButtonDefinition(2, R.drawable.ic_creators, R.drawable.ic_creators_filled, R.string.creators, canToggle = false, { it.currentMain is CreatorsFragment }, { it.navigateTab<CreatorsFragment>() }),
-            ButtonDefinition(3, R.drawable.ic_sources, R.drawable.ic_sources_filled, R.string.sources, canToggle = false, { it.currentMain is SourcesFragment }, { it.navigateTab<SourcesFragment>() }),
-            ButtonDefinition(4, R.drawable.ic_playlist, R.drawable.ic_playlist_filled, R.string.playlists, canToggle = false, { it.currentMain is PlaylistsFragment }, { it.navigateTab<PlaylistsFragment>() }),
+            ButtonDefinition(2, R.drawable.glass_nav_creators, R.drawable.glass_nav_creators, R.string.creators, canToggle = false, { it.currentMain is CreatorsFragment }, { it.navigateTab<CreatorsFragment>() }),
+            ButtonDefinition(3, R.drawable.glass_nav_sources, R.drawable.glass_nav_sources, R.string.sources, canToggle = false, { it.currentMain is SourcesFragment }, { it.navigateTab<SourcesFragment>() }),
+            ButtonDefinition(4, R.drawable.glass_nav_playlists, R.drawable.glass_nav_playlists, R.string.playlists, canToggle = false, { it.currentMain is PlaylistsFragment }, { it.navigateTab<PlaylistsFragment>() }),
             ButtonDefinition(11, R.drawable.ic_smart_display, R.drawable.ic_smart_display_filled, R.string.shorts, canToggle = true, { it.currentMain is ShortsFragment && !(it.currentMain as ShortsFragment).isChannelShortsMode }, { it.navigateTab<ShortsFragment>() }),
-            ButtonDefinition(5, R.drawable.ic_history, R.drawable.ic_history, R.string.history, canToggle = false, { it.currentMain is HistoryFragment }, { it.navigateTab<HistoryFragment>() }),
-            ButtonDefinition(6, R.drawable.ic_download, R.drawable.ic_download, R.string.downloads, canToggle = false, { it.currentMain is DownloadsFragment }, { it.navigateTab<DownloadsFragment>() }),
+            ButtonDefinition(5, R.drawable.glass_nav_history, R.drawable.glass_nav_history, R.string.history, canToggle = false, { it.currentMain is HistoryFragment }, { it.navigateTab<HistoryFragment>() }),
+            ButtonDefinition(6, R.drawable.glass_nav_download, R.drawable.glass_nav_download, R.string.downloads, canToggle = false, { it.currentMain is DownloadsFragment }, { it.navigateTab<DownloadsFragment>() }),
             ButtonDefinition(13, R.drawable.ic_live_tv, R.drawable.ic_live_tv, R.string.tv_install_menu, canToggle = false, { false }, {
                 it.startActivity(Intent(it.requireContext(), TvDevicesActivity::class.java))
             }),
-            ButtonDefinition(8, R.drawable.ic_chat, R.drawable.ic_chat_filled, R.string.comments, canToggle = true, { it.currentMain is CommentsFragment }, { it.navigateTab<CommentsFragment>() }),
-            ButtonDefinition(9, R.drawable.ic_subscriptions, R.drawable.ic_subscriptions_filled, R.string.subscription_group_menu, canToggle = true, { it.currentMain is SubscriptionGroupListFragment }, { it.navigateTab<SubscriptionGroupListFragment>() }),
-            ButtonDefinition(10, R.drawable.ic_help_square, R.drawable.ic_help_square_fill, R.string.tutorials, canToggle = true, { it.currentMain is TutorialFragment }, { it.navigateTab<TutorialFragment>() }),
-            ButtonDefinition(7, R.drawable.ic_settings, R.drawable.ic_settings_filled, R.string.settings, canToggle = false, { it.currentMain is SettingsFragment }, {
+            ButtonDefinition(8, R.drawable.glass_nav_comments, R.drawable.glass_nav_comments, R.string.comments, canToggle = true, { it.currentMain is CommentsFragment }, { it.navigateTab<CommentsFragment>() }),
+            ButtonDefinition(9, R.drawable.glass_nav_subscriptions, R.drawable.glass_nav_subscriptions, R.string.subscription_group_menu, canToggle = true, { it.currentMain is SubscriptionGroupListFragment }, { it.navigateTab<SubscriptionGroupListFragment>() }),
+            ButtonDefinition(10, R.drawable.glass_nav_tutorials, R.drawable.glass_nav_tutorials, R.string.tutorials, canToggle = true, { it.currentMain is TutorialFragment }, { it.navigateTab<TutorialFragment>() }),
+            ButtonDefinition(7, R.drawable.glass_nav_settings, R.drawable.glass_nav_settings, R.string.settings, canToggle = false, { it.currentMain is SettingsFragment }, {
                 it.navigateTab<SettingsFragment>();
                 /*
                 val c = it.context ?: return@ButtonDefinition;
@@ -642,7 +643,7 @@ class MenuBottomBarFragment : MainActivityFragment() {
                         StateApp.instance.setPrivacyMode(true);
                     }, UIDialogs.ActionStyle.PRIMARY));
             }),*/
-            ButtonDefinition(97, R.drawable.ic_quiz, R.drawable.ic_quiz_fill, R.string.faq, canToggle = true, { false }, {
+            ButtonDefinition(97, R.drawable.glass_nav_faq, R.drawable.glass_nav_faq, R.string.faq, canToggle = true, { false }, {
                 it.navigate<BrowserFragment>(Settings.URL_FAQ, withHistory = true);
             })
             //96 is reserved for privacy button

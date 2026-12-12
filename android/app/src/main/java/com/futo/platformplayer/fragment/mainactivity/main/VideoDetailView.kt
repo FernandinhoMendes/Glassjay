@@ -2390,8 +2390,8 @@ class VideoDetailView : ConstraintLayout {
         }
 
         val currentPlaybackRate = (if (_isCasting) StateCasting.instance.activeDevice?.speed else _player.getPlaybackRate()) ?: 1.0
-        _overlay_quality_selector?.groupItems?.firstOrNull { it is SlideUpMenuButtonList && it.id == "playback_rate" }?.let {
-            (it as SlideUpMenuButtonList).setSelected(currentPlaybackRate.toString())
+        _overlay_quality_selector?.groupItems?.firstOrNull { it is com.futo.platformplayer.glass.GlassSpeedSlider }?.let {
+            (it as com.futo.platformplayer.glass.GlassSpeedSlider).setSpeed(currentPlaybackRate.toDouble())
         };
 
         _overlay_quality_selector?.show();
@@ -2578,39 +2578,24 @@ class VideoDetailView : ConstraintLayout {
         _overlay_quality_selector = SlideUpMenuOverlay(this.context, _overlay_quality_container, context.getString(
                 R.string.quality), null, false,
             qualityPlaybackSpeedTitle,
-            if (canSetSpeed) SlideUpMenuButtonList(this.context, null, "playback_rate").apply {
-                val playbackSpeeds = Settings.instance.playback.getPlaybackSpeeds();
-                val format = if(playbackSpeeds.size < 20) "%.2f" else "%.1f";
-                val playbackLabels = playbackSpeeds.map { String.format(Locale.US, format, it) }.toMutableList();
-                playbackLabels.add("+");
-                playbackLabels.add(0, "-");
-
-                setButtons(playbackLabels, String.format(Locale.US, format, currentPlaybackRate));
-                onClick.subscribe { v ->
-                    val currentPlaybackSpeed = if (_isCasting) StateCasting.instance.activeDevice?.speed else _player.getPlaybackRate();
-                    var playbackSpeedString = v;
-                    val stepSpeed = Settings.instance.playback.getPlaybackSpeedStep();
-                    if(v == "+")
-                        playbackSpeedString = String.format(Locale.US, "%.2f", Math.min((currentPlaybackSpeed?.toDouble() ?: 1.0) + stepSpeed, 5.0)).toString();
-                    else if(v == "-")
-                        playbackSpeedString = String.format(Locale.US, "%.2f", Math.max(0.1, (currentPlaybackSpeed?.toDouble() ?: 1.0) - stepSpeed)).toString();
-                    val newPlaybackSpeed = playbackSpeedString.toDouble();
+            // Glassjay: a glass slider that snaps to the preset speeds (was a row of speed buttons).
+            if (canSetSpeed) com.futo.platformplayer.glass.GlassSpeedSlider(this.context,
+                Settings.instance.playback.getPlaybackSpeeds().sorted(),
+                Settings.instance.playback.getPlaybackSpeedStep(),
+                currentPlaybackRate?.toDouble() ?: 1.0) { newPlaybackSpeed ->
                     if (_isCasting) {
-                        val ad = StateCasting.instance.activeDevice ?: return@subscribe
+                        val ad = StateCasting.instance.activeDevice ?: return@GlassSpeedSlider
                         if (!ad.canSetSpeed()) {
-                            return@subscribe
+                            return@GlassSpeedSlider
                         }
 
                         qualityPlaybackSpeedTitle?.setTitle(context.getString(R.string.playback_rate) + " (${String.format(Locale.US, "%.2f", newPlaybackSpeed)})");
                         ad.changeSpeed(newPlaybackSpeed)
-                        setSelected(playbackSpeedString);
                     } else {
                         qualityPlaybackSpeedTitle?.setTitle(context.getString(R.string.playback_rate) + " (${String.format(Locale.US, "%.2f", newPlaybackSpeed)})");
-                        _player.setPlaybackRate(playbackSpeedString.toFloat());
-                        setSelected(playbackSpeedString);
+                        _player.setPlaybackRate(newPlaybackSpeed.toFloat());
                     }
-                };
-            } else null,
+                }.apply { tag = "playback_rate" } else null,
 
             if(localVideoSources?.isNotEmpty() == true)
                 SlideUpMenuGroup(this.context, context.getString(R.string.offline_video), "video",
@@ -2696,11 +2681,13 @@ class VideoDetailView : ConstraintLayout {
                             (bestVideoSources.map {
                             val estSize = VideoHelper.estimateSourceSize(it);
                             val prefix = if(estSize > 0) "±" + estSize.toHumanBytesSize() + " " else "";
+                            // Glassjay: plain quality label ("1080p60", "4K (2160p)"), codec and size underneath.
+                            val glassLabel = com.futo.platformplayer.glass.GlassQuality.videoLabel(it!!);
                             SlideUpMenuItem(this.context,
                                 R.drawable.ic_movie,
-                                it!!.name,
-                                if (it.width > 0 && it.height > 0) "${it.width}x${it.height}" else "",
-                                (prefix + it.codec.trim()).trim(),
+                                glassLabel ?: it.name,
+                                "",
+                                if (glassLabel != null) com.futo.platformplayer.glass.GlassQuality.videoDetail(it, prefix.trim()) else (prefix + it.codec.trim()).trim(),
                                 tag = it,
                                 call = { handleSelectVideoTrack(it) }).apply {
                                     videoSourceItems.add(this);
@@ -2713,15 +2700,17 @@ class VideoDetailView : ConstraintLayout {
             else null,
             if(bestAudioSources.isNotEmpty())
                 SlideUpMenuGroup(this.context, context.getString(R.string.audio), "audio",
-                    *bestAudioSources
-                        .map {
+                    *com.futo.platformplayer.glass.GlassQuality.sortAudio(bestAudioSources)
+                        .let { sorted -> sorted.map { Pair(it, sorted.size > 1 && it === sorted.first()) } }
+                        .map { (it, isBest) ->
                             val estSize = VideoHelper.estimateSourceSize(it);
                             val prefix = if(estSize > 0) "±" + estSize.toHumanBytesSize() + " " else "";
+                            // Glassjay: "AAC · 131 kbps" with "★ Best · High quality" underneath, best first.
                             SlideUpMenuItem(this.context,
                                 R.drawable.ic_music,
-                                it.name,
-                                it.bitrate.toHumanBitrate(),
-                                (prefix + it.codec.trim()).trim(),
+                                com.futo.platformplayer.glass.GlassQuality.audioLabel(it),
+                                "",
+                                com.futo.platformplayer.glass.GlassQuality.audioDetail(it, isBest, prefix.trim()),
                                 tag = it,
                                 call = { handleSelectAudioTrack(it) });
                         }.toList().toTypedArray())

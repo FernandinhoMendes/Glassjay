@@ -1,4 +1,4 @@
-﻿# Modified copy: Glassjay
+# Modified copy: Glassjay
 
 Glassjay is a modified copy of Grayjay Desktop, changed and shared free of charge for
 non-commercial use under the Source First License 1.1 (see LICENSE.md, unchanged).
@@ -153,3 +153,22 @@ android/ is FUTO's Grayjay Android app (tag 422), added as a git subtree. Change
 - More menu tiles (background_menu.xml) are rounded glass; the notifications page uses the backdrop.
 - The mini player floats as a rounded card above the bottom pill (videodetail_scene.xml,
   fragview_video_detail.xml), and MainActivity's bottom padding matches the taller pill (HEIGHT_MENU_DP).
+- Matched to Glassjay Desktop's look: accent #019BE7 (glass.xml, colors.xml colorPrimary, primary button
+  drawables) and the desktop's gradient backdrop colours (glass_backdrop.xml).
+- Dropdowns are glass pills that open a glass menu (themes.xml spinner/popup styles, glass_field.xml,
+  glass_menu.xml, glass_ic_chevron_down.xml, spinner_item_simple.xml, spinner_dropdownitem_simple.xml);
+  settings text is brighter (field_*.xml); sort dropdowns got a right margin.
+- Toggle.kt draws a glass switch (glass track, accent when on, white knob) instead of FUTO's images.
+- Lists scroll under the bottom pill: GlassInsets.kt pads the scrolling lists instead of the page
+  (MainActivity.kt, activity_main.xml).
+- The full video page is square and only the mini player is rounded (GlassCorners.kt,
+  VideoDetailFragment.kt, glass_player_card.xml, fragment_video_detail.xml).
+- Casting and comment dialogs are glass cards; notifications are separate glass cards (list_announcement.xml,
+  glass_card.xml); search fields have left padding.
+- Feed cards show the creator picture when the source sends none: GlassAvatars.kt takes it from a
+  subscription or looks the channel up once (PreviewVideoView.kt).
+- Menu icons are Glassjay Desktop's sidebar icons (glass_nav_*.xml, MenuBottomBarFragment.kt).
+- Player quality sheet: playback speed is a slider that snaps to the preset speeds (GlassSpeedSlider.kt);
+  video qualities read "1080p60" / "4K (2160p)" with codec and size underneath, audio reads "AAC · 131 kbps"
+  sorted best first (GlassQuality.kt, VideoDetailView.kt); selected options show a checkmark
+  (overlay_slide_up_menu_option.xml, SlideUpMenuItem.kt).

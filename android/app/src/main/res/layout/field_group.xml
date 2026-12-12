@@ -21,7 +21,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textSize="12dp"
-        android:textColor="@color/gray_ac"
+        android:textColor="@color/glass_text"
         android:fontFamily="@font/inter_extra_light"
         android:text="@string/the_top_source_will_be_considered_primary" />
 

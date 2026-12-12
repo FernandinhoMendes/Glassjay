@@ -1,0 +1,6 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Glassjay: from Glassjay Desktop's icon_nav_home.svg (mask flattened into one shape) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="26" android:viewportHeight="26">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M12.32,2.40 Q13,1.86 13.68,2.40 L21.80,8.90 Q22.21,9.23 22.21,9.75 L22.21,22.75 Q22.21,23.83 21.13,23.83 L4.87,23.83 Q3.79,23.83 3.79,22.75 L3.79,9.75 Q3.79,9.23 4.20,8.90 Z M9.21,14.63 L16.79,14.63 L16.79,21.67 L9.21,21.67 Z" />
+</vector>

@@ -21,6 +21,7 @@
             android:imeOptions="actionDone"
             android:singleLine="true"
             android:hint="Search"
+            android:paddingStart="16dp"
             android:paddingEnd="46dp" />
 
         <ImageButton
