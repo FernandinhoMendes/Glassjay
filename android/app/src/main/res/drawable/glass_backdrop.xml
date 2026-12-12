@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glassjay: dark gradient backdrop with soft accent glows (like desktop's "Gradient" backdrop). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/glass_base" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.1" android:centerY="0.05"
+                android:gradientRadius="90%p" android:startColor="@color/glass_glow_a"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.95" android:centerY="0.45"
+                android:gradientRadius="80%p" android:startColor="@color/glass_glow_b"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.2" android:centerY="1.0"
+                android:gradientRadius="80%p" android:startColor="@color/glass_glow_c"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+</layer-list>

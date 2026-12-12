@@ -106,6 +106,13 @@ class SlideUpMenuOverlay : RelativeLayout {
         _viewBackground = findViewById(R.id.overlay_slide_up_menu_background);
         _viewOverlayContainer = findViewById(R.id.overlay_slide_up_menu_ovelay_container);
 
+        // Glassjay: keep the glass sheet under the menu while it slides.
+        val glass = findViewById<View>(R.id.overlay_slide_up_menu_glass);
+        _viewOverlayContainer.viewTreeObserver.addOnPreDrawListener {
+            glass.translationY = _viewOverlayContainer.translationY;
+            true
+        };
+
         _viewBackground.setOnClickListener {
             onCancel.emit();
             hide();

@@ -1,0 +1,159 @@
+package com.futo.platformplayer.glass
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.RenderEffect
+import android.graphics.RenderNode
+import android.graphics.Shader
+import android.os.Build
+import android.util.AttributeSet
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import android.widget.FrameLayout
+import com.futo.platformplayer.R
+
+/**
+ * Glassjay: a frosted-glass panel. On Android 12+ it draws a live, blurred copy of what is
+ * behind it (the activity's content), then a dark tint, a soft top sheen and a hairline outline.
+ * Older Android versions get the tint only (a bit more opaque so text stays readable).
+ */
+class GlassPanel @JvmOverloads constructor(
+    context: Context, attrs: AttributeSet? = null, defStyle: Int = 0
+) : FrameLayout(context, attrs, defStyle) {
+
+    var cornerRadius: Float
+    var roundBottom: Boolean
+    var tintColor: Int
+    var blurRadius: Float
+
+    private val density = resources.displayMetrics.density
+    private val clip = Path()
+    private val outline = Path()
+    private val rect = RectF()
+    private val tintPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val sheenPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1f * resources.displayMetrics.density
+        color = context.getColor(R.color.glass_outline)
+    }
+
+    private val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    private var node: RenderNode? = null
+    private val loc = IntArray(2)
+    private val srcLoc = IntArray(2)
+    private val preDraw = ViewTreeObserver.OnPreDrawListener { capture(); true }
+
+    init {
+        val a = context.obtainStyledAttributes(attrs, R.styleable.GlassPanel)
+        cornerRadius = a.getDimension(R.styleable.GlassPanel_glassRadius, 24f * density)
+        roundBottom = a.getBoolean(R.styleable.GlassPanel_glassRoundBottom, true)
+        tintColor = a.getColor(R.styleable.GlassPanel_glassTint, context.getColor(R.color.glass_tint))
+        blurRadius = a.getDimension(R.styleable.GlassPanel_glassBlur, 28f * density)
+        a.recycle()
+        setWillNotDraw(false)
+        if (!canBlur) tintColor = Color.argb(maxOf(Color.alpha(tintColor), 0xE6), Color.red(tintColor), Color.green(tintColor), Color.blue(tintColor))
+        tintPaint.color = tintColor
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (!canBlur) return
+        viewTreeObserver.addOnPreDrawListener(preDraw)
+    }
+
+    override fun onDetachedFromWindow() {
+        viewTreeObserver.removeOnPreDrawListener(preDraw)
+        node?.discardDisplayList()
+        super.onDetachedFromWindow()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        rect.set(0f, 0f, w.toFloat(), h.toFloat())
+        clip.reset()
+        val r = cornerRadius
+        val radii = if (roundBottom) floatArrayOf(r, r, r, r, r, r, r, r) else floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+        clip.addRoundRect(rect, radii, Path.Direction.CW)
+        val inset = strokePaint.strokeWidth / 2f
+        outline.reset()
+        outline.addRoundRect(RectF(inset, inset, w - inset, h - inset), radii, Path.Direction.CW)
+        sheenPaint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(),
+            intArrayOf(context.getColor(R.color.glass_sheen), Color.TRANSPARENT), floatArrayOf(0f, 0.6f), Shader.TileMode.CLAMP)
+    }
+
+    /**
+     * Records what is behind this panel into a blurred RenderNode (Android 12+).
+     * Only views drawn *below* the panel are recorded (each ancestor's background and the siblings
+     * under the branch that leads to the panel). Recording a view that contains the panel would
+     * make the panel's display list contain itself and crash the render thread.
+     */
+    private fun capture() {
+        if (!canBlur || width == 0 || height == 0 || !isShown || capturing > 0) return
+        val chain = ArrayList<View>()
+        var v: View = this
+        while (true) { chain.add(v); v = (v.parent as? ViewGroup) ?: break }
+        chain.reverse() // root first, panel last
+
+        val n = node ?: RenderNode("glass").also { node = it }
+        getLocationInWindow(loc)
+        n.setPosition(0, 0, width, height)
+        n.setRenderEffect(RenderEffect.createBlurEffect(blurRadius, blurRadius, Shader.TileMode.CLAMP))
+        val c = n.beginRecording(width, height)
+        capturing++
+        try {
+            for (i in 0 until chain.size - 1) {
+                val parent = chain[i] as ViewGroup
+                val branch = chain[i + 1]
+                parent.background?.let { bg ->
+                    parent.getLocationInWindow(srcLoc)
+                    c.save(); c.translate((srcLoc[0] - loc[0]).toFloat(), (srcLoc[1] - loc[1]).toFloat())
+                    bg.draw(c); c.restore()
+                }
+                for (j in 0 until parent.childCount) {
+                    val child = parent.getChildAt(j)
+                    if (child === branch) continue
+                    if (child.z > branch.z || (child.z == branch.z && j > parent.indexOfChild(branch))) continue
+                    if (child.visibility != VISIBLE || child.alpha <= 0f || child.width == 0) continue
+                    child.getLocationInWindow(srcLoc)
+                    val count = c.save()
+                    c.translate((srcLoc[0] - loc[0] - child.scrollX).toFloat(), (srcLoc[1] - loc[1] - child.scrollY).toFloat())
+                    if (child.alpha < 1f) c.saveLayerAlpha(null, (child.alpha * 255).toInt())
+                    child.draw(c)
+                    c.restoreToCount(count)
+                }
+            }
+        } finally {
+            capturing--
+            n.endRecording()
+        }
+        invalidate()
+    }
+
+    override fun draw(canvas: Canvas) {
+        // Skip ourselves (and every other glass panel) while a panel is capturing its backdrop.
+        if (capturing > 0) return
+        super.draw(canvas)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        canvas.save()
+        canvas.clipPath(clip)
+        val n = node
+        if (canBlur && n != null && n.hasDisplayList() && canvas.isHardwareAccelerated) canvas.drawRenderNode(n)
+        canvas.drawRect(rect, tintPaint)
+        canvas.drawRect(rect, sheenPaint)
+        canvas.restore()
+        canvas.drawPath(outline, strokePaint)
+    }
+
+    companion object {
+        private var capturing = 0
+    }
+}

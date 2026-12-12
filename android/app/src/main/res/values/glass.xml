@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glassjay: liquid-glass skin colours and attributes. -->
+<resources>
+    <color name="glass_accent">#2D63ED</color>
+    <color name="glass_base">#07080C</color>
+    <color name="glass_glow_a">#552D63ED</color>
+    <color name="glass_glow_b">#3D7A4DD8</color>
+    <color name="glass_glow_c">#2A1FA6B8</color>
+    <color name="glass_tint">#66121520</color>
+    <color name="glass_sheet_tint">#99121520</color>
+    <color name="glass_sheen">#1AFFFFFF</color>
+    <color name="glass_outline">#24FFFFFF</color>
+
+    <declare-styleable name="GlassPanel">
+        <attr name="glassRadius" format="dimension" />
+        <attr name="glassRoundBottom" format="boolean" />
+        <attr name="glassTint" format="color" />
+        <attr name="glassBlur" format="dimension" />
+    </declare-styleable>
+</resources>

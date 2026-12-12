@@ -132,3 +132,15 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - First start: a popup asks which language to use (English / Português / Español). Not shown to people who already have appearance settings saved.
 - Support links (README "Support" section and .github/FUNDING.yml Sponsor button): buying Grayjay from FUTO comes first, then an optional Buy Me a Coffee for Glassjay. Nothing changes in the app.
 - Update dialog (Program.cs GlassUpdateDetails) starts with a warning: Glassjay's changes aren't tested with the new Grayjay version yet and things may break, so back up the Glassjay folder first. Translated.
+
+## Glassjay for Android (android/, work in progress)
+
+android/ is FUTO's Grayjay Android app (tag 422), added as a git subtree. Changes so far:
+- Glass skin: android/app/src/main/java/com/futo/platformplayer/glass/GlassPanel.kt (a frosted
+  panel that blurs what is behind it on Android 12+, tinted only on older versions),
+  res/values/glass.xml (colours, attributes) and res/drawable/glass_backdrop.xml (gradient backdrop).
+- activity_main.xml uses the gradient backdrop instead of plain black.
+- fragment_overview_bottom_bar.xml: the bottom bar is a floating glass pill.
+- overlay_slide_up_menu.xml + SlideUpMenuOverlay.kt: slide-up menus sit on a glass sheet that
+  follows the menu while it slides.
+- Root .gitmodules lists android/'s submodules (FUTO's plugins and futopay, unmodified).

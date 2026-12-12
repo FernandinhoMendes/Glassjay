@@ -9,6 +9,17 @@
         android:layout_height="match_parent"
         android:background="#C9000000" />
 
+    <!-- Glassjay: frosted glass behind the menu sheet. -->
+    <com.futo.platformplayer.glass.GlassPanel
+        android:id="@+id/overlay_slide_up_menu_glass"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_alignTop="@id/overlay_slide_up_menu_ovelay_container"
+        android:layout_alignBottom="@id/overlay_slide_up_menu_ovelay_container"
+        app:glassRadius="22dp"
+        app:glassRoundBottom="false"
+        app:glassTint="@color/glass_sheet_tint" />
+
     <LinearLayout
         android:id="@+id/overlay_slide_up_menu_ovelay_container"
         android:orientation="vertical"
@@ -18,7 +29,7 @@
         android:layout_alignParentLeft="true"
         android:layout_alignParentRight="true"
         android:layout_marginBottom="0dp"
-        android:background="#1D1D1D"
+        android:background="@android:color/transparent"
         android:paddingLeft="15dp"
         android:paddingRight="15dp"
         android:paddingTop="15dp"
