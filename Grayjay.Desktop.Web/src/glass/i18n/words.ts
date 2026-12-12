@@ -600,6 +600,7 @@ export const WORDS: [string, string, string][] = [
   ["Link your device by scanning the QR code or copying the text below", "Associe o seu dispositivo lendo o código QR ou copiando o texto abaixo", "Vincula tu dispositivo escaneando el código QR o copiando el texto de abajo"],
   ["Paste device info here", "Cole aqui as informações do dispositivo", "Pega aquí los datos del dispositivo"],
   ["Show QR", "Mostrar QR", "Mostrar QR"],
+  ["...more", "...mais", "...más"],
   ["Copy the text to share to an application.", "Copie o texto para o partilhar com uma aplicação.", "Copia el texto para compartirlo con una aplicación."],
   ["Please enable sync to use this feature", "Ative a sincronização para usar esta funcionalidade", "Activa la sincronización para usar esta función"],
   ["Please make sure Sync is enabled.", "Certifique-se de que a sincronização está ativada.", "Asegúrate de que la sincronización está activada."],
