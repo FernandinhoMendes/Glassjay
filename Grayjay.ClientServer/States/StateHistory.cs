@@ -199,7 +199,9 @@ namespace Grayjay.ClientServer.States
             long watched = StateHistory.GetHistoryPosition(video.Url);
             return video
                 .AddMetadata("position", watched)
-                .AddMetadata("watched", StateHistory.IsHistoryWatchedPercentage(watched, video.Duration));
+                // Glass build: a video never played (position 0) isn't watched. Without this, any video whose
+                // plugin sends no length (duration -1) counted as watched, since 0 > -1 * 0.7.
+                .AddMetadata("watched", watched > 0 && StateHistory.IsHistoryWatchedPercentage(watched, video.Duration));
         }
 
 

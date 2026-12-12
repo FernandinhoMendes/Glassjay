@@ -73,6 +73,21 @@ namespace Grayjay.ClientServer.Controllers
             return true;
         }
 
+        // Glass build: "Mark as watched" from a video's menu. Records the video in history at its
+        // full length (what Grayjay itself stores after watching to the end), so cards show it as watched.
+        [HttpPost]
+        public bool MarkWatched([FromBody] OrderedPlatformVideo video)
+        {
+            if (video == null || string.IsNullOrEmpty(video.Url))
+                return false;
+            var index = StateHistory.GetHistoryByVideo(video, true);
+            if (index == null)
+                return false;
+            var length = video.Duration > 0 ? video.Duration : Math.Max(index.Object?.Video?.Duration ?? 0, 1);
+            StateHistory.UpdateHistoryPosition(video, index, true, length);
+            return true;
+        }
+
         [HttpGet]
         public bool RemoveHistoryRange(long minutes)
         {

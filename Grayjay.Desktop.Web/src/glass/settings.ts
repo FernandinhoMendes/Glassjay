@@ -35,6 +35,11 @@ export interface GlassSettings {
   tabs: boolean;
   /** Interface language (glass/i18n). */
   language: 'en' | 'pt-PT' | 'es';
+  /** Video page: hide the recommendations list / the comments. */
+  hideRecommendations: boolean;
+  hideComments: boolean;
+  /** First-run language question has been answered. */
+  languageAsked: boolean;
 }
 
 export const ACCENTS = ['#FF453A', '#FF9F0A', '#30D158', '#64D2FF', '#0A84FF', '#BF5AF2', '#FF375F', '#019BE7'];
@@ -52,6 +57,9 @@ const DEFAULTS: GlassSettings = {
   keepSidebar: false,
   tabs: true,
   language: 'en',
+  hideRecommendations: false,
+  hideComments: false,
+  languageAsked: false,
 };
 
 const KEY = 'glassAppearance';
@@ -62,6 +70,8 @@ export { glass };
 let loaded = false;
 const [loadedSignal, setLoadedSignal] = createSignal(false);
 let saveTimer: number | undefined;
+/** True once the saved settings have been read (or defaults were settled on). */
+export const glassLoaded = loadedSignal;
 
 export function setGlass<K extends keyof GlassSettings>(key: K, value: GlassSettings[K]) {
   setGlassStore(key, value as any);
@@ -99,6 +109,9 @@ function sanitize(raw: any): Partial<GlassSettings> {
   if (typeof raw.keepSidebar === 'boolean') out.keepSidebar = raw.keepSidebar;
   if (typeof raw.tabs === 'boolean') out.tabs = raw.tabs;
   if (['en', 'pt-PT', 'es'].includes(raw.language)) out.language = raw.language;
+  if (typeof raw.hideRecommendations === 'boolean') out.hideRecommendations = raw.hideRecommendations;
+  if (typeof raw.hideComments === 'boolean') out.hideComments = raw.hideComments;
+  if (typeof raw.languageAsked === 'boolean') out.languageAsked = raw.languageAsked;
   return out;
 }
 
@@ -158,7 +171,10 @@ export function startGlass() {
     Backend.GET('/settings/PersistGet?key=' + KEY)
       .then((body: any) => {
         const saved = typeof body === 'string' ? JSON.parse(body) : body;
-        setGlassStore({ ...DEFAULTS, ...sanitize(saved) });
+        const clean = sanitize(saved);
+        // Someone with saved appearance settings has used the app before: don't ask the language.
+        if (clean.languageAsked === undefined && Object.keys(clean).length > 0) clean.languageAsked = true;
+        setGlassStore({ ...DEFAULTS, ...clean });
         loaded = true; setLoadedSignal(true);
       })
       .catch((e) => {

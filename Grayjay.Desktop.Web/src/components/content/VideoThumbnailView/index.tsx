@@ -1,4 +1,4 @@
-import { Component, JSX, Show, createMemo } from 'solid-js'
+import { Component, JSX, Show, createEffect, createMemo, createSignal, on, onCleanup } from 'solid-js'
 
 import styles from './index.module.css';
 import IconButton from '../../buttons/IconButton';
@@ -33,7 +33,18 @@ const VideoThumbnailView: Component<VideoProps> = (props) => {
     // Glass build: card-sized source instead of the largest (see getCardThumbnail).
     return getCardThumbnail(props.video?.thumbnails) ?? null;
   })
+  // Glass build: Mark as watched/unwatched updates the bar right away (see glass/watched.ts).
+  const [watchedOverride$, setWatchedOverride] = createSignal<boolean | undefined>(undefined);
+  const onWatchedChanged = (e: Event) => {
+    const d = (e as CustomEvent).detail;
+    if (d?.url && d.url === props.video?.url) setWatchedOverride(!!d.watched);
+  };
+  window.addEventListener('glass-watched-changed', onWatchedChanged);
+  onCleanup(() => window.removeEventListener('glass-watched-changed', onWatchedChanged));
+  createEffect(on(() => props.video?.url, () => setWatchedOverride(undefined), { defer: true }));
   var progress$ = createMemo(()=>{
+    const o = watchedOverride$();
+    if (o !== undefined) return o ? 1 : 0;
     let videoAny = props.video as any;
     return (videoAny?.metadata?.position && props.video?.duration && props.video.duration > 0) ? (videoAny?.metadata?.position / props.video!.duration) : 0;
   })

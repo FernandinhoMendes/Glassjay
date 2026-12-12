@@ -119,6 +119,13 @@ export type VideoPlayerViewHandle = {
     toggleFullscreen: () => void;
     seek(time: Duration): Promise<void>;
     getPosition(): Duration | undefined;
+    // Glass build: used by the sleep timer (glass/sleepTimer.ts).
+    pause?: () => void;
+    isPaused?: () => boolean;
+    getVolume?: () => number;
+    setVolume?: (v: number) => void;
+    /** Seconds left in the current video, if known. */
+    getRemaining?: () => number | undefined;
 };
 
 function absoluteUrl(relativeUrl: string): string {
@@ -1610,7 +1617,16 @@ const VideoPlayerView: Component<VideoProps> = (props) => {
             toggleMute: toggleVolume,
             seek,
             getPosition: () => videoElement && Number.isFinite(videoElement.currentTime)
-                ? Duration.fromMillis(videoElement.currentTime * 1000) : undefined
+                ? Duration.fromMillis(videoElement.currentTime * 1000) : undefined,
+            pause,
+            isPaused: paused,
+            getVolume: volume,
+            setVolume: (v: number) => { if (!isCasting()) setVolume(v); },
+            getRemaining: () => {
+                if (!videoElement) return undefined;
+                const d = videoElement.duration, t = videoElement.currentTime;
+                return Number.isFinite(d) && d > 0 && Number.isFinite(t) ? Math.max(0, d - t) : undefined;
+            }
         });
     });
 

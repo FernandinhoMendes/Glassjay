@@ -1,3 +1,4 @@
+import { watchedItem } from '../../glass/watched';
 import { copyLinkItem } from '../../glass/copyLink';
 import { openInTab, tabsEnabled } from '../../glass/tabs';
 import iconNewTab from '../../glass/icon_new_tab.svg';
@@ -286,13 +287,11 @@ const DownloadsPage: Component = () => {
 
                   }),
                   new MenuSeperator(),*/
-                  new MenuItemButton("Watch later", iconWatchLater, undefined, async () => {
-                      await WatchLaterBackend.add(content as any as IPlatformVideo);
-                      await video?.actions?.refetchWatchLater();
-                  }),
+                  // Glass build: Watch later lives inside "Add to playlist" now.
                   new MenuItemButton("Add to playlist", iconAddToPlaylist, undefined, async () => {
                       await UIOverlay.overlayAddToPlaylist(content as any as IPlatformVideo);
-                  })
+                  }),
+                  ...watchedItem(content)
               ] : []),
               new MenuSeperator(),
               new MenuItemButton("Export", fileIcon, undefined, ()=>{
@@ -457,7 +456,7 @@ const DownloadsPage: Component = () => {
         resolve: (row:any)=> [
             ((row.videoSources?.length ?? 0) > 0) ? (row.videoSources[0].height + "p") : null,
             ((row.audioSources?.length ?? 0) > 0) ? (toHumanBitrate(row.audioSources[0].bitrate)) : null
-          ].filter(x=>x).join(" • "),
+          ].filter(x=>x).join(" â€¢ "),
         style: {
           color: "#8C8C8C"
         },

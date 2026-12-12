@@ -1,3 +1,4 @@
+import { watchedItem } from '../../glass/watched';
 import { copyLinkItem } from '../../glass/copyLink';
 import { openInTab, tabsEnabled } from '../../glass/tabs';
 import iconNewTab from '../../glass/icon_new_tab.svg';
@@ -137,15 +138,12 @@ const HistoryPage: Component = () => {
               setShow(false);
               video?.actions.addToQueue(content.video);
             }),
-            new MenuItemButton("Watch later", iconWatchLater, undefined, async () => {
-              setShow(false);
-              await WatchLaterBackend.add(content.video);
-              await video?.actions?.refetchWatchLater();
-            }),
+            // Glass build: Watch later lives inside "Add to playlist" now.
             new MenuItemButton("Add to playlist", iconAddToPlaylist, undefined, async () => {
               setShow(false);
               await UIOverlay.overlayAddToPlaylist(content.video);
             }),
+            ...watchedItem({ ...content.video, metadata: { ...(content.video as any)?.metadata, position: content.position } }, () => setShow(false)),
             new MenuItemButton("Download video", iconDownload, undefined, () => {
               setShow(false);
             }),
@@ -290,7 +288,7 @@ const HistoryPage: Component = () => {
                         if (when && !when.includes('undefined')) tokens.push(when);
                     }
             
-                    return tokens.join(" • ");
+                    return tokens.join(" â€¢ ");
                   });
 
                   const openVideo = (fullscreen?: boolean) => {

@@ -1,3 +1,4 @@
+import { watchedItem } from '../../glass/watched';
 import { copyLinkItem } from '../../glass/copyLink';
 import { openInTab, tabsEnabled } from '../../glass/tabs';
 import iconNewTab from '../../glass/icon_new_tab.svg';
@@ -76,11 +77,11 @@ const PlaylistDetailView: Component<PlaylistDetailViewProps> = (props) => {
         ...(tabsEnabled() ? [new MenuItemButton("Open in new tab", iconNewTab, undefined, () => openInTab(content))] : []),
         ...copyLinkItem(content?.url),
         new MenuItemButton("Add to queue", iconQueue, undefined, () => props.onAddToQueue(content)),
-        // Glass build: Watch later was missing from playlist menus (not offered on Watch Later itself).
-        ...(props.type !== "Watch Later" ? [new MenuItemButton("Watch later", iconWatchLater, undefined, async () => { await WatchLaterBackend.add(content); })] : []),
+        // Glass build: Watch later lives inside "Add to playlist" now.
         new MenuItemButton("Add to playlist", iconAddToPlaylist, undefined, async () => {
           await UIOverlay.overlayAddToPlaylist(content, () => props.refetch?.());
         }),
+        ...watchedItem(content),
         new MenuItemButton("Download", iconDownload, undefined, () => UIOverlay.overlayDownload(content.url)),
         ... (isEditable$() ? [ 
           new MenuSeperator(),

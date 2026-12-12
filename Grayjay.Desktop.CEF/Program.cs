@@ -471,6 +471,18 @@ namespace Grayjay.Desktop
                 return;
             }
 
+            // Glass build: started by a profile switch. Wait for the previous copy to close first,
+            // so the two never share the window, the port file or the browser cache.
+            if (args?.FirstOrDefault(a => a.StartsWith("--glass-wait-pid=")) is string waitArg)
+            {
+                if (int.TryParse(waitArg["--glass-wait-pid=".Length..], out var waitPid))
+                {
+                    try { using var old = Process.GetProcessById(waitPid); old.WaitForExit(20000); }
+                    catch { /* already gone */ }
+                }
+                args = args.Where(a => !a.StartsWith("--glass-wait-pid=")).ToArray();
+            }
+
             bool isHeadless = args?.Contains("--headless") ?? false;
             bool isServer = args?.Contains("--server") ?? false;
             bool disableSecurity = args?.Contains("--ignore-security") ?? false;
@@ -750,6 +762,32 @@ namespace Grayjay.Desktop
             {
                 var windowWrapped = new CEFWindowProvider.Window(window);
                 await server.RegisterTokenWindow(windowWrapped);
+            }
+
+            // Glass build: profile switch = start a new copy (it waits for this one) and close this one.
+            if (!isServer && !isHeadless)
+            {
+                var restartArgs = args!.ToArray();
+                GlassProfiles.RestartHandler = () =>
+                {
+                    try
+                    {
+                        var exe = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule!.FileName;
+                        var psi = new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = AppContext.BaseDirectory };
+                        foreach (var a in restartArgs) psi.ArgumentList.Add(a);
+                        psi.ArgumentList.Add($"--glass-wait-pid={Environment.ProcessId}");
+                        Process.Start(psi);
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.e(nameof(Program), "Glass: could not start the new profile", ex);
+                        return;
+                    }
+                    try { window?.CloseAsync(); } catch { }
+                    try { server?.StopServer(); } catch { }
+                    try { cef?.Dispose(); } catch { }
+                    Environment.Exit(0);
+                };
             }
 
             _ = Task.Run(async () =>

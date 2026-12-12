@@ -12,6 +12,7 @@ import OverlayImageSelector from "../overlays/OverlayImageSelector";
 import { SubscriptionsBackend } from "../backend/SubscriptionsBackend";
 import { IPlaylist } from "../backend/models/IPlaylist";
 import { PlaylistsBackend } from "../backend/PlaylistsBackend";
+import { WatchLaterBackend } from "../backend/WatchLaterBackend";
 import OverlayImportSelectDialog from "../overlays/OverlayImportSelectDialog";
 import { IPlatformVideoDetails } from "../backend/models/contentDetails/IPlatformVideoDetails";
 import { Navigate, useNavigate } from "@solidjs/router";
@@ -439,21 +440,20 @@ export interface UIOverlay {
       },
       async overlayAddToPlaylist(content: IPlatformVideo, onAdded?: (playlists: IPlaylist[]) => void) {
         const playlists = await PlaylistsBackend.getAll();
-        const addContentToPlaylists = (playlists: IPlaylist[]) => {
+        // Glass build: Watch later is offered here as the first "playlist" instead of its own menu item.
+        const WATCH_LATER = { glassWatchLater: true };
 
-        };
-        
         this.overlay({
           dialog: {
             title: "Add to playlist",
             description: "Add content to a playlist.",
             input: new DialogInputCheckboxList({
-              values: playlists.map(p => {
+              values: [{ text: "Watch later", value: WATCH_LATER }, ...playlists.map(p => {
                 return {
                   text: p.name,
                   value: p
                 };
-              }), 
+              })],
               addLabel: "Create new playlist",
               onAddClicked: () => {
                 this.overlayNewPlaylist(() => {
@@ -468,8 +468,14 @@ export interface UIOverlay {
               style: "primary",
               onClick: async (output: IDialogOutput) => {
                 console.info("Add to selected playlists", output.selected);
-                const playlists = output.selected as IPlaylist[];
-                await PlaylistsBackend.addContentToPlaylists(content, playlists.map(p => p.id));
+                const selected = (output.selected ?? []) as any[];
+                // The dialog hands back copies (store proxies), so match by the marker, not by identity.
+                const isWatchLater = (x: any) => x?.glassWatchLater === true;
+                if (selected.some(isWatchLater))
+                  await WatchLaterBackend.add(content);
+                const playlists = selected.filter(x => !isWatchLater(x)) as IPlaylist[];
+                if (playlists.length)
+                  await PlaylistsBackend.addContentToPlaylists(content, playlists.map(p => p.id));
                 onAdded?.(playlists);
               }
             }]

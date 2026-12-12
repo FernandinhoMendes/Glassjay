@@ -133,7 +133,8 @@ public static class Directories
             {
                 try
                 {
-                    _baseDirectory = ComputeBaseDirectory();
+                    // Glass build: the chosen profile's folder (Default = the normal data folder).
+                    _baseDirectory = GlassProfiles.ResolveBase(ComputeBaseDirectory());
                 }
                 catch
                 {

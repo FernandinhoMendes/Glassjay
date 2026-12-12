@@ -11,7 +11,7 @@ import Button from '../../components/buttons/Button';
 import { DownloadBackend } from '../../backend/DownloadBackend';
 import Loader from '../../components/basics/loaders/Loader';
 import { videoCodecName } from '../../glass/videoCodec';
-import { friendlyAudioName, audioQualityScore } from '../../glass/audioQuality';
+import { friendlyAudioName, audioQualityScore, bestDefaultAudioIndex } from '../../glass/audioQuality';
 import { focusScope } from '../../focusScope'; void focusScope;
 import { focusable } from '../../focusable'; void focusable;
 import CenteredLoader from '../../components/basics/loaders/CenteredLoader';
@@ -104,7 +104,7 @@ const OverlayDownloadDialog: Component<OverlayDownloadDialogProps> = (props: Ove
       else
         setSelectedVideo(-1);
       if(sources?.audioSources?.length != 0)
-        setSelectedAudio(0);
+        setSelectedAudio(bestDefaultAudioIndex(sources.audioSources)); // Glass build: best non-normalized track
       else
         setSelectedAudio(-1);
 

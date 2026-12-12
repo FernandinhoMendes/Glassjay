@@ -34,6 +34,7 @@ import { friendlyAudioName, sortAudioByQuality, splitAudioTracks, languageName }
 import AmbientGlow from "../../../glass/Ambient";
 import { friendlyVideoName } from "../../../glass/videoCodec";
 import { glass, setGlass } from "../../../glass/settings";
+import { cancelSleep, setSleepPlayer, sleepLabel, sleepState$, startSleepEndOfVideo, startSleepMinutes } from "../../../glass/sleepTimer";
 import SettingsMenu, { Menu, MenuItem, IMenuItemGroup, IMenuItemOption, MenuItemButton, IMenuFilter } from "../../menus/Overlays/SettingsMenu";
 import ExceptionModel from "../../../backend/exceptions/ExceptionModel";
 import UIOverlay from "../../../state/UIOverlay";
@@ -190,7 +191,8 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
         videoLoadedResource.refetch();
     }, { defer: true }));
 
-    const [commentsPager$] = createResource<Pager<RefItem<ISerializedComment>>>(() => videoLoaded$(), async (videoLoaded: any) => (!videoLoaded) ? undefined : await DetailsBackend.commentsPager());
+    // Glass build: comments/recommendations are not even fetched when hidden in Appearance.
+    const [commentsPager$] = createResource<Pager<RefItem<ISerializedComment>>>(() => glass.hideComments ? undefined : videoLoaded$(), async (videoLoaded: any) => (!videoLoaded) ? undefined : await DetailsBackend.commentsPager());
     const [videoChapters$, videoChaptersResource] = createResourceDefault(()=> currentVideo$()?.url, async (url)=>{
         const result = (!url) ? undefined : (await DetailsBackend.getVideoChapters(url));
         console.log("Video chapters:", result);
@@ -205,7 +207,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
             return undefined;
         }
     });
-    const [recomPager$] = createResource<Pager<IPlatformContent>>(() => videoLoaded$(), async (videoLoaded: any) => {
+    const [recomPager$] = createResource<Pager<IPlatformContent>>(() => glass.hideRecommendations ? undefined : videoLoaded$(), async (videoLoaded: any) => {
         if(!videoLoaded)
             return undefined;
         const result =  await DetailsBackend.recommendationsPager(videoLoaded.url);
@@ -797,7 +799,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
     });
 
     const videoLoadedIsValid$ = createMemo(() => videoLoaded$()?.url === currentVideo$()?.url);
-    const recommendationsVisible$ = createMemo(() => videoLoadedIsValid$() && recomPager$.state == "ready" && recomPager$()?.data && recomPager$()?.data.length);   
+    const recommendationsVisible$ = createMemo(() => !glass.hideRecommendations && videoLoadedIsValid$() &&recomPager$.state == "ready" && recomPager$()?.data && recomPager$()?.data.length);   
     const hasLiveChat$ = createMemo(() => {
         return videoLoaded$()?.isLive === true || videoLoaded$()?.isVOD === true;
     });
@@ -1031,6 +1033,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
     const [selectedVideoLanguage$, setSelectedVideoLanguage] = createSignal<string | undefined>(undefined);
 
     const [videoPlayerViewHandle$, setVideoPlayerViewHandle] = createSignal<VideoPlayerViewHandle>();
+    setSleepPlayer(() => videoPlayerViewHandle$());
     const settingsDialogMenu$ = createMemo(() => {
         let initialSelected = undefined;
         let prevSelected = untrack(selectedVideoLanguage$);
@@ -1549,6 +1552,31 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                                 isSelected: playbackSpeed$() == s
                             } as IMenuItemOption;
                         })
+                    }
+                } as MenuItem,
+                // Glass build: sleep timer (glass/sleepTimer.ts).
+                {
+                    key: "Sleep timer",
+                    // Not the countdown: a value that changes every second rebuilds the menu and closes submenus.
+                    value: sleepState$().kind === 'off' ? "Off" : sleepState$().kind === 'endOfVideo' ? "End of video" : "On",
+                    type: "group",
+                    subMenu: {
+                        title: "Sleep timer",
+                        items: [
+                            { name: "Off", value: 0, type: "option", onSelected: () => cancelSleep(), isSelected: sleepState$().kind === 'off' } as IMenuItemOption,
+                            ...[15, 30, 45, 60].map(m => ({
+                                name: `${m} min`, value: m, type: "option",
+                                onSelected: () => startSleepMinutes(m), isSelected: false
+                            } as IMenuItemOption)),
+                            { name: "End of this video", value: -1, type: "option", onSelected: () => startSleepEndOfVideo(), isSelected: sleepState$().kind === 'endOfVideo' } as IMenuItemOption,
+                            { name: "Custom…", value: -2, type: "option", isSelected: false, onSelected: () => {
+                                UIOverlay.overlayTextPrompt("Sleep timer", "Pause the video after this many minutes.", "Minutes", "Start", (text) => {
+                                    const n = parseFloat(text.replace(',', '.'));
+                                    if (Number.isFinite(n) && n > 0) startSleepMinutes(Math.min(n, 24 * 60));
+                                    else UIOverlay.toast("Type a number of minutes");
+                                });
+                            } } as IMenuItemOption
+                        ]
                     }
                 } as MenuItem
             ]
@@ -2101,6 +2129,14 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                             <Show when={video?.state() === VideoState.Fullscreen && glass.tabs}>
                                 <FullscreenTabs />
                             </Show>
+                            {/* Glass build: sleep timer countdown, click ✕ to cancel. */}
+                            <Show when={!isMinimized() && sleepLabel()}>
+                                <div class="g-sleep-chip g-glass" onClick={(e) => e.stopPropagation()} onDblClick={(e) => e.stopPropagation()}>
+                                    <svg viewBox="0 0 24 24" width="14" height="14"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor" /></svg>
+                                    <Show when={sleepState$().kind === 'endOfVideo'} fallback={<><span>Sleep in</span><span class="g-no-i18n">{sleepLabel()}</span></>}><span>Pauses at the end of this video</span></Show>
+                                    <button title="Cancel sleep timer" onClick={() => cancelSleep()}>✕</button>
+                                </div>
+                            </Show>
                             <Show when={isMinimized()}>
                                 <DragArea class={styles.draggable} onDrag={handleDrag} onIsDraggingChanged={handleIsDraggingChanged} />
                                 <ResizeHandle class={styles.resizable} onResize={handleResizeHandleDrag} onIsResizingChanged={handleIsDraggingChanged} />
@@ -2268,6 +2304,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                             </Show>
 
                             <Switch>
+                                <Match when={glass.hideComments}>{null}</Match>
                                 <Match when={!videoLoadedIsValid$() || commentsPager$.state !== "ready"}>
                                     <div style="width: 100%; height: 100px; margin: 30px; display: grid; justify-items: center;">
                                         <Loader />

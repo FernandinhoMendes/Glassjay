@@ -33,6 +33,23 @@ export function sortAudioByQuality<T extends AudioSourceLike>(list: T[]): T[] {
   return [...list].sort((a, b) => audioQualityScore(b) - audioQualityScore(a) || Number(isNormalized(a)) - Number(isNormalized(b)));
 }
 
+/**
+ * Index (in the original list) of the track a download should default to: the best-sounding one
+ * that is not a "normalized volume" copy, preferring the video's original language over dubs.
+ * Falls back to the best overall, then 0.
+ */
+export function bestDefaultAudioIndex(list?: AudioSourceLike[] | null): number {
+  if (!list || list.length === 0) return -1;
+  const rows = list.map((s, i) => ({ s, i }));
+  const hasOriginal = list.some(x => x.original === true);
+  const pick = (rs: { s: AudioSourceLike; i: number }[]) =>
+    rs.sort((a, b) => audioQualityScore(b.s) - audioQualityScore(a.s))[0]?.i;
+  return pick(rows.filter(r => !isNormalized(r.s) && (!hasOriginal || r.s.original === true)))
+    ?? pick(rows.filter(r => !isNormalized(r.s)))
+    ?? pick(rows)
+    ?? 0;
+}
+
 export function friendlyAudioName(s: AudioSourceLike, all?: AudioSourceLike[]): string {
   const { label } = codecOf(s);
   const kbps = s.bitrate ? `${Math.round(s.bitrate / 1000)} kbps` : '';

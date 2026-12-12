@@ -1,4 +1,5 @@
 import { copyLinkItem } from '../../../glass/copyLink';
+import { watchedItem } from '../../../glass/watched';
 import { openInTab, tabsEnabled } from '../../../glass/tabs';
 import iconNewTab from '../../../glass/icon_new_tab.svg';
 import { sidebarOpen } from '../../../glass/layoutState';
@@ -118,13 +119,11 @@ const ContentGrid: Component<ContentGridProps> = (props) => {
 
                     }),
                     new MenuSeperator(),*/
-                    new MenuItemButton("Watch later", iconWatchLater, undefined, async () => {
-                        await WatchLaterBackend.add(content as IPlatformVideo);
-                        await video?.actions?.refetchWatchLater();
-                    }),
+                    // Glass build: Watch later lives inside "Add to playlist" now.
                     new MenuItemButton("Add to playlist", iconAddToPlaylist, undefined, async () => {
                         await UIOverlay.overlayAddToPlaylist(content as IPlatformVideo);
                     }),
+                    ...watchedItem(content),
                     new MenuItemButton("Download video", iconDownload, undefined, ()=>{
                         UIOverlay.overlayDownload(content.url);
                     }),

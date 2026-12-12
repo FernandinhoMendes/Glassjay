@@ -4,6 +4,7 @@ import { ACCENTS, Backdrop, LayoutMode, NavStyle, ThemeMode, glass, resetGlass, 
 import { focusable } from '../focusable'; void focusable;
 import Toggle from '../components/basics/inputs/Toggle';
 import grayjayLogo from '../assets/glassjay.svg';
+import { ProfileList } from './profiles';
 
 function Segmented<T extends string>(props: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
@@ -122,6 +123,22 @@ const GlassAppearance: Component = () => {
             ? 'Bigger everything, a clear glow on whatever is selected, and roomier cards. Made for a controller or remote from the couch.'
             : 'The normal desktop layout, for mouse and keyboard.'}
         </div>
+      </div>
+
+      <div class="ga-label ga-label-out">Profiles</div>
+      <div class="ga-card">
+        <ProfileList />
+        <div class="ga-hint">Each profile has its own subscriptions, history, plugins and settings. Switching restarts Glassjay.</div>
+      </div>
+
+      <div class="ga-label ga-label-out">Video page</div>
+      <div class="ga-card">
+        <Row inline title="Hide recommendations" description="Removes the list of other videos next to and under the one you are watching. The video gets the space.">
+          <div class="ga-toggle-wrap" use:focusable={{ onPress: () => setGlass('hideRecommendations', !glass.hideRecommendations) }}><Toggle value={glass.hideRecommendations} onToggle={(v) => setGlass('hideRecommendations', v)} /></div>
+        </Row>
+        <Row inline title="Hide comments" description="Removes the comments under the video. The description stays.">
+          <div class="ga-toggle-wrap" use:focusable={{ onPress: () => setGlass('hideComments', !glass.hideComments) }}><Toggle value={glass.hideComments} onToggle={(v) => setGlass('hideComments', v)} /></div>
+        </Row>
       </div>
 
       <div class="ga-label ga-label-out">Language</div>

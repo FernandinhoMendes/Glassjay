@@ -33,6 +33,7 @@ import { focusScope } from './focusScope';import ControllerOverlay from './compo
 import Backdrop from './glass/Backdrop';
 import GlassDefs from './glass/GlassDefs';
 import GlassNav from './glass/GlassNav';
+import FirstRunLanguage from './glass/FirstRunLanguage';
 import { startGlass } from './glass/settings';
 startGlass();
 
@@ -147,6 +148,7 @@ const App: Component<RouteSectionProps> = (props) => {
         </div>
       </Show>
       <GlobalContextMenu />
+      <FirstRunLanguage />
       <div style="position: absolute; bottom: 8px; right: 20px; z-index: 5;">
         <ControllerOverlay />
       </div>

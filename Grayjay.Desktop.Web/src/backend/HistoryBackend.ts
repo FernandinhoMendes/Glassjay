@@ -30,6 +30,11 @@ export abstract class HistoryBackend {
         return await Backend.GET("/history/RemoveHistory?url=" + encodeURIComponent(url)) as boolean;
     }
 
+    // Glass build: Mark as watched (see HistoryController.MarkWatched).
+    static async markWatched(video: any): Promise<boolean> {
+        return await Backend.POST("/history/MarkWatched", JSON.stringify(video), "application/json") as boolean;
+    }
+
     static async removeHistoryRange(minutesToRemove?: number): Promise<boolean> {
         return await Backend.GET("/history/RemoveHistoryRange?minutes=" + (minutesToRemove ?? -1).toString()) as boolean;
     }
