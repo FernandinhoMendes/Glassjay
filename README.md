@@ -23,18 +23,19 @@ Glassjay is listed in [MODIFIED.md](MODIFIED.md).
 
 ## Support
 
-<p>
-  <a href="https://pay.futo.org/api/PaymentPortal?product=grayjay"><img src="https://img.shields.io/badge/Buy_Grayjay-support_FUTO-2D63ED?style=for-the-badge" alt="Buy Grayjay: support FUTO" height="40"></a>
-  &nbsp;
-  <a href="https://buymeacoffee.com/fernandinhomendes"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="28"></a>
-</p>
+### 1. Grayjay, by FUTO (please start here)
 
-1. **Grayjay first:** Glassjay only exists because of FUTO's work. If you'd like to support
-   anyone, please [buy Grayjay from FUTO](https://pay.futo.org/api/PaymentPortal?product=grayjay)
-   first.
-2. **Glassjay:** if you also want to support Glassjay's own changes, you can
-   [buy me a coffee](https://buymeacoffee.com/fernandinhomendes). It's entirely optional;
-   Glassjay stays free.
+Glassjay only exists because of FUTO's work. If you'd like to support anyone, please buy
+Grayjay first. This money goes to FUTO, the makers of Grayjay.
+
+<a href="https://pay.futo.org/api/PaymentPortal?product=grayjay"><img src="https://img.shields.io/badge/Buy_Grayjay-support_FUTO-2D63ED?style=for-the-badge" alt="Buy Grayjay: support FUTO"></a>
+
+### 2. Glassjay, by me (optional)
+
+If you also want to support Glassjay's own changes, you can buy me a coffee. This goes to me,
+not to FUTO. It's entirely optional; Glassjay stays free.
+
+<a href="https://buymeacoffee.com/fernandinhomendes"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="28"></a>
 
 ## Screenshots
 
