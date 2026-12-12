@@ -25,7 +25,7 @@ import PillButton from "../../buttons/PillButton";
 import IconButton from "../../buttons/IconButton";
 import CustomButton from "../../buttons/CustomButton";
 import CommentView from "../../CommentView";
-import { createResourceDefault, getBestThumbnail, preventDragDrop, proxyImage, sanitzeHtml, toHumanNowDiffString, toHumanNowDiffStringMinDay, toHumanNumber, formatAudioSourceName, getDefaultPlaybackSpeed, formatDuration, getPrimaryAudioLanguage, getPreferOriginalAudio } from "../../../utility";
+import { createResourceDefault, getBestThumbnail, getCardThumbnail, preventDragDrop, proxyImage, sanitzeHtml, toHumanNowDiffString, toHumanNowDiffStringMinDay, toHumanNumber, formatAudioSourceName, getDefaultPlaybackSpeed, formatDuration, getPrimaryAudioLanguage, getPreferOriginalAudio } from "../../../utility";
 import { DetailsBackend } from "../../../backend/DetailsBackend";
 import { IPlatformVideoDetails } from "../../../backend/models/contentDetails/IPlatformVideoDetails";
 import { useNavigate, useSearchParams } from "@solidjs/router";
@@ -1783,10 +1783,8 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
     }
 
     const renderRecommendation = (item: Accessor<IPlatformVideo>) => {
-        const bestThumbnail = createMemo(() => {
-            const v = item();
-            return (v && (v?.thumbnails?.sources?.length ?? 0) > 0) ? v!.thumbnails.sources[Math.max(0, v!.thumbnails.sources.length - 1)] : null;
-        });
+        // Glass build: a source sized for this 200 px picture instead of the largest one (see getCardThumbnail).
+        const bestThumbnail = createMemo(() => getCardThumbnail(item()?.thumbnails) ?? null);
 
         return (
             <div style={{

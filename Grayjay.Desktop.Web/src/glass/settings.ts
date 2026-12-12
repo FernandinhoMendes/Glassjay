@@ -128,6 +128,10 @@ export function startGlass() {
       root.style.setProperty('--g-saturate', `${(1.5 + clarity * 0.5).toFixed(2)}`);
       root.style.setProperty('--g-accent', glass.accent);
       root.style.setProperty('--g-accent-rgb', `${ar}, ${ag}, ${ab}`);
+    });
+    // Kept apart from the slider values above, so dragging a slider doesn't redo these on every step.
+    createEffect(() => {
+      const root = document.documentElement;
       root.dataset.glassNav = glass.nav;
       root.dataset.glassBackdrop = glass.backdrop;
       root.dataset.glassOutlines = glass.outlines ? 'on' : 'off';
