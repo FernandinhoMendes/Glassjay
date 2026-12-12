@@ -1,10 +1,10 @@
-<#
+﻿<#
   Builds the Glassjay installer.
 
     1. exports the glass changes (tag glass-base .. branch main) as updater\glass.patch
     2. builds the web UI and the app
     3. assembles stage\: app + Portable marker + glass-updater\ + GlassUpdater.json
-    4. compiles Glassjay.iss -> Output\Glassjay-1.<v>.0-Setup-x64.exe
+    4. compiles Glassjay.iss -> Output\Glassjay-1.<v>.<patch>-Setup-x64.exe
 
   Needs: git, Node.js (npm), the .NET 8 SDK and Inno Setup 6+ (ISCC.exe), plus a MinGit folder
   (portable git for Windows) that is shipped inside the app for the updater. Each is taken from
@@ -15,6 +15,7 @@
 #>
 param(
   [switch]$SkipBuild,
+  [int]$Patch = 1,   # Glassjay's own fixes on top of one official version: 1.<official>.<patch>
   [string]$MinGit,
   [string]$Iscc
 )
@@ -72,7 +73,7 @@ if (-not $SkipBuild) {
   Step "Building the app"
   if (Test-Path $Stage) { Remove-Item -Recurse -Force $Stage }
   Push-Location (Join-Path $Repo 'Grayjay.Desktop.CEF')
-  dotnet publish -r win-x64 -c Release -p:PublishSingleFile=true "-p:AssemblyVersion=1.$base.0.0" --self-contained -o $Stage; $ok = $LASTEXITCODE -eq 0
+  dotnet publish -r win-x64 -c Release -p:PublishSingleFile=true "-p:AssemblyVersion=1.$base.$Patch.0" --self-contained -o $Stage; $ok = $LASTEXITCODE -eq 0
   Pop-Location; if (-not $ok) { Die "dotnet publish failed" }
   Copy-Item -Recurse (Join-Path $Repo 'Grayjay.Desktop.Web\dist') (Join-Path $Stage 'wwwroot\web')
   $rcedit = Join-Path $Repo 'rcedit-x64.exe'; $cefExe = Join-Path $Stage 'cef\justcefnative.exe'
@@ -92,6 +93,6 @@ robocopy $MinGit (Join-Path $gu 'mingit') /E /NFL /NDL /NJH /NJS /NP | Out-Null
 Set-Content -Path (Join-Path $Stage 'GlassUpdater.json') -Value '{ "script": "glass-updater\\glass-update.ps1" }' -Encoding ascii
 
 Step "Compiling the installer"
-& $Iscc /Qp "/DAppVer=1.$base.0" (Join-Path $Build 'Glassjay.iss')
+& $Iscc /Qp "/DAppVer=1.$base.$Patch" (Join-Path $Build 'Glassjay.iss')
 if ($LASTEXITCODE -ne 0) { Die "ISCC failed" }
-Get-ChildItem (Join-Path $Build 'Output') -Filter "*1.$base.0*" | ForEach-Object { Write-Host ("    {0}  {1:N0} MB" -f $_.FullName, ($_.Length/1MB)) -ForegroundColor Green }
+Get-ChildItem (Join-Path $Build 'Output') -Filter "*1.$base.$Patch*" | ForEach-Object { Write-Host ("    {0}  {1:N0} MB" -f $_.FullName, ($_.Length/1MB)) -ForegroundColor Green }
