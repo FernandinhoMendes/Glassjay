@@ -5,7 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@drawable/bottom_menu_border"
+    android:background="@drawable/glass_player_card"
+    android:clipToOutline="true"
     android:id="@+id/videodetail_root"
     android:clickable="true">
 
@@ -193,7 +194,7 @@
             android:id="@+id/videodetail_container_main"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/black"
+            android:background="@drawable/glass_backdrop"
             tools:ignore="SpeakableTextPresentCheck">
 
             <LinearLayout

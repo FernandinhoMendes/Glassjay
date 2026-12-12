@@ -144,3 +144,12 @@ android/ is FUTO's Grayjay Android app (tag 422), added as a git subtree. Change
 - overlay_slide_up_menu.xml + SlideUpMenuOverlay.kt: slide-up menus sit on a glass sheet that
   follows the menu while it slides.
 - Root .gitmodules lists android/'s submodules (FUTO's plugins and futopay, unmodified).
+- Whole-app glass pass: the theme's window background is the glass backdrop (themes.xml); flat black/gray
+  screen, panel and dialog backgrounds in res/layout were switched to the backdrop, transparent, or glass
+  cards (glass_dialog.xml, glass_player_card.xml); FUTO's shared button/pill/card/input drawables in
+  res/drawable were recoloured as translucent glass with light rims and rounder corners (TV drawables untouched).
+- Dialogs use Theme.Glassjay.Dialog (values/themes.xml, values-v31/glass_themes.xml): transparent window,
+  softer dim, and a blurred app behind on Android 12+.
+- More menu tiles (background_menu.xml) are rounded glass; the notifications page uses the backdrop.
+- The mini player floats as a rounded card above the bottom pill (videodetail_scene.xml,
+  fragview_video_detail.xml), and MainActivity's bottom padding matches the taller pill (HEIGHT_MENU_DP).

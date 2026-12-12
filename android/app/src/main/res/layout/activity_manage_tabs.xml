@@ -6,7 +6,7 @@
     android:orientation="vertical"
     android:paddingStart="20dp"
     android:paddingEnd="20dp"
-    android:background="@color/black">
+    android:background="@android:color/transparent">
 
 
     <LinearLayout

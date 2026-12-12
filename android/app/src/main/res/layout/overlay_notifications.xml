@@ -7,7 +7,7 @@
         android:id="@+id/overlay_slide_up_menu_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#C9000000" />
+        android:background="@drawable/glass_backdrop" />
 
     <TextView
         android:id="@+id/button_dismiss_all"
@@ -32,7 +32,7 @@
         app:layout_constraintTop_toBottomOf="@id/button_dismiss_all"
         android:layout_width="match_parent"
         android:layout_height="1px"
-        android:background="#181818" />
+        android:background="#1FFFFFFF" />
     <com.futo.platformplayer.views.NoResultsView
         android:id="@+id/no_results"
         app:layout_constraintTop_toBottomOf="@id/separator"

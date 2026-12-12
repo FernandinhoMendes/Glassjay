@@ -147,7 +147,7 @@ import kotlin.coroutines.cancellation.CancellationException
 class MainActivity : AppCompatActivity, IWithResultLauncher {
 
     //TODO: Move to dimensions
-    private val HEIGHT_MENU_DP = 48f;
+    private val HEIGHT_MENU_DP = 72f; // Glassjay: floating glass pill (62dp + 6dp margin + gap)
     private val HEIGHT_VIDEO_MINIMIZED_DP = 60f;
 
     //Containers

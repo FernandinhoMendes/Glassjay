@@ -1,5 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#B8000000" />
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Glassjay: liquid-glass restyle (was a flat colour). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="#80101218" android:endColor="#99101218" />
     <corners android:radius="500dp" />
+    <stroke android:width="1dp" android:color="#2EFFFFFF" />
+    <padding android:left="0dp" android:top="0dp" android:right="0dp" android:bottom="0dp" />
 </shape>
