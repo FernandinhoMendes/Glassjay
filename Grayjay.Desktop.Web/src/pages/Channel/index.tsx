@@ -102,6 +102,14 @@ const ChannelTopBar: Component<ChannelTopBarProps> = (props) => {
     hideSubscriptionSettings
   });
 
+  // Glass build: "...more" under the channel name presses the About tab.
+  const openAbout = (e: MouseEvent) => {
+    const root = (e.currentTarget as HTMLElement).closest('[class*="_containerTopBarControls_"]');
+    const buttons = root?.querySelectorAll<HTMLElement>('[class*="_containerTabButtons_"] [class*="_containerButton_"]');
+    const index = (props.tabs ?? ["Videos", "About"]).indexOf("About");
+    if (buttons && index >= 0) buttons[index]?.click();
+  };
+
   return (
     <div class={styles.containerTopBar}>
       <div class={styles.containerTopBarImage} style={{opacity: 1 - p()}}>
@@ -129,7 +137,11 @@ const ChannelTopBar: Component<ChannelTopBarProps> = (props) => {
             <div class={styles.creatorName}>{props.name}</div>
             <div class={styles.creatorMetadata}>{props.metadata}</div>
             <Show when={props.description}>
-              <div class={styles.creatorDescription}>{props.description}</div>
+              {/* Glass build: one line of the description, then "...more", which opens the About tab (as on YouTube). */}
+              <div class={styles.creatorDescription + " g-ch-desc"}>
+                <span class="g-ch-desc-text">{props.description}</span>
+                <span class="g-ch-more" role="button" onClick={openAbout}>...more</span>
+              </div>
             </Show>
           </div>
           <div style="flex-grow: 1"></div>

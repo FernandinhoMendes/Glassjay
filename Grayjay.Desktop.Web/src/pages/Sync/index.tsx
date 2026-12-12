@@ -98,8 +98,8 @@ const SyncPage: Component = () => {
   const renderEnableSyncPrompt = () => {
     return (
       <div style="width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-        <div class={styles.container} style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
-          <div class={styles.dialogHeader + " g-sync-head"} style={{"margin-left": "0px"}}>
+        <div class={styles.container + " g-sync-enable"} style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+          <div class={styles.dialogHeader + " g-sync-enable-head"} style={{"margin-left": "0px"}}>
             <div class={styles.headerText}  style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
               Please enable sync to use this feature
               <ButtonFlex style={{ width: "170px", "margin-top": "20px" }} small={true} text="Enable" color="#019BE7" onClick={enableSync} focusableOpts={{
