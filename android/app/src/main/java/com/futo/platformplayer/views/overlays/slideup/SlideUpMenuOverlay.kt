@@ -78,8 +78,28 @@ class SlideUpMenuOverlay : RelativeLayout {
     fun setItems(items: List<View>) {
         _viewContainer.removeAllViews();
 
+        // Glassjay: loose rows that follow each other share one glass card, like a group does.
+        var card: LinearLayout? = null;
         for (item in items) {
-            _viewContainer.addView(item);
+            (item.parent as? ViewGroup)?.removeView(item);
+            if (item is SlideUpMenuItem) {
+                val c = card ?: LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL;
+                    setBackgroundResource(R.drawable.glass_list_card);
+                    clipToOutline = true;
+                    dividerDrawable = context.getDrawable(R.drawable.glass_list_divider);
+                    showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE;
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                        topMargin = (12 * resources.displayMetrics.density).toInt();
+                    };
+                    _viewContainer.addView(this);
+                    card = this;
+                };
+                c.addView(item);
+            } else {
+                card = null;
+                _viewContainer.addView(item);
+            }
 
             if (item is SlideUpMenuGroup)
                 item.setParentClickListener { hide() };
@@ -169,6 +189,7 @@ class SlideUpMenuOverlay : RelativeLayout {
 
         isVisible = true;
         _container?.visibility = View.VISIBLE;
+        clearBottomPill();
 
         if (_animated) {
             val animations = arrayListOf<Animator>();
@@ -181,6 +202,24 @@ class SlideUpMenuOverlay : RelativeLayout {
         } else {
             _viewBackground.alpha = 1.0f;
             _viewOverlayContainer.translationY = 0.0f;
+        }
+    }
+
+    // Glassjay: when the floating bottom pill is on screen, leave room so the last rows scroll clear of it.
+    private fun clearBottomPill() {
+        val d = resources.displayMetrics.density;
+        var extra = 0;
+        val pill = rootView.findViewById<View>(R.id.bottom_bar_glass);
+        if (pill != null && pill.isShown && rootView.height > 0) {
+            val loc = IntArray(2);
+            pill.getLocationInWindow(loc);
+            extra = (rootView.height - loc[1] - paddingBottom).coerceAtLeast(0);
+        }
+        val want = (20 * d).toInt() + extra;
+        if (_viewContainer.paddingBottom != want) {
+            _viewContainer.setPadding(_viewContainer.paddingLeft, _viewContainer.paddingTop, _viewContainer.paddingRight, want);
+            _viewOverlayContainer.measure(
+                View.MeasureSpec.makeMeasureSpec(rootView.width, View.MeasureSpec.AT_MOST), View.MeasureSpec.UNSPECIFIED);
         }
     }
 

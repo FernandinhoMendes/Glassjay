@@ -201,3 +201,9 @@ android/ is FUTO's Grayjay Android app (tag 422), added as a git subtree. Change
 - Thumbnail glow: GlassThumbGlow.kt draws a soft blurred copy of each feed thumbnail behind it (FeedView.kt),
   like Glassjay Desktop's thumbnail backdrop. New Settings group "Appearance" with a "Thumbnail glow" toggle
   (Settings.kt AppearanceSettings; strings in values, values-pt, values-es).
+- Slide-up option sheets follow the glass look: rows sit in grouped glass cards with hairline dividers and
+  small-caps group titles (overlay_slide_up_menu*.xml, glass_list_card.xml, glass_list_divider.xml,
+  glass_list_row_selected.xml, SlideUpMenuOverlay.kt, SlideUpMenuItem.kt), the dim behind is lighter, and the
+  list leaves room for the bottom pill so no option hides under it.
+- Watch Later is listed under Playlists in the Video Options and Add To sheets (UISlideOverlays.kt), as on
+  Glassjay Desktop.

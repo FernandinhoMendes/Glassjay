@@ -1272,13 +1272,6 @@ class UISlideOverlays {
                         call = { StatePlayer.instance.insertToQueue(video); }),
                     SlideUpMenuItem(
                         container.context,
-                        R.drawable.ic_watchlist_add,
-                        "${container.context.getString(R.string.add_to)} " + StatePlayer.TYPE_WATCHLATER + "",
-                        "${watchLater.size} " + container.context.getString(R.string.videos),
-                        tag = "watch later",
-                        call = { StatePlaylists.instance.addToWatchLater(SerializedPlatformVideo.fromVideo(video), true); }),
-                    SlideUpMenuItem(
-                        container.context,
                         R.drawable.ic_history,
                         container.context.getString(R.string.add_to_history),
                         "Mark as watched",
@@ -1287,6 +1280,14 @@ class UISlideOverlays {
                 ));
 
             val playlistItems = arrayListOf<SlideUpMenuItem>();
+            // Glassjay: Watch Later lives with the playlists (as on Glassjay Desktop).
+            playlistItems.add(SlideUpMenuItem(
+                container.context,
+                R.drawable.ic_watchlist_add,
+                StatePlayer.TYPE_WATCHLATER,
+                "${watchLater.size} " + container.context.getString(R.string.videos),
+                tag = "watch later",
+                call = { StatePlaylists.instance.addToWatchLater(SerializedPlatformVideo.fromVideo(video), true); }))
             playlistItems.add(SlideUpMenuItem(
                 container.context,
                 R.drawable.ic_playlist_add,
@@ -1364,22 +1365,23 @@ class UISlideOverlays {
                         "${queue.size} " + container.context.getString(R.string.videos),
                         tag = "queue",
                         call = { StatePlayer.instance.addToQueue(video); }),
-                    SlideUpMenuItem(
-                        container.context,
-                        R.drawable.ic_watchlist_add,
-                        StatePlayer.TYPE_WATCHLATER,
-                        "${watchLater.size} " + container.context.getString(R.string.videos),
-                        tag = "watch later",
-                        call = {
-                            if(StatePlaylists.instance.addToWatchLater(SerializedPlatformVideo.fromVideo(video), true))
-                                UIDialogs.appToast("Added to watch later", false);
-                            else
-                                UIDialogs.toast(container.context.getString(R.string.already_in_watch_later))
-                        }),
                 )
             );
 
             val playlistItems = arrayListOf<SlideUpMenuItem>();
+            // Glassjay: Watch Later lives with the playlists (as on Glassjay Desktop).
+            playlistItems.add(SlideUpMenuItem(
+                container.context,
+                R.drawable.ic_watchlist_add,
+                StatePlayer.TYPE_WATCHLATER,
+                "${watchLater.size} " + container.context.getString(R.string.videos),
+                tag = "watch later",
+                call = {
+                    if(StatePlaylists.instance.addToWatchLater(SerializedPlatformVideo.fromVideo(video), true))
+                        UIDialogs.appToast("Added to watch later", false);
+                    else
+                        UIDialogs.toast(container.context.getString(R.string.already_in_watch_later))
+                }));
             playlistItems.add(SlideUpMenuItem(
                 container.context,
                 R.drawable.ic_playlist_add,

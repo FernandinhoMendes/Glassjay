@@ -75,10 +75,11 @@ class SlideUpMenuItem : FrameLayout {
     fun setOptionSelected(isSelected: Boolean): Boolean {
         selectedOption = isSelected;
         findViewById<ImageView>(R.id.slide_up_menu_item_check)?.isVisible = isSelected; // Glassjay
+        // Glassjay: rows sit flat inside a glass card; the selected one gets an accent tint.
         if (!isSelected) {
-            _root.setBackgroundResource(R.drawable.background_slide_up_option);
+            _root.background = null;
         } else {
-            _root.setBackgroundResource(R.drawable.background_slide_up_option_selected);
+            _root.setBackgroundResource(R.drawable.glass_list_row_selected);
         }
         return isSelected;
     }

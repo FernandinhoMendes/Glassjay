@@ -7,7 +7,7 @@
         android:id="@+id/overlay_slide_up_menu_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#C9000000" />
+        android:background="#8C000000" />
 
     <!-- Glassjay: frosted glass behind the menu sheet. -->
     <com.futo.platformplayer.glass.GlassPanel
@@ -45,8 +45,8 @@
                 android:layout_width="1dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:fontFamily="@font/inter_extra_light"
-                android:textSize="16dp"
+                android:fontFamily="@font/inter_medium"
+                android:textSize="17dp"
                 android:text="@string/add_to"
                 android:textColor="@color/white"/>
 
@@ -56,7 +56,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="end"
                 android:text="@string/cancel"
-                android:textColor="#585656"
+                android:textColor="@color/glass_text_dim"
                 android:padding="10dp" />
 
             <TextView
@@ -74,8 +74,8 @@
             android:orientation="vertical"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingLeft="10dp"
-            android:paddingRight="10dp">
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp">
             <ScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -83,6 +83,7 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
+                android:scrollbars="none"
                 android:orientation="vertical">
                 <LinearLayout
                     android:id="@+id/overlay_slide_up_menu_items"

@@ -4,29 +4,37 @@
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingLeft="10dp"
-    android:paddingRight="10dp"
-    android:layout_marginTop="10dp">
+    android:layout_marginTop="16dp">
     <TextView
         android:id="@+id/slide_up_menu_group_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         tools:text="Recently Used Playlist"
-        android:textColor="@color/white"
+        android:textColor="@color/glass_text_dim"
         android:fontFamily="@font/inter_semibold"
-        android:textSize="11dp" />
+        android:textAllCaps="true"
+        android:letterSpacing="0.06"
+        android:paddingStart="14dp"
+        android:paddingBottom="6dp"
+        android:textSize="10.5dp" />
     <TextView
         android:id="@+id/slide_up_menu_group_description"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         tools:text="Recently Used Playlist"
-        android:textColor="@color/text_color_tinted"
+        android:textColor="@color/glass_text_dim"
         android:fontFamily="@font/inter_light"
+        android:paddingStart="14dp"
+        android:paddingBottom="6dp"
         android:textSize="10dp" />
 
     <LinearLayout
         android:id="@+id/slide_up_menu_group_items"
         android:orientation="vertical"
+        android:background="@drawable/glass_list_card"
+        android:clipToOutline="true"
+        android:divider="@drawable/glass_list_divider"
+        android:showDividers="middle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
