@@ -712,4 +712,9 @@
         <item>Turco (TR)</item>
         <item>Azerí (AZ)</item>
     </string-array>
+    <!-- Glassjay -->
+    <string name="glass_appearance">Apariencia</string>
+    <string name="glass_appearance_description">El aspecto de Glassjay</string>
+    <string name="glass_thumbnail_glow">Brillo de las miniaturas</string>
+    <string name="glass_thumbnail_glow_description">Un brillo suave con los colores de cada miniatura detrás de ella en los feeds</string>
 </resources>

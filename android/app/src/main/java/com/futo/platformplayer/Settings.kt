@@ -183,6 +183,15 @@ class Settings : FragmentedStorageFileJson() {
     @FormField(R.string.advanced_settings, FieldForm.TOGGLE, R.string.advanced_settings_description, -1, "advancedSettings")
     var advancedSettings: Boolean = false;
 
+    // Glassjay: look-and-feel options, like Glassjay Desktop's Settings → Appearance.
+    @FormField(R.string.glass_appearance, "group", R.string.glass_appearance_description, 0)
+    var appearance = AppearanceSettings();
+    @Serializable
+    class AppearanceSettings {
+        @FormField(R.string.glass_thumbnail_glow, FieldForm.TOGGLE, R.string.glass_thumbnail_glow_description, 1)
+        var thumbnailGlow: Boolean = true;
+    }
+
     @FormField(R.string.language, "group", -1, 0)
     var language = LanguageSettings();
     @Serializable

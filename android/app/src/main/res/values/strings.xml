@@ -1290,4 +1290,9 @@
     <string name="import_from_file">Import from File</string>
     <string name="save_profile_to_file_for_sharing">Save profile to file for sharing</string>
     <string name="profile_saved_successfully">Profile saved successfully</string>
+    <!-- Glassjay -->
+    <string name="glass_appearance">Appearance</string>
+    <string name="glass_appearance_description">How Glassjay looks</string>
+    <string name="glass_thumbnail_glow">Thumbnail glow</string>
+    <string name="glass_thumbnail_glow_description">A soft glow of each thumbnail\'s colours behind it in the feeds</string>
 </resources>

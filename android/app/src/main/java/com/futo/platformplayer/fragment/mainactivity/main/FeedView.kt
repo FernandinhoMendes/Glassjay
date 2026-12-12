@@ -92,6 +92,7 @@ abstract class FeedView<TFragment, TResult, TConverted, TPager, TViewHolder> : L
 
         _swipeRefresh = findViewById(R.id.swipe_refresh);
         val recyclerResults: RecyclerView = findViewById(R.id.list_results);
+        com.futo.platformplayer.glass.GlassThumbGlow().attach(recyclerResults) // Glassjay
 
         if (cachedRecyclerData != null) {
             recyclerData = cachedRecyclerData;

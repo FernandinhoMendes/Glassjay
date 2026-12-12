@@ -119,6 +119,9 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Update dialog explains what the in-app update needs (internet, free space, time) and does, step by step; first-update and later-update versions (Program.cs GlassUpdateDetails), translated. Dialog descriptions keep line breaks.
 - Page scrolling: every ScrollContainer (Home and the other main pages) uses the spring wheel scrolling from Settings. The engine's own wheel scrolling dropped a frame per notch (54 fps -> steady 60 fps measured on Home).
 - Video cards load the smallest thumbnail that is still sharp (getCardThumbnail, >= 360 quality) instead of the largest (up to 2560x1440), so decoding new thumbnails while scrolling doesn't drop frames.
+- Channel header closer to YouTube's: bigger avatar and name, one line of description ending in "...more" (opens the About tab), Subscribe first with the ⋯ menu after it (pages/Channel, glass.css).
+- Pop-up menus have a denser glass fill, so their text stays readable over bright thumbnails (glass.css).
+- Sync page: the "Please enable sync to use this feature" prompt is a glass card like the pairing card (g-sync-enable in pages/Sync and glass.css).
 - Performance pass with no visual change: the thumbnail glow (Backdrop.tsx), the mini player glow and the video page's ambient glow (Ambient.tsx) measure everything first and then move things, only write what changed, and no longer search the page every frame; recommended videos load a card-sized thumbnail; slider settings are applied separately from the rest (settings.ts).
 - Wheel scrolling: softer spring (10 rad/s for pages and lists, 14 for sideways rows) so each notch eases out as its own short glide (~0.5 s).
 - Renamed to Glassjay for publishing: window title, Glassjay.exe, installer (Glassjay.Build/, AppId Glassjay, install folder Programs\Glassjay), non-portable data folder "Glassjay" instead of "Grayjay" (Directories.cs), sidebar wordmark, page title and the About notice. New logo (branding/) drawn in the style of the original; FUTO's logo stays on the Buy Grayjay page and the official-sources button. The installer copies data once from an old "Grayjay Glass" install. FUTO's readme moved to README.Grayjay.md.
@@ -195,3 +198,6 @@ android/ is FUTO's Grayjay Android app (tag 422), added as a git subtree. Change
   activity_add_source_options.xml keeps its slide-up sheet full width.
 - The filter chips row has side padding (view_toggle_bar.xml), and the bottom pill sits 12dp above the screen
   edge (fragment_overview_bottom_bar.xml, MainActivity HEIGHT_MENU_DP, videodetail_scene.xml).
+- Thumbnail glow: GlassThumbGlow.kt draws a soft blurred copy of each feed thumbnail behind it (FeedView.kt),
+  like Glassjay Desktop's thumbnail backdrop. New Settings group "Appearance" with a "Thumbnail glow" toggle
+  (Settings.kt AppearanceSettings; strings in values, values-pt, values-es).
