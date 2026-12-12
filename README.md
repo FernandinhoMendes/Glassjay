@@ -23,6 +23,12 @@ Glassjay is listed in [MODIFIED.md](MODIFIED.md).
 
 ## Support
 
+<p>
+  <a href="https://pay.futo.org/api/PaymentPortal?product=grayjay"><img src="https://img.shields.io/badge/Buy_Grayjay-support_FUTO-2D63ED?style=for-the-badge" alt="Buy Grayjay: support FUTO" height="40"></a>
+  &nbsp;
+  <a href="https://buymeacoffee.com/fernandinhomendes"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="40"></a>
+</p>
+
 1. **Grayjay first:** Glassjay only exists because of FUTO's work. If you'd like to support
    anyone, please [buy Grayjay from FUTO](https://pay.futo.org/api/PaymentPortal?product=grayjay)
    first.
