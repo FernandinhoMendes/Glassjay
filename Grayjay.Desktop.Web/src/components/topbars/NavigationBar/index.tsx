@@ -14,9 +14,7 @@ import IconButton from '../../buttons/IconButton';
 import iconBuy from '../../../assets/icons/ic_buy.svg';
 import StateGlobal from '../../../state/StateGlobal';
 import { glass } from '../../../glass/settings';
-import SideBarTabs from '../../../glass/SideBarTabs';
-import { ProfileButton } from '../../../glass/profiles';
- void focusable;
+import SideBarTabs from '../../../glass/SideBarTabs'; void focusable;
 
 interface NavigationBarProps {
   initialText?: string;
@@ -49,16 +47,12 @@ const NavigationBar: Component<NavigationBarProps> = (props) => {
           onClick={() => navigate(-1)}
         />      
       </Show>
-      <SearchBar id="main-search" style={glass.nav === 'pill' ? { flex: "1 1 300px", "min-width": "220px", "max-width": "540px" } : { "flex-grow": 1, "max-width": "700px" }} initialText={props.initialText} inputStyle={{ "margin-left": !canGoBack$() ? "0px" : "24px" }} overlayStyle={{ "margin-left": !canGoBack$() ? "0px" : "24px" }} defaultSearchType={props.defaultSearchType} suggestionsVisible={props.suggestionsVisible} focusableGroupOpts={{
+      <SearchBar id="main-search" style={glass.nav === 'pill' ? { flex: "1 1 360px", "min-width": "260px", "max-width": "700px" } : { "flex-grow": 1, "max-width": "700px" }} initialText={props.initialText} inputStyle={{ "margin-left": !canGoBack$() ? "0px" : "24px" }} overlayStyle={{ "margin-left": !canGoBack$() ? "0px" : "24px" }} defaultSearchType={props.defaultSearchType} suggestionsVisible={props.suggestionsVisible} focusableGroupOpts={{
         groupId: 'nav-bar',
         groupIndices: [0],
         groupType: 'horizontal',
         groupEscapeTo: props.groupEscapeTo
       }} />
-      {/* Glass build: profile button in the room the narrower search leaves (floating pill only). */}
-      <Show when={glass.nav === 'pill'}>
-        <ProfileButton variant="pill" />
-      </Show>
       <Show when={props.children}>
         {props.children}
       </Show>

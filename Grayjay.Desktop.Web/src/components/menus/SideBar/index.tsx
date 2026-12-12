@@ -40,9 +40,7 @@ import { Direction, FocusableOptions } from '../../../nav';
 import { focusScope } from '../../../focusScope'; void focusScope;
 import { focusable } from "../../../focusable"; void focusable;
 import { useFocus } from '../../../FocusProvider';
-import SideBarTabs from '../../../glass/SideBarTabs';
-import { ProfileButton } from '../../../glass/profiles';
-import { smoothWheel } from '../../../glass/smoothWheel';
+import SideBarTabs from '../../../glass/SideBarTabs';import { smoothWheel } from '../../../glass/smoothWheel';
 import { tabs as allTabs, lastAdded, tabsEnabled } from '../../../glass/tabs';
 // Glass: with the Tabs setting off the sidebar behaves as if there are none.
 const tabs = () => (tabsEnabled() ? allTabs() : []);
@@ -247,7 +245,7 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
       // Nav icons come first: the rail only takes the space they leave (at least one thumbnail), and scrolls past that.
       const allButtonsHeight = topButtonCount * 50 - 6;
       const railSpare = Math.max(82, availableSidebarTopButtonsHeight - allButtonsHeight);
-      const reserve = collapsed() ? (railTabs ? Math.min(railTabs * 50 + 32, railSpare) : 0) : (controller ? 0 : 230); // Glass build: +40 for the profile button
+      const reserve = collapsed() ? (railTabs ? Math.min(railTabs * 50 + 32, railSpare) : 0) : (controller ? 0 : 190);
       const topButtonsVisible = Math.max(1, Math.min(Math.floor((availableSidebarTopButtonsHeight - reserve + 6 /* gap */) / (44 + 6 /* gap */)), topButtonCount));
 
       if (useMoreButton) {
@@ -431,8 +429,6 @@ const SideBar: Component<SideBarProps> = (props: SideBarProps) => {
           </Show>
         }>
           <div class={styles.buttonListFill + " g-sb-fill"}>
-            {/* Glass build: profile selector; the lists below belong to the selected profile. */}
-            <ProfileButton variant="sidebar" />
             <Show when={tabsEnabled()}>
             <div class="g-sb-switch" role="tablist">
               <div role="tab" classList={{ 'g-sb-switch-on': section$() === 'tabs' }} onClick={() => setSection('tabs')}>

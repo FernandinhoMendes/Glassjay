@@ -4,8 +4,6 @@ import { ACCENTS, Backdrop, LayoutMode, NavStyle, ThemeMode, glass, resetGlass, 
 import { focusable } from '../focusable'; void focusable;
 import Toggle from '../components/basics/inputs/Toggle';
 import grayjayLogo from '../assets/glassjay.svg';
-import { ProfileList } from './profiles';
-
 function Segmented<T extends string>(props: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
     <div class="ga-seg" role="radiogroup">
@@ -123,12 +121,6 @@ const GlassAppearance: Component = () => {
             ? 'Bigger everything, a clear glow on whatever is selected, and roomier cards. Made for a controller or remote from the couch.'
             : 'The normal desktop layout, for mouse and keyboard.'}
         </div>
-      </div>
-
-      <div class="ga-label ga-label-out">Profiles</div>
-      <div class="ga-card">
-        <ProfileList />
-        <div class="ga-hint">Each profile has its own subscriptions, history, plugins and settings. Switching restarts Glassjay.</div>
       </div>
 
       <div class="ga-label ga-label-out">Video page</div>
