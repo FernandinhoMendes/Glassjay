@@ -55,7 +55,7 @@ class BackgroundWorker(private val appContext: Context, private val workerParams
                 exception = ex;
                 Logger.e("BackgroundWorker", "FAILED: ${ex.message}", ex);
                 notificationManager.notify(14, NotificationCompat.Builder(appContext, notificationChannel.id)
-                    .setSmallIcon(com.futo.platformplayer.R.drawable.foreground)
+                    .setSmallIcon(com.futo.platformplayer.R.drawable.glassjay_mono)
                     .setContentTitle("Grayjay")
                     .setContentText("Failed subscriptions update\n${ex.message}")
                     .setSilent(true)
@@ -73,7 +73,7 @@ class BackgroundWorker(private val appContext: Context, private val workerParams
 
     suspend fun doSubscriptionUpdating(manager: NotificationManager, backgroundChannel: NotificationChannel, contentChannel: NotificationChannel) {
         val notif = NotificationCompat.Builder(appContext, backgroundChannel.id)
-            .setSmallIcon(com.futo.platformplayer.R.drawable.foreground)
+            .setSmallIcon(com.futo.platformplayer.R.drawable.glassjay_mono)
             .setContentTitle("Grayjay")
             .setContentText("Updating subscriptions...")
             .setSilent(true)
@@ -145,7 +145,7 @@ class BackgroundWorker(private val appContext: Context, private val workerParams
         }
         /*
             manager.notify(13, NotificationCompat.Builder(appContext, notificationChannel.id)
-                .setSmallIcon(com.futo.platformplayer.R.drawable.foreground)
+                .setSmallIcon(com.futo.platformplayer.R.drawable.glassjay_mono)
                 .setContentTitle("Grayjay")
                 .setContentText("${newItems.size} new content from ${newSubChanges.size} creators")
                 .setSilent(true)

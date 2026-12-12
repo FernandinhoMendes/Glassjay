@@ -124,6 +124,10 @@ class StateUpdate {
     }
 
     suspend fun checkForUpdates(context: Context, showUpToDateToast: Boolean, hideExceptionButtons: Boolean = false) = withContext(Dispatchers.IO) {
+        // Glassjay: FUTO's update server only has official Grayjay; never offer it here.
+        if (showUpToDateToast) withContext(Dispatchers.Main) { UIDialogs.toast(context, "Glassjay updates come from its GitHub page") }
+        return@withContext
+        @Suppress("UNREACHABLE_CODE")
         try {
             val client = ManagedHttpClient();
             val latestVersion = downloadVersionCode(client);

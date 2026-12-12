@@ -114,7 +114,7 @@ class StateNotifications {
 
     fun notifyNewContent(context: Context, manager: NotificationManager, notificationChannel: NotificationChannel, id: Int, content: IPlatformContent, thumbnail: Bitmap? = null) {
         val notifBuilder = NotificationCompat.Builder(context, notificationChannel.id)
-            .setSmallIcon(com.futo.platformplayer.R.drawable.foreground)
+            .setSmallIcon(com.futo.platformplayer.R.drawable.glassjay_mono)
             .setContentTitle("New by [${content.author.name}]")
             .setContentText("${content.name}")
             .setSubText(content.datetime?.toHumanNowDiffStringMinDay())

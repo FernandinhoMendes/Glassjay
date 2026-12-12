@@ -179,3 +179,11 @@ android/ is FUTO's Grayjay Android app (tag 422), added as a git subtree. Change
   the Explore groups bar has a glass rim, the Playlists header fits the glass dropdown (fragment_playlists.xml,
   PlaylistsFragment.kt), the Comments login screen has no backing card, and leftover #2D63ED drawables
   (player progress/thumb, loader, checkbox, primary round backgrounds) use the accent.
+- Own name, logo and app ID: the stable flavour is "Glassjay" with applicationId com.glassjay.android
+  (android/app/build.gradle), so it installs next to official Grayjay; the launcher icon
+  (mipmap-anydpi-v26/ic_launcher*.xml, glassjay_launcher_*.xml, mipmap-*/ic_launcher*.png,
+  ic_launcher-playstore.png), the top-bar logo and title (fragment_overview_top_bar.xml,
+  fragment_add_top_bar.xml, glassjay_logo.xml) and notification icons (glassjay_mono.xml) use the Glassjay logo.
+  The Buy Grayjay page keeps FUTO's logo.
+- FUTO's in-app updater is switched off (Settings.kt isAutoUpdateEnabled, StateUpdate.kt checkForUpdates):
+  it would download official Grayjay, not Glassjay.

@@ -86,11 +86,11 @@ android {
     productFlavors {
         stable {
             dimension "buildType"
-            applicationId "com.futo.platformplayer"
+            applicationId "com.glassjay.android" // Glassjay: own app ID, installs next to official Grayjay
             buildConfigField "boolean", "IS_UNSTABLE_BUILD", "false"
             buildConfigField "boolean", "IS_PLAYSTORE_BUILD", "false"
-            resValue "string", "app_name", "Grayjay"
-            resValue "string", "authority", "com.futo.platformplayer"
+            resValue "string", "app_name", "Glassjay"
+            resValue "string", "authority", "com.glassjay.android"
         }
         unstable {
             dimension "buildType"

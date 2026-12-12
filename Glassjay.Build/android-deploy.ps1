@@ -12,6 +12,6 @@ try {
   if ($NoInstall) { exit 0 }
   $adb = "$T\android-sdk\platform-tools\adb.exe"
   & $adb install -r app\build\outputs\apk\stable\debug\app-stable-x86_64-debug.apk
-  & $adb shell am force-stop com.futo.platformplayer
-  & $adb shell monkey -p com.futo.platformplayer -c android.intent.category.LAUNCHER 1 | Out-Null
+  & $adb shell am force-stop com.glassjay.android
+  & $adb shell monkey -p com.glassjay.android -c android.intent.category.LAUNCHER 1 | Out-Null
 } finally { Pop-Location }

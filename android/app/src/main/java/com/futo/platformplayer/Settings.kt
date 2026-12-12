@@ -914,7 +914,8 @@ class Settings : FragmentedStorageFileJson() {
         }
 
         fun isAutoUpdateEnabled(): Boolean {
-            return check == 0 && !BuildConfig.IS_PLAYSTORE_BUILD;
+            // Glassjay: FUTO's updater would fetch official Grayjay, not Glassjay, so it is off.
+            return false;
         }
 
         @FormField(R.string.manual_check, FieldForm.BUTTON, R.string.manually_check_for_updates, 3)

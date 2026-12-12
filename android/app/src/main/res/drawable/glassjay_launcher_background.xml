@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glassjay: launcher icon background (dark glass with a soft accent glow). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="#0B1020" /></shape></item>
+    <item><shape><gradient android:type="radial" android:centerX="0.5" android:centerY="0.35" android:gradientRadius="60%p" android:startColor="#55019BE7" android:endColor="#00019BE7" /></shape></item>
+</layer-list>
