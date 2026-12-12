@@ -11,15 +11,17 @@
 
     <ImageButton
         android:id="@+id/button_minimize"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/glass_player_pill"
         android:contentDescription="@string/cd_button_minimize"
         android:layout_centerVertical="true"
         android:layout_centerHorizontal="true"
         android:scaleType="fitCenter"
         android:clickable="true"
-        android:padding="3dp"
-        android:layout_marginStart="5dp"
+        android:padding="4dp"
+        android:layout_marginStart="10dp"
         app:srcCompat="@drawable/ic_minimize"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -56,52 +58,57 @@
         android:id="@+id/button_container"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="10dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:background="@drawable/glass_player_pill"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintRight_toRightOf="parent">
         <ImageButton
             android:id="@+id/button_autoplay"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
+            android:layout_width="42dp"
+            android:layout_height="40dp"
             android:contentDescription="@string/cd_button_autoplay"
             android:scaleType="fitCenter"
             android:clickable="true"
-            android:padding="12dp"
+            android:padding="9dp"
             app:srcCompat="@drawable/autoplay_24px" />
         <ImageButton
             android:id="@+id/button_cast"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
+            android:layout_width="42dp"
+            android:layout_height="40dp"
             android:contentDescription="@string/cd_cast_button"
             android:scaleType="fitCenter"
             android:clickable="true"
-            android:padding="12dp"
+            android:padding="9dp"
             app:srcCompat="@drawable/ic_cast" />
         <ImageButton
             android:id="@+id/button_rotate_lock"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
+            android:layout_width="42dp"
+            android:layout_height="40dp"
             android:contentDescription="@string/cd_button_rotate_lock"
             android:scaleType="fitCenter"
             android:clickable="true"
-            android:padding="12dp"
+            android:padding="9dp"
             app:srcCompat="@drawable/ic_screen_lock_rotation" />
         <ImageButton
             android:id="@+id/button_loop"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
+            android:layout_width="42dp"
+            android:layout_height="40dp"
             android:contentDescription="@string/cd_button_loop"
             android:scaleType="fitCenter"
             android:clickable="true"
-            android:padding="12dp"
+            android:padding="9dp"
             app:srcCompat="@drawable/ic_repeat_one" />
         <ImageButton
             android:id="@+id/button_settings"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
+            android:layout_width="42dp"
+            android:layout_height="40dp"
             android:contentDescription="@string/cd_button_settings"
             android:scaleType="fitCenter"
             android:clickable="true"
-            android:padding="12dp"
+            android:padding="9dp"
             app:srcCompat="@drawable/ic_settings" />
     </LinearLayout>
 
@@ -121,8 +128,9 @@
 
     <FrameLayout
         android:id="@+id/layout_play_pause"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:background="@drawable/glass_player_pill"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -130,17 +138,19 @@
 
         <ImageButton
             android:id="@+id/button_play"
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            android:padding="10dp"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:padding="17dp"
+            android:scaleType="fitCenter"
             android:clickable="true"
             app:srcCompat="@drawable/ic_play_white_nopad" />
 
         <ImageButton
             android:id="@+id/button_pause"
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            android:padding="10dp"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:padding="17dp"
+            android:scaleType="fitCenter"
             android:clickable="true"
             app:srcCompat="@drawable/ic_pause_white"
             app:layout_constraintTop_toTopOf="parent"
@@ -165,16 +175,16 @@
 
     <ImageButton
         android:id="@+id/button_fullscreen"
-        android:layout_width="55dp"
-        android:layout_height="40dp"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/glass_player_pill"
         android:contentDescription="@string/cd_button_fullscreen"
         android:clickable="true"
         app:srcCompat="@drawable/ic_expand"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:paddingStart="5dp"
-        android:paddingTop="15dp"
-        android:paddingEnd="5dp"
+        android:padding="10dp"
+        android:layout_marginEnd="10dp"
         android:layout_marginRight="5dp"
         android:scaleType="fitCenter"
         android:layout_marginBottom="38dp" />
@@ -244,7 +254,7 @@
 
     </TextView>
 
-    <androidx.media3.ui.DefaultTimeBar
+    <com.futo.platformplayer.glass.GlassTimeBar
         android:id="@+id/time_progress"
         android:layout_width="match_parent"
         android:layout_height="12dp"
@@ -252,13 +262,13 @@
         android:layout_marginEnd="20dp"
         android:layout_marginBottom="20dp"
         app:scrubber_drawable="@drawable/player_thumb"
-        app:bar_height="2dp"
+        app:bar_height="5dp"
         app:scrubber_disabled_size="0dp"
         app:scrubber_enabled_size="16dp"
         app:scrubber_dragged_size="20dp"
         app:played_color="@color/colorPrimary"
-        app:buffered_color="#AAEEEEEE"
-        app:unplayed_color="#88EEEEEE"
+        app:buffered_color="#73FFFFFF"
+        app:unplayed_color="#40FFFFFF"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintRight_toRightOf="parent" />

@@ -5,17 +5,30 @@
     android:layout_height="match_parent"
     android:background="@drawable/bottom_menu_border">
 
+    <!-- Glassjay: ambient glow of the short's own colours behind the video and under the bottom pill. -->
+    <ImageView
+        android:id="@+id/short_glow"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#FF07080C"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
     <com.futo.platformplayer.views.video.FutoShortPlayer
         android:id="@+id/short_player"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginBottom="@dimen/glass_pill_zone"
         android:background="@color/transparent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <include layout="@layout/view_short_overlay" />
+    <include layout="@layout/view_short_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="@dimen/glass_pill_zone" />
 
     <!-- make the overlay clickable to intercept touches -->
     <FrameLayout

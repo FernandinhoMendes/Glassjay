@@ -20,7 +20,7 @@
             android:id="@+id/more_overlay_background"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/overlay"
+            android:background="#D9070A12"
             android:alpha="0">
         </FrameLayout>
 

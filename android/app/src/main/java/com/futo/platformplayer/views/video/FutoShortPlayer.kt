@@ -70,6 +70,7 @@ class FutoShortPlayer(context: Context, attrs: AttributeSet? = null) :
             videoView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM;
 
         videoView.subtitleView?.setFixedTextSize(Dimension.SP, 18F);
+        com.futo.platformplayer.glass.GlassSubtitles.style(videoView.subtitleView) // Glassjay
 
         if (!isInEditMode) {
             player = StatePlayer.instance.getShortPlayerOrCreate(context)

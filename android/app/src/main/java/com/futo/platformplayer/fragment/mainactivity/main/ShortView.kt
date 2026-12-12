@@ -468,27 +468,21 @@ class ShortView : FrameLayout {
             SlideUpMenuOverlay(
                 this.context, overlayQualityContainer, context.getString(
                     R.string.quality
-                ), null, true, if (canSetSpeed) SlideUpMenuTitle(this.context).apply { setTitle(context.getString(R.string.playback_rate)) } else null, if (canSetSpeed) SlideUpMenuButtonList(this.context, null, "playback_rate").apply {
-                    setButtons(listOf("0.25", "0.5", "0.75", "1.0", "1.25", "1.5", "1.75", "2.0", "2.25"), currentPlaybackRate.toString())
-                    onClick.subscribe { v ->
-
-                        player.setPlaybackRate(v.toFloat())
-                        setSelected(v)
-
-                    }
-                } else null, if (localVideoSources?.isNotEmpty() == true) SlideUpMenuGroup(
+                ), null, true, if (canSetSpeed) SlideUpMenuTitle(this.context).apply { setTitle(context.getString(R.string.playback_rate)) } else null, if (canSetSpeed) com.futo.platformplayer.glass.GlassSpeedSlider(this.context, // Glassjay: stepped slider, as on the video page
+                    Settings.instance.playback.getPlaybackSpeeds().sorted(), Settings.instance.playback.getPlaybackSpeedStep(),
+                    currentPlaybackRate.toDouble()) { v -> player.setPlaybackRate(v.toFloat()) } else null, if (localVideoSources?.isNotEmpty() == true) SlideUpMenuGroup(
                     this.context, context.getString(R.string.offline_video), "video", *localVideoSources.map {
-                        SlideUpMenuItem(this.context, R.drawable.ic_movie, it.name, "${it.width}x${it.height}", tag = it, call = { handleSelectVideoTrack(it) })
+                        SlideUpMenuItem(this.context, R.drawable.ic_movie, com.futo.platformplayer.glass.GlassQuality.videoLabel(it) ?: it.name, "", com.futo.platformplayer.glass.GlassQuality.videoDetail(it, ""), tag = it, call = { handleSelectVideoTrack(it) })
                     }.toList().toTypedArray()
                 )
                 else null, if (localAudioSource?.isNotEmpty() == true) SlideUpMenuGroup(
                     this.context, context.getString(R.string.offline_audio), "audio", *localAudioSource.map {
-                        SlideUpMenuItem(this.context, R.drawable.ic_music, it.name, it.bitrate.toHumanBitrate(), tag = it, call = { handleSelectAudioTrack(it) })
+                        SlideUpMenuItem(this.context, R.drawable.ic_music, com.futo.platformplayer.glass.GlassQuality.audioLabel(it), "", com.futo.platformplayer.glass.GlassQuality.audioDetail(it, false, ""), tag = it, call = { handleSelectAudioTrack(it) })
                     }.toList().toTypedArray()
                 )
                 else null, if (localSubtitleSources?.isNotEmpty() == true) SlideUpMenuGroup(
                     this.context, context.getString(R.string.offline_subtitles), "subtitles", *localSubtitleSources.map {
-                        SlideUpMenuItem(this.context, R.drawable.ic_edit, it.name, "", tag = it, call = { handleSelectSubtitleTrack(it) })
+                        SlideUpMenuItem(this.context, R.drawable.glass_ic_subtitles, com.futo.platformplayer.glass.GlassQuality.subtitleLabel(it.name), "", tag = it, call = { handleSelectSubtitleTrack(it) })
                     }.toList().toTypedArray()
                 )
                 else null, if (liveStreamVideoFormats?.isEmpty() == false) SlideUpMenuGroup(
@@ -496,32 +490,32 @@ class ShortView : FrameLayout {
                         SlideUpMenuItem(this.context, R.drawable.ic_movie, "Auto", tag = "auto", call = { player.selectVideoTrack(-1) })
                     ) + (liveStreamVideoFormats.map {
                         SlideUpMenuItem(
-                            this.context, R.drawable.ic_movie, it.label ?: it.containerMimeType
-                            ?: it.bitrate.toString(), "${it.width}x${it.height}", tag = it, call = { player.selectVideoTrack(it.height) })
+                            this.context, R.drawable.ic_movie, com.futo.platformplayer.glass.GlassQuality.trackLabel(it.width, it.height, it.frameRate, it.label ?: it.containerMimeType
+                            ?: it.bitrate.toString()), "", it.codecs?.let { c -> com.futo.platformplayer.glass.GlassQuality.videoCodecName(c) } ?: "", tag = it, call = { player.selectVideoTrack(it.height) })
                     }))
                 )
                 else null, if (liveStreamAudioFormats?.isEmpty() == false) SlideUpMenuGroup(
                     this.context, context.getString(R.string.stream_audio), "audio", *liveStreamAudioFormats.map {
-                        SlideUpMenuItem(this.context, R.drawable.ic_music, "${it.label ?: it.containerMimeType} ${it.bitrate}", "", tag = it, call = { player.selectAudioTrack(it.bitrate) })
+                        SlideUpMenuItem(this.context, R.drawable.ic_music, it.label ?: (if (it.bitrate > 0) "${it.bitrate / 1000} kbps" else (it.containerMimeType ?: "Audio")), "", tag = it, call = { player.selectAudioTrack(it.bitrate) })
                     }.toList().toTypedArray()
                 )
                 else null, if (bestVideoSources.isNotEmpty()) SlideUpMenuGroup(
                     this.context, context.getString(R.string.video), "video", *bestVideoSources.map {
                         val estSize = VideoHelper.estimateSourceSize(it)
                         val prefix = if (estSize > 0) "±" + estSize.toHumanBytesSize() + " " else ""
-                        SlideUpMenuItem(this.context, R.drawable.ic_movie, it.name, if (it.width > 0 && it.height > 0) "${it.width}x${it.height}" else "", (prefix + it.codec.trim()).trim(), tag = it, call = { handleSelectVideoTrack(it) })
+                        SlideUpMenuItem(this.context, R.drawable.ic_movie, com.futo.platformplayer.glass.GlassQuality.videoLabel(it!!) ?: it.name, "", com.futo.platformplayer.glass.GlassQuality.videoDetail(it, prefix.trim()), tag = it, call = { handleSelectVideoTrack(it) })
                     }.toList().toTypedArray()
                 )
                 else null, if (bestAudioSources.isNotEmpty()) SlideUpMenuGroup(
-                    this.context, context.getString(R.string.audio), "audio", *bestAudioSources.map {
+                    this.context, context.getString(R.string.audio), "audio", *com.futo.platformplayer.glass.GlassQuality.sortAudio(bestAudioSources).let { sorted -> sorted.map { Pair(it, sorted.size > 1 && it === sorted.first()) } }.map { (it, isBest) ->
                         val estSize = VideoHelper.estimateSourceSize(it)
                         val prefix = if (estSize > 0) "±" + estSize.toHumanBytesSize() + " " else ""
-                        SlideUpMenuItem(this.context, R.drawable.ic_music, it.name, it.bitrate.toHumanBitrate(), (prefix + it.codec.trim()).trim(), tag = it, call = { handleSelectAudioTrack(it) })
+                        SlideUpMenuItem(this.context, R.drawable.ic_music, com.futo.platformplayer.glass.GlassQuality.audioLabel(it), "", com.futo.platformplayer.glass.GlassQuality.audioDetail(it, isBest, prefix.trim()), tag = it, call = { handleSelectAudioTrack(it) })
                     }.toList().toTypedArray()
                 )
                 else null, if (video?.subtitles?.isNotEmpty() == true) SlideUpMenuGroup(
                     this.context, context.getString(R.string.subtitles), "subtitles", *video.subtitles.map {
-                        SlideUpMenuItem(this.context, R.drawable.ic_edit, it.name, "", tag = it, call = { handleSelectSubtitleTrack(it) })
+                        SlideUpMenuItem(this.context, R.drawable.glass_ic_subtitles, com.futo.platformplayer.glass.GlassQuality.subtitleLabel(it.name), "", tag = it, call = { handleSelectSubtitleTrack(it) })
                     }.toList().toTypedArray()
                 )
                 else null
@@ -601,11 +595,13 @@ class ShortView : FrameLayout {
         }
 
         val currentPlaybackRate = player.getPlaybackRate()
-        overlayQualitySelector?.groupItems?.firstOrNull { it is SlideUpMenuButtonList && it.id == "playback_rate" }
+        overlayQualitySelector?.groupItems?.firstOrNull { it is com.futo.platformplayer.glass.GlassSpeedSlider }
             ?.let {
-                (it as SlideUpMenuButtonList).setSelected(currentPlaybackRate.toString())
+                (it as com.futo.platformplayer.glass.GlassSpeedSlider).setSpeed(currentPlaybackRate.toDouble())
             }
 
+        // Glassjay: the video sits behind the window here and cannot be blurred, so back the sheet solidly to keep it readable.
+        overlayQualitySelector?.findViewById<android.view.View>(R.id.overlay_slide_up_menu_ovelay_container)?.setBackgroundResource(R.drawable.glass_sheet_solid)
         overlayQualitySelector?.show()
     }
 
@@ -832,6 +828,7 @@ class ShortView : FrameLayout {
             }
 
             val thumbnail = videoDetails.thumbnails.getHQThumbnail()
+            findViewById<android.widget.ImageView>(R.id.short_glow)?.let { com.futo.platformplayer.glass.GlassAmbient.show(it, thumbnail) } // Glassjay
             if (videoSource == null && !thumbnail.isNullOrBlank()) Glide.with(context).asBitmap()
                 .load(thumbnail).withMaxSizePx().into(object : CustomTarget<Bitmap>() {
                     override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {

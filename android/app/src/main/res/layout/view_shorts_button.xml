@@ -7,18 +7,19 @@
     android:background="@color/transparent"
     android:id="@+id/root"
     android:paddingTop="3dp"
-    android:paddingLeft="10dp"
-    android:paddingRight="10dp">
+    android:paddingLeft="9dp"
+    android:paddingRight="9dp">
     <ImageView
         android:id="@+id/image_icon"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_gravity="center_horizontal"
         android:src="@drawable/ic_qr" />
     <TextView
         android:id="@+id/text_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="14dp"
+        android:textSize="11dp"
         android:autoSizeTextType="uniform"
         android:fontFamily="@font/inter_light"
         android:textColor="@color/white"

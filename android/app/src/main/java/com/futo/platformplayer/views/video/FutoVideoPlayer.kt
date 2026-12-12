@@ -182,6 +182,7 @@ class FutoVideoPlayer : FutoVideoPlayerBase {
         _videoContent = _videoView.findViewById(androidx.media3.ui.R.id.exo_content_frame);
 
         val subtitles = _videoView.subtitleView
+        com.futo.platformplayer.glass.GlassSubtitles.style(subtitles) // Glassjay
         val subtitleOverlay = _videoView.overlayFrameLayout
         if (subtitles != null && subtitleOverlay != null) {
             (subtitles.parent as ViewGroup).removeView(subtitles)

@@ -2603,8 +2603,9 @@ class VideoDetailView : ConstraintLayout {
                         .map {
                             SlideUpMenuItem(this.context,
                                 R.drawable.ic_movie,
-                                it.name,
-                                "${it.width}x${it.height}",
+                                com.futo.platformplayer.glass.GlassQuality.videoLabel(it) ?: it.name,
+                                "",
+                                com.futo.platformplayer.glass.GlassQuality.videoDetail(it, ""),
                                 tag = it,
                                 call = { handleSelectVideoTrack(it) });
                         }.toList().toTypedArray())
@@ -2615,8 +2616,9 @@ class VideoDetailView : ConstraintLayout {
                         .map {
                             SlideUpMenuItem(this.context,
                                 R.drawable.ic_music,
-                                it.name,
-                                it.bitrate.toHumanBitrate(),
+                                com.futo.platformplayer.glass.GlassQuality.audioLabel(it),
+                                "",
+                                com.futo.platformplayer.glass.GlassQuality.audioDetail(it, false, ""),
                                 tag = it,
                                 call = { handleSelectAudioTrack(it) });
                         }.toList().toTypedArray())
@@ -2625,7 +2627,7 @@ class VideoDetailView : ConstraintLayout {
                 SlideUpMenuGroup(this.context, context.getString(R.string.offline_subtitles), "subtitles",
                     *localSubtitleSources
                         .map {
-                            SlideUpMenuItem(this.context, R.drawable.ic_edit, it.name, "", tag = it,
+                            SlideUpMenuItem(this.context, R.drawable.glass_ic_subtitles, com.futo.platformplayer.glass.GlassQuality.subtitleLabel(it.name), "", tag = it,
                                 call = { handleSelectSubtitleTrack(it) })
                         }.toList().toTypedArray())
             else null,
@@ -2642,7 +2644,7 @@ class VideoDetailView : ConstraintLayout {
                     .distinct()
                     .map { format ->
                         SlideUpMenuItem(this.context, R.drawable.ic_movie, "${format.height}p",
-                            "${format.width}x${format.height}",
+                            "",
                             SabrCodecs.codecName(format.codecs),
                             tag = format, call = { handleSelectUmpCastQuality(format.height) });
                     }))
@@ -2651,9 +2653,9 @@ class VideoDetailView : ConstraintLayout {
                 this.context, context.getString(R.string.stream_video), "video", (listOf(
                     SlideUpMenuItem(this.context, R.drawable.ic_movie, "Auto", tag = "auto", call = { _player.selectVideoTrack(-1) })
                 ) + (liveStreamVideoFormats.map {
-                    SlideUpMenuItem(this.context, R.drawable.ic_movie, it.label
+                    SlideUpMenuItem(this.context, R.drawable.ic_movie, com.futo.platformplayer.glass.GlassQuality.trackLabel(it.width, it.height, it.frameRate, it.label
                         ?: it.containerMimeType
-                        ?: it.bitrate.toString(), "${it.width}x${it.height}",
+                        ?: it.bitrate.toString()), "",
                         it.codecs?.let { c -> SabrCodecs.codecName(c) } ?: "",
                         tag = it, call = { _player.selectVideoTrack(it.height) });
                 }))
@@ -2719,7 +2721,7 @@ class VideoDetailView : ConstraintLayout {
                 SlideUpMenuGroup(this.context, context.getString(R.string.subtitles), "subtitles",
                     *video.subtitles
                         .map {
-                            SlideUpMenuItem(this.context, R.drawable.ic_edit, it.name, "", tag = it,
+                            SlideUpMenuItem(this.context, R.drawable.glass_ic_subtitles, com.futo.platformplayer.glass.GlassQuality.subtitleLabel(it.name), "", tag = it,
                                 call = { handleSelectSubtitleTrack(it) })
                         }.toList().toTypedArray())
             else null);
@@ -3461,7 +3463,7 @@ class VideoDetailView : ConstraintLayout {
         _cast.setPadding(inset, _cast.paddingTop, padRight, inset)
         com.futo.platformplayer.glass.GlassCorners.setInner(_player, 12f * resources.displayMetrics.density * value)
         // ...and the progress line stays clear of the rounded corners.
-        val side = ((-6f + 28f * value) * resources.displayMetrics.density).toInt()
+        val side = ((6f + 16f * value) * resources.displayMetrics.density).toInt()
         (_playerProgress.layoutParams as? MarginLayoutParams)?.let {
             if (it.leftMargin != side) { it.leftMargin = side; it.rightMargin = side; _playerProgress.layoutParams = it }
         }

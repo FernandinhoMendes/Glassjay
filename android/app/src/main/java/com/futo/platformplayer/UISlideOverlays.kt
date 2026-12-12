@@ -443,9 +443,9 @@ class UISlideOverlays {
                                 videoButtons.add(SlideUpMenuItem(
                                     container.context,
                                     R.drawable.ic_movie,
-                                    variant.name,
-                                    "${variant.width}x${variant.height}",
-                                    (prefix + variant.codec).trim(),
+                                    com.futo.platformplayer.glass.GlassQuality.videoLabelOf(variant.name, variant.width, variant.height),
+                                    "",
+                                    com.futo.platformplayer.glass.GlassQuality.videoDetailOf(variant.name, variant.codec, prefix.trim()),
                                     tag = variant,
                                     call = {
                                         selectedVideoVariant = variant
@@ -494,9 +494,9 @@ class UISlideOverlays {
                                 videoButtons.add(SlideUpMenuItem(
                                     container.context,
                                     R.drawable.ic_movie,
-                                    it.name,
-                                    "${it.width}x${it.height}",
-                                    (prefix + it.codec).trim(),
+                                    com.futo.platformplayer.glass.GlassQuality.videoLabelOf(it.name, it.width, it.height),
+                                    "",
+                                    com.futo.platformplayer.glass.GlassQuality.videoDetailOf(it.name, it.codec, prefix.trim()),
                                     tag = it,
                                     call = {
                                         selectedVideoVariant = it
@@ -681,9 +681,9 @@ class UISlideOverlays {
                             SlideUpMenuItem(
                                 container.context,
                                 R.drawable.ic_movie,
-                                it.name,
-                                "${it.width}x${it.height}",
-                                (prefix + it.codec).trim(),
+                                com.futo.platformplayer.glass.GlassQuality.videoLabelOf(it.name, it.width, it.height),
+                                "",
+                                com.futo.platformplayer.glass.GlassQuality.videoDetailOf(it.name, it.codec, prefix.trim()),
                                 tag = it,
                                 call = {
                                     selectedVideo = it
@@ -706,9 +706,9 @@ class UISlideOverlays {
                             SlideUpMenuItem(
                                 container.context,
                                 R.drawable.ic_movie,
-                                it.name,
-                                "${it.width}x${it.height}",
-                                (prefix + it.codec).trim(),
+                                com.futo.platformplayer.glass.GlassQuality.videoLabelOf(it.name, it.width, it.height),
+                                "",
+                                com.futo.platformplayer.glass.GlassQuality.videoDetailOf(it.name, it.codec, prefix.trim()),
                                 tag = it,
                                 call = {
                                     selectedVideo = it
@@ -731,8 +731,8 @@ class UISlideOverlays {
                             SlideUpMenuItem(
                                 container.context,
                                 R.drawable.ic_movie,
-                                it.name,
-                                "${it.width}x${it.height}",
+                                com.futo.platformplayer.glass.GlassQuality.videoLabelOf(it.name, it.width, it.height),
+                                "",
                                 prefix + (it.format?.detailLabel ?: "UMP"),
                                 tag = it,
                                 call = {
@@ -799,9 +799,9 @@ class UISlideOverlays {
                                 SlideUpMenuItem(
                                     container.context,
                                     R.drawable.ic_music,
-                                    it.name,
-                                    "${it.bitrate}",
-                                    (prefix + it.codec).trim(),
+                                    com.futo.platformplayer.glass.GlassQuality.audioLabel(it),
+                                    "",
+                                    com.futo.platformplayer.glass.GlassQuality.audioDetail(it, false, prefix.trim()),
                                     tag = it,
                                     call = {
                                         selectedAudio = it
@@ -818,9 +818,9 @@ class UISlideOverlays {
                                 SlideUpMenuItem(
                                     container.context,
                                     R.drawable.ic_music,
-                                    it.name,
-                                    "${it.bitrate}",
-                                    (prefix + it.codec).trim(),
+                                    com.futo.platformplayer.glass.GlassQuality.audioLabel(it),
+                                    "",
+                                    com.futo.platformplayer.glass.GlassQuality.audioDetail(it, false, prefix.trim()),
                                     tag = it,
                                     call = {
                                         selectedAudio = it
@@ -1273,8 +1273,8 @@ class UISlideOverlays {
                     SlideUpMenuItem(
                         container.context,
                         R.drawable.ic_history,
-                        container.context.getString(R.string.add_to_history),
-                        "Mark as watched",
+                        container.context.getString(R.string.glass_mark_as_watched), // Glassjay: was "Add to history"
+                        "",
                         tag = "history",
                         call = { StateHistory.instance.markAsWatched(video); }),
                 ));

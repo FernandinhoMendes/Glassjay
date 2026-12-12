@@ -12,9 +12,12 @@
     <color name="glass_tint">#3A1A1E28</color>
     <color name="glass_tab_selected">#2EFFFFFF</color>
     <color name="glass_tab_text">#E6FFFFFF</color>
-    <color name="glass_sheet_tint">#99121520</color>
+    <color name="glass_sheet_tint">#CC10131E</color>
     <color name="glass_sheen">#1AFFFFFF</color>
     <color name="glass_outline">#24FFFFFF</color>
+
+    <!-- Height the floating bottom pill takes at the bottom of the screen (pill + its margins). -->
+    <dimen name="glass_pill_zone">86dp</dimen>
 
     <attr name="glassEdgeInsets" format="boolean" />
 

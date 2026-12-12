@@ -24,6 +24,8 @@ object GlassInsets {
 
     fun apply(root: View, bottomPx: Int) {
         when {
+            // Full-screen pagers (Shorts) run under the pill on purpose; their pages lay themselves out.
+            root is androidx.viewpager2.widget.ViewPager2 -> return
             root is RecyclerView -> { if (root.layoutManager?.canScrollVertically() != false) pad(root, bottomPx) }
             root is ScrollView || root is NestedScrollView -> pad(root, bottomPx)
             root is ViewGroup -> for (i in 0 until root.childCount) {

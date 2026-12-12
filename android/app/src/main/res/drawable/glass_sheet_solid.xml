@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glassjay: solid backing for a slide-up sheet shown over live video (which cannot be blurred). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#F50E111A" />
+    <corners android:topLeftRadius="22dp" android:topRightRadius="22dp" />
+</shape>

@@ -16,19 +16,19 @@
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent">
 
-        <androidx.media3.ui.DefaultTimeBar
+        <com.futo.platformplayer.glass.GlassTimeBar
             android:id="@id/exo_progress"
             android:layout_width="match_parent"
             android:layout_height="12dp"
             android:layout_marginBottom="0dp"
-            app:bar_height="2dp"
+            app:bar_height="5dp"
             app:scrubber_enabled_size="1dp"
             app:scrubber_disabled_size="1dp"
             app:scrubber_dragged_size="1dp"
             app:scrubber_color="@color/colorPrimary"
             app:played_color="@color/colorPrimary"
-            app:buffered_color="#BBEEEEEE"
-            app:unplayed_color="#88EEEEEE" />
+            app:buffered_color="#73FFFFFF"
+            app:unplayed_color="#40FFFFFF" />
     </com.futo.platformplayer.views.behavior.TouchInterceptFrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -134,21 +134,7 @@ abstract class ContentFeedView<TFragment> : FeedView<TFragment, IPlatformContent
                             recyclerData.adapter.notifyItemRemoved(recyclerData.adapter.childToParentPosition(removeIndex));
                         }
                     }
-                }),
-                SlideUpMenuItem(context,
-                    R.drawable.ic_playlist,
-                    context.getString(R.string.play_feed_as_queue),
-                    context.getString(R.string.play_entire_feed),
-                    tag = "playFeed",
-                    call = {
-                        val newQueue = listOf(content) + recyclerData.results
-                            .filterIsInstance<IPlatformVideo>()
-                            .filter { it != content };
-                        StatePlayer.instance.setQueue(newQueue, StatePlayer.TYPE_QUEUE, "Feed Queue",
-                            focus = true,
-                            shuffle = false
-                        );
-                    })
+                }) // Glassjay: "Play Feed as Queue" removed
             );
         }
     }

@@ -207,3 +207,22 @@ android/ is FUTO's Grayjay Android app (tag 422), added as a git subtree. Change
   list leaves room for the bottom pill so no option hides under it.
 - Watch Later is listed under Playlists in the Video Options and Add To sheets (UISlideOverlays.kt), as on
   Glassjay Desktop.
+- Video Options sheet: "Play Feed as Queue" removed (ContentFeedView.kt); "Add to history" is "Mark as watched"
+  (UISlideOverlays.kt, glass_mark_as_watched in values, values-pt, values-es).
+- More menu: dark-glass tiles and a darker veil so labels stay readable over the feed (background_menu.xml,
+  fragment_overview_bottom_bar.xml).
+- Sort-by rows: the dropdown is content-width with a gap after the label (fragment_comments/creators/downloads/
+  feed/playlists.xml); glass_field.xml no longer lets its chevron overlap the text.
+- Quality sheets everywhere (video page, Shorts, downloads): GlassQuality.kt labels (resolution + frame rate,
+  codec, the source name such as "Samsung TV" kept small, no container; audio as codec + bitrate; subtitles
+  without the language code and with their own icon glass_ic_subtitles.xml); Shorts uses GlassSpeedSlider and a
+  solid sheet backing (ShortView.kt, glass_sheet_solid.xml); sheet tint is less see-through (glass.xml).
+- Subtitles on the video use the app font on a soft dark strip (GlassSubtitles.kt, FutoVideoPlayer.kt,
+  FutoShortPlayer.kt).
+- Player controls: GlassTimeBar.kt replaces DefaultTimeBar in the player layouts (thicker bar, rounded ends,
+  white knob; player_thumb.xml), buttons sit on dark-glass capsules (glass_player_pill.xml, video_player_ui.xml,
+  video_player_ui_fullscreen.xml), and the progress line is inset (fragview_video_detail.xml, VideoDetailView.kt).
+- Shorts page: the video ends above the floating pill and a blurred glow of the short's own picture fills the
+  space behind it and under the pill (GlassAmbient.kt, view_short.xml, view_short_player.xml, ShortView.kt,
+  GlassInsets.kt, glass_pill_zone in glass.xml); side buttons sit in a glass capsule (view_short_overlay.xml,
+  view_shorts_button.xml).

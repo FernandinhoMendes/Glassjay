@@ -182,12 +182,12 @@
         app:layout_constraintTop_toTopOf="@id/text_position"
         app:layout_constraintBottom_toBottomOf="@id/text_position"/>
 
-    <androidx.media3.ui.DefaultTimeBar
+    <com.futo.platformplayer.glass.GlassTimeBar
         android:id="@+id/time_progress"
         android:layout_width="match_parent"
         android:layout_height="16dp"
         android:layout_marginBottom="-2dp"
-        app:bar_height="2dp"
+        app:bar_height="5dp"
         app:scrubber_drawable="@drawable/player_thumb"
         app:scrubber_disabled_size="0dp"
         app:scrubber_enabled_size="16dp"

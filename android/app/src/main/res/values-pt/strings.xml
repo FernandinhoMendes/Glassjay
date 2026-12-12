@@ -1238,4 +1238,5 @@
     <string name="glass_appearance_description">O aspeto do Glassjay</string>
     <string name="glass_thumbnail_glow">Brilho das miniaturas</string>
     <string name="glass_thumbnail_glow_description">Um brilho suave com as cores de cada miniatura por trás dela nos feeds</string>
+    <string name="glass_mark_as_watched">Marcar como visto</string>
 </resources>

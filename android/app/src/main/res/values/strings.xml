@@ -1295,4 +1295,5 @@
     <string name="glass_appearance_description">How Glassjay looks</string>
     <string name="glass_thumbnail_glow">Thumbnail glow</string>
     <string name="glass_thumbnail_glow_description">A soft glow of each thumbnail\'s colours behind it in the feeds</string>
+    <string name="glass_mark_as_watched">Mark as watched</string>
 </resources>

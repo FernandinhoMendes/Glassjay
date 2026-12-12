@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Glassjay: dropdown field — a glass pill with a chevron on the right. -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android" android:paddingMode="stack">
     <item>
         <shape android:shape="rectangle">
             <gradient android:angle="270" android:startColor="#33FFFFFF" android:centerColor="#12FFFFFF" android:endColor="#1CFFFFFF" />

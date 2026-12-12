@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Glassjay: More-menu tile as a rounded glass tile (was a flat black square). -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient android:angle="270" android:startColor="#38FFFFFF" android:endColor="#1AFFFFFF" />
-    <stroke android:color="#40FFFFFF" android:width="1dp" />
-    <corners android:radius="22dp" />
-    <padding android:left="0dp" android:top="0dp" android:right="0dp" android:bottom="0dp" />
-</shape>
+<!-- Glassjay: More-menu tile as a rounded dark-glass tile (was a flat black square); mostly opaque so the feed behind does not fight the labels. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="#EB161A28" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient android:angle="270" android:startColor="#2EFFFFFF" android:centerColor="#0DFFFFFF" android:endColor="#14FFFFFF" />
+            <stroke android:color="#3DFFFFFF" android:width="1dp" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+</layer-list>
