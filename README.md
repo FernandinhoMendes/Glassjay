@@ -21,6 +21,15 @@ Glassjay is listed in [MODIFIED.md](MODIFIED.md).
 > **A personal project first and foremost.** Glassjay is made for my own use and
 > shared in case others like it. Don't expect frequent updates.
 
+## Support
+
+1. **Grayjay first:** Glassjay only exists because of FUTO's work. If you'd like to support
+   anyone, please [buy Grayjay from FUTO](https://pay.futo.org/api/PaymentPortal?product=grayjay)
+   first.
+2. **Glassjay:** if you also want to support Glassjay's own changes, you can
+   [buy me a coffee](https://buymeacoffee.com/fernandinhomendes). It's entirely optional;
+   Glassjay stays free.
+
 ## Screenshots
 
 ![Glassjay with the glass look (Dark theme)](docs/screenshots/glass-dark.jpg)

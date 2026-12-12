@@ -130,3 +130,4 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Settings -> Appearance -> Video page: "Hide recommendations" and "Hide comments" (not even fetched when hidden); the video and description use the space.
 - Sleep timer in the player's settings menu: 15/30/45/60 min, end of this video, or custom minutes. The sound fades out over 5 s, then the video pauses and the volume goes back. A countdown chip in the player cancels it (glass/sleepTimer.ts).
 - First start: a popup asks which language to use (English / Português / Español). Not shown to people who already have appearance settings saved.
+- Support links (README "Support" section and .github/FUNDING.yml Sponsor button): buying Grayjay from FUTO comes first, then an optional Buy Me a Coffee for Glassjay. Nothing changes in the app.
