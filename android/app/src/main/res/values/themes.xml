@@ -133,7 +133,8 @@
     </style>
 
     <style name="Theme.FutoVideo.NoActionBarFitsSystem" parent="Theme.FutoVideo.NoActionBar">
-        <item name="android:fitsSystemWindows">true</item>
+        <!-- Glassjay: was android:fitsSystemWindows, which wiped each page's own padding; see GlassEdgeInsets.kt -->
+        <item name="glassEdgeInsets">true</item>
     </style>
 
     <style name="Theme.FutoVideo.UCrop" parent="Theme.FutoVideo.NoActionBar" />

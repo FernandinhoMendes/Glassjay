@@ -8,6 +8,7 @@ import android.os.Bundle
 class TvApplication : Application(), Application.ActivityLifecycleCallbacks {
     override fun onCreate() {
         super.onCreate()
+        com.futo.platformplayer.glass.GlassEdgeInsets.install(this) // Glassjay
         if (TvMode.isEnabled(this)) registerActivityLifecycleCallbacks(this)
     }
 

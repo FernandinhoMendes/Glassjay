@@ -187,3 +187,10 @@ android/ is FUTO's Grayjay Android app (tag 422), added as a git subtree. Change
   The Buy Grayjay page keeps FUTO's logo.
 - FUTO's in-app updater is switched off (Settings.kt isAutoUpdateEnabled, StateUpdate.kt checkForUpdates):
   it would download official Grayjay, not Glassjay.
+- Page padding: FUTO's theme used android:fitsSystemWindows (values/themes.xml, values-v29/themes.xml), which
+  made Android replace each full-screen page's own padding with the system-bar sizes, so content touched the
+  screen edges. It is replaced by GlassEdgeInsets.kt (installed in TvApplication.kt, switched on by the
+  glassEdgeInsets theme attribute in glass.xml), which adds the bar sizes on top of the layout's padding.
+  activity_add_source_options.xml keeps its slide-up sheet full width.
+- The filter chips row has side padding (view_toggle_bar.xml), and the bottom pill sits 12dp above the screen
+  edge (fragment_overview_bottom_bar.xml, MainActivity HEIGHT_MENU_DP, videodetail_scene.xml).

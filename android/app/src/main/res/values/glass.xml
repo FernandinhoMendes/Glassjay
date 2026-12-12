@@ -16,6 +16,8 @@
     <color name="glass_sheen">#1AFFFFFF</color>
     <color name="glass_outline">#24FFFFFF</color>
 
+    <attr name="glassEdgeInsets" format="boolean" />
+
     <declare-styleable name="GlassPanel">
         <attr name="glassRadius" format="dimension" />
         <attr name="glassRoundBottom" format="boolean" />

@@ -124,7 +124,7 @@
         android:layout_height="62dp"
         android:layout_marginLeft="18dp"
         android:layout_marginRight="18dp"
-        android:layout_marginBottom="6dp"
+        android:layout_marginBottom="12dp"
         android:paddingLeft="4dp"
         android:paddingRight="4dp"
         app:glassRadius="31dp"
