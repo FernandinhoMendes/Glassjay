@@ -10,21 +10,17 @@ import './original.css';
 
 function bestThumb(sources?: { url: string; quality: number }[]): string | undefined {
   if (!sources?.length) return undefined;
-  return [...sources].sort((a, b) => b.quality - a.quality)[0]?.url;
+  let best = sources[0];
+  for (const s of sources) if (s.quality > best.quality) best = s;
+  return best.url;
 }
 
 /** Drawn at 1/SCALE size and scaled up: the heavy blur stays cheap while scrolling. */
 const SCALE = 4;
+/** Each glow is slightly larger than its thumbnail so neighbouring glows blend together. */
+const GROW = 0.55;
 
-function thumbImages(): HTMLImageElement[] {
-  const out: HTMLImageElement[] = [];
-  for (const img of Array.from(document.querySelectorAll<HTMLImageElement>('.root-content img'))) {
-    const src = img.currentSrc || img.src;
-    if (!src || src.startsWith('data:') || src.endsWith('.svg')) continue;
-    out.push(img);
-  }
-  return out;
-}
+type MirrorItem = { el: HTMLDivElement; x: number; y: number; w: number; h: number };
 
 /**
  * Ambient glow: a blurred copy of every thumbnail near the screen, placed exactly
@@ -33,43 +29,46 @@ function thumbImages(): HTMLImageElement[] {
  */
 const ThumbMirror: Component<{ onCount: (n: number) => void }> = (props) => {
   let host!: HTMLDivElement;
-  const pool = new Map<string, HTMLDivElement>();
+  const pool = new Map<string, MirrorItem>();
   let raf = 0;
   let liveUntil = 0;
 
   const place = () => {
     const vw = window.innerWidth, vh = window.innerHeight;
-    const keep = new Set<string>();
-    for (const img of thumbImages()) {
+    // Measure every thumbnail first, then move the glows. Doing both per thumbnail made the
+    // browser redo the page layout once for each one, every frame while scrolling.
+    const keep = new Map<string, DOMRect>();
+    for (const img of document.querySelectorAll<HTMLImageElement>('.root-content img')) {
+      const src = img.currentSrc || img.src;
+      if (!src || keep.has(src) || src.startsWith('data:') || src.endsWith('.svg')) continue;
       const r = img.getBoundingClientRect();
       if (r.width < 100 || r.height < 56) continue;
       // Anything within half a screen of the viewport, so it slides in rather than pops in.
       if (r.bottom < -vh * 0.5 || r.top > vh * 1.5 || r.right < -vw * 0.3 || r.left > vw * 1.3) continue;
-      const src = img.currentSrc || img.src;
-      if (keep.has(src)) continue;
-      keep.add(src);
-      let el = pool.get(src);
-      if (!el) {
-        el = document.createElement('div');
+      keep.set(src, r);
+    }
+    for (const [src, r] of keep) {
+      let it = pool.get(src);
+      if (!it) {
+        const el = document.createElement('div');
         el.className = 'g-mirror-item';
         el.style.backgroundImage = `url("${src}")`;
         host.appendChild(el);
-        pool.set(src, el);
-        requestAnimationFrame(() => el!.classList.add('g-on'));
+        it = { el, x: NaN, y: NaN, w: NaN, h: NaN };
+        pool.set(src, it);
+        requestAnimationFrame(() => el.classList.add('g-on'));
       }
-      // Slightly larger than the thumbnail so neighbouring glows blend together.
-      const grow = 0.55;
-      const w = r.width * (1 + grow), h = r.height * (1 + grow);
-      const x = r.left - (w - r.width) / 2, y = r.top - (h - r.height) / 2;
-      el.style.transform = `translate3d(${x / SCALE}px, ${y / SCALE}px, 0)`;
-      el.style.width = `${w / SCALE}px`;
-      el.style.height = `${h / SCALE}px`;
+      const w = r.width * (1 + GROW) / SCALE, h = r.height * (1 + GROW) / SCALE;
+      const x = (r.left - r.width * GROW / 2) / SCALE, y = (r.top - r.height * GROW / 2) / SCALE;
+      // Only touch what changed: scrolling moves a glow but doesn't resize it.
+      if (x !== it.x || y !== it.y) { it.x = x; it.y = y; it.el.style.transform = `translate3d(${x}px, ${y}px, 0)`; }
+      if (w !== it.w || h !== it.h) { it.w = w; it.h = h; it.el.style.width = `${w}px`; it.el.style.height = `${h}px`; }
     }
-    for (const [src, el] of pool) {
+    for (const [src, it] of pool) {
       if (!keep.has(src)) {
         pool.delete(src);
-        el.classList.remove('g-on');
-        window.setTimeout(() => el.remove(), 160);
+        it.el.classList.remove('g-on');
+        window.setTimeout(() => it.el.remove(), 160);
       }
     }
     props.onCount(pool.size);
@@ -109,7 +108,7 @@ const ThumbMirror: Component<{ onCount: (n: number) => void }> = (props) => {
     document.addEventListener('animationend', onAnim, true);
     onCleanup(() => { document.removeEventListener('animationstart', onAnim, true); document.removeEventListener('animationend', onAnim, true); });
     // Safety net for anything the above misses.
-    const id = window.setInterval(place, 1000);
+    const id = window.setInterval(() => { if (!document.hidden) place(); }, 1000);
     onCleanup(() => {
       mo.disconnect();
       cancelAnimationFrame(pending);
@@ -129,16 +128,23 @@ const MiniGlow: Component<{ src: string }> = (props) => {
   let el!: HTMLDivElement;
   let raf = 0;
   const SPREAD = 90;
+  let mini: HTMLElement | null = null;
+  let last = '';
   const tick = () => {
-    const mini = document.querySelector<HTMLElement>('[class*="_container_"][class*="_minimized_"]');
-    if (mini && el) {
-      const r = mini.getBoundingClientRect();
-      el.style.transform = `translate3d(${r.left - SPREAD}px, ${r.top - SPREAD}px, 0)`;
-      el.style.width = `${r.width + SPREAD * 2}px`;
-      el.style.height = `${r.height + SPREAD * 2}px`;
-      el.style.opacity = '1';
-    } else if (el) el.style.opacity = '0';
     raf = requestAnimationFrame(tick);
+    if (!el) return;
+    // Look the mini player up again only when the one we had is gone (not on every frame).
+    if (!mini || !mini.isConnected || !mini.className.includes('_minimized_'))
+      mini = document.querySelector<HTMLElement>('[class*="_container_"][class*="_minimized_"]');
+    if (!mini) { if (last !== 'off') { last = 'off'; el.style.opacity = '0'; } return; }
+    const r = mini.getBoundingClientRect();
+    const key = `${r.left},${r.top},${r.width},${r.height}`;
+    if (key === last) return;   // hasn't moved
+    last = key;
+    el.style.transform = `translate3d(${r.left - SPREAD}px, ${r.top - SPREAD}px, 0)`;
+    el.style.width = `${r.width + SPREAD * 2}px`;
+    el.style.height = `${r.height + SPREAD * 2}px`;
+    el.style.opacity = '1';
   };
   onMount(() => { raf = requestAnimationFrame(tick); });
   onCleanup(() => cancelAnimationFrame(raf));

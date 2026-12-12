@@ -29,11 +29,26 @@ const AmbientGlow: Component<{ host: () => HTMLElement | undefined; active: () =
     if (!ctx) return;
     let raf = 0, stopped = false, lastDraw = 0, lastTime = -1, shown = false;
     let lastBox = '', lastMask = '';
-    const items = new Map<HTMLImageElement, { el: HTMLDivElement; key: string; src: string }>();
+    let v: HTMLVideoElement | null = null, slot: HTMLElement | null = null;
+    const items = new Map<HTMLImageElement, { el: HTMLDivElement; key: string; size: string; src: string }>();
 
     const show = (v: boolean) => { if (v !== shown) { shown = v; canvas.classList.toggle('g-ambient-show', v); } };
 
-    const updateThumbs = (playerBottom: number) => {
+    // Measuring (here) and moving (updateThumbs) are kept apart: mixing them made the browser
+    // redo the page layout once per thumbnail on every frame.
+    const measureThumbs = () => {
+      const vh = window.innerHeight;
+      const seen = new Map<HTMLImageElement, DOMRect>();
+      host.querySelectorAll<HTMLImageElement>('img.g-reco-thumb').forEach(img => {
+        if (!img.src) return;
+        const r = img.getBoundingClientRect();
+        if (r.width < 40 || r.bottom < -vh * 0.3 || r.top > vh * 1.3) return;
+        seen.set(img, r);
+      });
+      return seen;
+    };
+
+    const updateThumbs = (playerBottom: number, seen: Map<HTMLImageElement, DOMRect>) => {
       // Fade the whole thumbnail layer in only some distance below the player.
       const y0 = Math.max(0, playerBottom + FADE_GAP);
       const mask = `linear-gradient(to bottom, transparent ${y0 | 0}px, #000 ${(y0 + FADE_LEN) | 0}px)`;
@@ -43,28 +58,28 @@ const AmbientGlow: Component<{ host: () => HTMLElement | undefined; active: () =
         thumbLayer.style.setProperty('mask-image', mask);
       }
 
-      const vh = window.innerHeight;
-      const seen = new Set<HTMLImageElement>();
-      host.querySelectorAll<HTMLImageElement>('img.g-reco-thumb').forEach(img => {
-        const r = img.getBoundingClientRect();
-        if (r.width < 40 || r.bottom < -vh * 0.3 || r.top > vh * 1.3 || !img.src) return;
-        seen.add(img);
+      seen.forEach((r, img) => {
         let it = items.get(img);
         if (!it) {
           const el = document.createElement('div');
           el.className = 'g-ambient-thumb';
           thumbInner.appendChild(el);
-          it = { el, key: '', src: '' };
+          it = { el, key: '', size: '', src: '' };
           items.set(img, it);
           requestAnimationFrame(() => el.classList.add('g-on'));
         }
         if (it.src !== img.src) { it.src = img.src; it.el.style.backgroundImage = `url("${img.src}")`; }
         const w = r.width * GROW, h = r.height * GROW;
         const x = r.left - (w - r.width) / 2, y = r.top - (h - r.height) / 2;
-        const key = `${x | 0},${y | 0},${w | 0},${h | 0}`;
+        // Scrolling moves a glow but doesn't resize it, so the size is only written when it changes.
+        const size = `${w | 0},${h | 0}`;
+        if (size !== it.size) {
+          it.size = size;
+          it.el.style.width = w / SCALE + 'px'; it.el.style.height = h / SCALE + 'px';
+        }
+        const key = `${x | 0},${y | 0}`;
         if (key !== it.key) {
           it.key = key;
-          it.el.style.width = w / SCALE + 'px'; it.el.style.height = h / SCALE + 'px';
           it.el.style.transform = `translate3d(${x / SCALE}px, ${y / SCALE}px, 0)`;
         }
       });
@@ -77,15 +92,17 @@ const AmbientGlow: Component<{ host: () => HTMLElement | undefined; active: () =
     const tick = (t: number) => {
       if (stopped) return;
       raf = requestAnimationFrame(tick);
-      const v = host.querySelector('video') as HTMLVideoElement | null;
-      const slot = host.querySelector('.g-player-slot') as HTMLElement | null;
-      const slotRect = (slot ?? v)?.getBoundingClientRect();
-      updateThumbs(slotRect ? slotRect.bottom : 0);
+      // The player's elements are looked up again only when the ones we had are gone.
+      if (!v || !host.contains(v)) v = host.querySelector('video');
+      if (!slot || !host.contains(slot)) slot = host.querySelector('.g-player-slot');
+      // All measuring first, then all the moving.
+      const r = v?.getBoundingClientRect();
+      const slotRect = slot ? slot.getBoundingClientRect() : r;
+      updateThumbs(slotRect ? slotRect.bottom : 0, measureThumbs());
 
-      if (!v || v.readyState < 2 || !v.videoWidth) { show(false); return; }
+      if (!v || !r || v.readyState < 2 || !v.videoWidth) { show(false); return; }
 
       // Where the picture actually is inside the <video> box (it is letterboxed).
-      const r = v.getBoundingClientRect();
       if (r.width < 50 || r.height < 50) { show(false); return; }
       const aspect = v.videoWidth / v.videoHeight;
       let cw = r.width, ch = r.height;
