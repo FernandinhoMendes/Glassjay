@@ -231,8 +231,12 @@ class SlideUpMenuOverlay : RelativeLayout {
         isVisible = false;
         if (_animated && animate) {
             val animations = arrayListOf<Animator>();
-            animations.add(ObjectAnimator.ofFloat(_viewBackground, "alpha", 1.0f, 0.0f).setDuration(ANIMATION_DURATION_MS));
-            animations.add(ObjectAnimator.ofFloat(_viewOverlayContainer, "translationY", 0.0f, _viewOverlayContainer.measuredHeight.toFloat()).setDuration(ANIMATION_DURATION_MS));
+            // Glassjay: start from where the sheet is now (it may have been dragged part of the way down).
+            val full = _viewOverlayContainer.measuredHeight.toFloat();
+            val from = _viewOverlayContainer.translationY.coerceIn(0f, full);
+            val duration = if (full > 0f) (ANIMATION_DURATION_MS * (1f - from / full)).toLong().coerceAtLeast(120L) else ANIMATION_DURATION_MS;
+            animations.add(ObjectAnimator.ofFloat(_viewBackground, "alpha", _viewBackground.alpha, 0.0f).setDuration(duration));
+            animations.add(ObjectAnimator.ofFloat(_viewOverlayContainer, "translationY", from, full).setDuration(duration));
 
             val animatorSet = AnimatorSet();
             animatorSet.doOnEnd {
@@ -248,6 +252,94 @@ class SlideUpMenuOverlay : RelativeLayout {
             _viewOverlayContainer.translationY = _viewOverlayContainer.measuredHeight.toFloat();
             _container?.visibility = View.GONE;
         }
+    }
+
+    // Glassjay: swipe the sheet down to close it. The drag starts on the sheet when its list is at the top.
+    private var _dragDownX = 0f;
+    private var _dragDownY = 0f;
+    private var _dragStartY = 0f;
+    private var _dragArmed = false;
+    private var _dragging = false;
+    private var _dragVelocity: android.view.VelocityTracker? = null;
+    private val _dragSlop by lazy { android.view.ViewConfiguration.get(context).scaledTouchSlop };
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (!isVisible || !_animated)
+            return super.dispatchTouchEvent(ev);
+
+        when (ev.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                _dragDownX = ev.x;
+                _dragDownY = ev.y;
+                _dragging = false;
+                _dragArmed = ev.y >= _viewOverlayContainer.top + _viewOverlayContainer.translationY && !listCanScrollUp(ev);
+                _dragVelocity?.recycle();
+                _dragVelocity = android.view.VelocityTracker.obtain();
+                _dragVelocity?.addMovement(ev);
+            }
+            android.view.MotionEvent.ACTION_MOVE -> {
+                _dragVelocity?.addMovement(ev);
+                if (!_dragging && _dragArmed) {
+                    val dy = ev.y - _dragDownY;
+                    val dx = Math.abs(ev.x - _dragDownX);
+                    if (dy > _dragSlop && dy > dx * 1.5f) {
+                        _dragging = true;
+                        _dragStartY = ev.y;
+                        val cancel = android.view.MotionEvent.obtain(ev);
+                        cancel.action = android.view.MotionEvent.ACTION_CANCEL;
+                        super.dispatchTouchEvent(cancel);
+                        cancel.recycle();
+                    }
+                }
+                if (_dragging) {
+                    val full = _viewOverlayContainer.height.toFloat().coerceAtLeast(1f);
+                    val offset = (ev.y - _dragStartY).coerceIn(0f, full);
+                    _viewOverlayContainer.translationY = offset;
+                    _viewBackground.alpha = 1f - offset / full;
+                    return true;
+                }
+            }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                if (_dragging) {
+                    _dragging = false;
+                    _dragVelocity?.addMovement(ev);
+                    _dragVelocity?.computeCurrentVelocity(1000);
+                    val speed = _dragVelocity?.yVelocity ?: 0f;
+                    _dragVelocity?.recycle();
+                    _dragVelocity = null;
+
+                    val full = _viewOverlayContainer.height.toFloat().coerceAtLeast(1f);
+                    val offset = _viewOverlayContainer.translationY;
+                    val fling = 900f * resources.displayMetrics.density;
+                    if (ev.actionMasked == android.view.MotionEvent.ACTION_UP && (offset > full * 0.3f || speed > fling)) {
+                        onCancel.emit();
+                        hide();
+                    } else {
+                        val back = AnimatorSet();
+                        back.playTogether(
+                            ObjectAnimator.ofFloat(_viewBackground, "alpha", _viewBackground.alpha, 1f),
+                            ObjectAnimator.ofFloat(_viewOverlayContainer, "translationY", offset, 0f));
+                        back.duration = 220L;
+                        back.interpolator = android.view.animation.OvershootInterpolator(1.1f);
+                        back.start();
+                    }
+                    return true;
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private fun listCanScrollUp(ev: android.view.MotionEvent): Boolean {
+        val scroll = findViewById<View>(R.id.overlay_slide_up_menu_scroll) ?: return false;
+        if (!scroll.canScrollVertically(-1))
+            return false;
+        val loc = IntArray(2);
+        val mine = IntArray(2);
+        scroll.getLocationInWindow(loc);
+        getLocationInWindow(mine);
+        val top = loc[1] - mine[1];
+        return ev.y >= top && ev.y <= top + scroll.height;
     }
 
     companion object {

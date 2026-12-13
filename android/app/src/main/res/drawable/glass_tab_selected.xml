@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Glassjay: the lighter glass capsule behind the selected bottom-bar tab. -->
+<!-- Glassjay: the lighter glass capsule behind the selected bottom-bar tab (a raised bubble: lit top, shaded bottom). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="100dp" />
-            <gradient android:angle="270" android:startColor="#3DFFFFFF" android:endColor="#1FFFFFFF" />
-            <stroke android:width="0.8dp" android:color="#33FFFFFF" />
+            <gradient android:angle="270" android:startColor="#52FFFFFF" android:centerColor="#1FFFFFFF" android:endColor="#14FFFFFF" />
+            <stroke android:width="1dp" android:color="#3DFFFFFF" />
+        </shape>
+    </item>
+    <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="1dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="100dp" />
+            <gradient android:angle="270" android:startColor="#00000000" android:centerColor="#00000000" android:endColor="#2E00000A" />
         </shape>
     </item>
 </layer-list>

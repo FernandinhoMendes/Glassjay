@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glassjay: the small grab handle at the top of a slide-up sheet. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#59FFFFFF" />
+    <corners android:radius="2dp" />
+</shape>

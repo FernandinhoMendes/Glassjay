@@ -226,3 +226,10 @@ android/ is FUTO's Grayjay Android app (tag 422), added as a git subtree. Change
   space behind it and under the pill (GlassAmbient.kt, view_short.xml, view_short_player.xml, ShortView.kt,
   GlassInsets.kt, glass_pill_zone in glass.xml); side buttons sit in a glass capsule (view_short_overlay.xml,
   view_shorts_button.xml).
+- Floating pill looks more 3D: GlassPanel.kt gained glassDepth (top highlight, shaded lower half, inner lit rim,
+  soft shadow rings under it; glass.xml, fragment_overview_bottom_bar.xml), and the selected-tab bubble is lit
+  from above (glass_tab_selected.xml).
+- Subscriptions: the filter chips row is a HorizontalScrollView (view_subscription_bar.xml), which removes the
+  empty gap above "Explore Subscription Groups".
+- Slide-up sheets can be swiped down to close and show a grab handle (SlideUpMenuOverlay.kt,
+  overlay_slide_up_menu.xml, glass_sheet_handle.xml).

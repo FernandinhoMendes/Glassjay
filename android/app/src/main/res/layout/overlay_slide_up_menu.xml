@@ -32,8 +32,15 @@
         android:background="@android:color/transparent"
         android:paddingLeft="15dp"
         android:paddingRight="15dp"
-        android:paddingTop="15dp"
+        android:paddingTop="8dp"
         android:paddingBottom="0dp">
+        <!-- Glassjay: grab handle; the sheet can be swiped down to close. -->
+        <View
+            android:layout_width="38dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/glass_sheet_handle" />
         <LinearLayout
             android:orientation="horizontal"
             android:layout_width="match_parent"
@@ -77,6 +84,7 @@
             android:paddingLeft="4dp"
             android:paddingRight="4dp">
             <ScrollView
+                android:id="@+id/overlay_slide_up_menu_scroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:layout_constraintHeight_max="500dp"

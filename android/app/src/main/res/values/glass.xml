@@ -26,5 +26,6 @@
         <attr name="glassRoundBottom" format="boolean" />
         <attr name="glassTint" format="color" />
         <attr name="glassBlur" format="dimension" />
+        <attr name="glassDepth" format="boolean" />
     </declare-styleable>
 </resources>

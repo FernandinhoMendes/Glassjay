@@ -31,6 +31,19 @@ class GlassPanel @JvmOverloads constructor(
     var roundBottom: Boolean
     var tintColor: Int
     var blurRadius: Float
+    /** Thicker, more 3D glass: a bright top highlight, a shaded belly, a lit bottom lip and a drop shadow. */
+    private val depth: Boolean
+    private val depthPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val lipPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1.6f * resources.displayMetrics.density
+    }
+    private val lip = Path()
+    // A soft shadow under the panel (drawn just outside it; the parent must not clip its children).
+    // Built from a few faint rings instead of a blur or an elevation shadow: both of those crashed the emulator's GPU.
+    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val shadowRect = RectF()
 
     private val density = resources.displayMetrics.density
     private val clip = Path()
@@ -62,6 +75,7 @@ class GlassPanel @JvmOverloads constructor(
         roundBottom = a.getBoolean(R.styleable.GlassPanel_glassRoundBottom, true)
         tintColor = a.getColor(R.styleable.GlassPanel_glassTint, context.getColor(R.color.glass_tint))
         blurRadius = a.getDimension(R.styleable.GlassPanel_glassBlur, 28f * density)
+        depth = a.getBoolean(R.styleable.GlassPanel_glassDepth, false)
         a.recycle()
         setWillNotDraw(false)
         if (!canBlur) tintColor = Color.argb(maxOf(Color.alpha(tintColor), 0xE6), Color.red(tintColor), Color.green(tintColor), Color.blue(tintColor))
@@ -100,6 +114,22 @@ class GlassPanel @JvmOverloads constructor(
         edgeGlowPaint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(),
             intArrayOf(Color.argb(40, 255, 255, 255), Color.TRANSPARENT, Color.argb(22, 255, 255, 255)),
             floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
+        if (depth) {
+            // Bright at the very top, clear in the middle, shaded towards the bottom: a rounded slab of glass.
+            // Two plain two-colour gradients: one four-stop gradient here crashed the emulator's GPU.
+            depthPaint.shader = LinearGradient(0f, 0f, 0f, h * 0.42f,
+                Color.argb(66, 255, 255, 255), Color.argb(0, 255, 255, 255), Shader.TileMode.CLAMP)
+            shadePaint.shader = LinearGradient(0f, h * 0.5f, 0f, h.toFloat(),
+                Color.argb(0, 0, 0, 10), Color.argb(70, 0, 0, 10), Shader.TileMode.CLAMP)
+            // A second rim just inside the first: strong light on top, a thin lit lip at the bottom.
+            val li = strokePaint.strokeWidth + lipPaint.strokeWidth / 2f
+            val lr = (r - li).coerceAtLeast(0f)
+            lip.reset()
+            lip.addRoundRect(RectF(li, li, w - li, h - li), lr, lr, Path.Direction.CW)
+            lipPaint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(),
+                intArrayOf(Color.argb(120, 255, 255, 255), Color.TRANSPARENT, Color.TRANSPARENT, Color.argb(56, 255, 255, 255)),
+                floatArrayOf(0f, 0.28f, 0.8f, 1f), Shader.TileMode.CLAMP)
+        }
     }
 
     /**
@@ -160,6 +190,18 @@ class GlassPanel @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
+        if (depth) {
+            // Rings just outside the edge, fading outwards and sitting a little lower than the panel.
+            val step = 1.5f * density
+            shadowPaint.strokeWidth = step
+            for (i in 0 until 7) {
+                val out = step * (i + 0.5f)
+                val drop = 0.5f * density * (i + 1)
+                shadowPaint.color = Color.argb(46 - i * 6, 0, 0, 8)
+                shadowRect.set(-out, -out + drop, width + out, height + out + drop)
+                canvas.drawRoundRect(shadowRect, cornerRadius + out, cornerRadius + out, shadowPaint)
+            }
+        }
         canvas.save()
         canvas.clipPath(clip)
         val n = node
@@ -167,6 +209,11 @@ class GlassPanel @JvmOverloads constructor(
         canvas.drawRect(rect, tintPaint)
         canvas.drawRect(rect, sheenPaint)
         canvas.drawPath(clip, edgeGlowPaint)
+        if (depth) {
+            canvas.drawRect(0f, 0f, rect.right, rect.bottom * 0.42f, depthPaint)
+            canvas.drawRect(0f, rect.bottom * 0.5f, rect.right, rect.bottom, shadePaint)
+            canvas.drawPath(lip, lipPaint)
+        }
         canvas.restore()
         canvas.drawPath(outline, strokePaint)
     }
