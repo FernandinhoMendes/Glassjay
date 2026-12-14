@@ -119,6 +119,10 @@ Grayjay is made by FUTO Holdings, Inc. Payment-related features are unchanged.
 - Update dialog explains what the in-app update needs (internet, free space, time) and does, step by step; first-update and later-update versions (Program.cs GlassUpdateDetails), translated. Dialog descriptions keep line breaks.
 - Page scrolling: every ScrollContainer (Home and the other main pages) uses the spring wheel scrolling from Settings. The engine's own wheel scrolling dropped a frame per notch (54 fps -> steady 60 fps measured on Home).
 - Video cards load the smallest thumbnail that is still sharp (getCardThumbnail, >= 360 quality) instead of the largest (up to 2560x1440), so decoding new thumbnails while scrolling doesn't drop frames.
+- Settings search: a search box above the group list that hides settings that don't match; matching ignores case and accents and allows partial words and typos (glass/settingsSearch.ts, pages/Settings).
+- Player: the time under the pointer when hovering the seek bar (PlayerControlsView); mouse wheel changes the volume, anywhere over the video in fullscreen and over the volume control otherwise (VideoPlayerView); "Picture-in-picture" in the player menu (VideoPlayerView handle, VideoDetailView).
+- "Autoplay next video" setting: when a video ends with nothing queued, the first recommended video not played recently starts (glass/autoplay.ts, VideoDetailView).
+- "Hide recommendations on Home" and "Start page" settings (glass/settings.ts, GlassAppearance, pages/Home, GlassNav).
 - Channel header closer to YouTube's: bigger avatar and name, one line of description ending in "...more" (opens the About tab), Subscribe first with the ⋯ menu after it (pages/Channel, glass.css).
 - Pop-up menus have a denser glass fill, so their text stays readable over bright thumbnails (glass.css).
 - Sync page: the "Please enable sync to use this feature" prompt is a glass card like the pairing card (g-sync-enable in pages/Sync and glass.css).

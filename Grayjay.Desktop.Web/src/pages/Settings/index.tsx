@@ -1,4 +1,4 @@
-import { For, type Component, createResource, createSignal, createEffect, JSX, onCleanup, Show, createMemo } from 'solid-js';
+import { For, type Component, createResource, createSignal, createEffect, JSX, onCleanup, Show, createMemo, on, untrack } from 'solid-js';
 import styles from './index.module.css';
 import { SourcesBackend } from '../../backend/SourcesBackend';
 import { Backend } from '../../backend/Backend';
@@ -19,6 +19,8 @@ import { createResourceDefault } from '../../utility';
 import { ISettingsFieldGroup } from '../../backend/models/settings/fields/SettingsFieldGroup';
 import Toggle from '../../components/basics/inputs/Toggle';
 import GlassAppearance from '../../glass/GlassAppearance';
+import { filterSettings } from '../../glass/settingsSearch';
+import { glass } from '../../glass/settings';
 const GLASS_GROUP = '__glass_appearance';
 
 
@@ -84,6 +86,26 @@ const SettingsPage: Component<SettingsPageProps> = (props) => {
         }
     });
 
+    // Glass build: settings search. Typing shows every group ("All") and hides the rows that don't match.
+    let settingsRoot: HTMLDivElement | undefined;
+    const [search$, setSearch] = createSignal('');
+    const [searchMatches$, setSearchMatches] = createSignal(-1);
+    // Typing switches to "All"; picking a group on the left ends the search.
+    createEffect(on(search$, (q) => { if (q.trim() && untrack(filterGroup$)) setFilterGroup(undefined); }, { defer: true }));
+    createEffect(on(filterGroup$, (g) => { if (g && untrack(search$)) setSearch(''); }, { defer: true }));
+    createEffect(() => {
+        const q = search$();
+        // Re-run when what is listed changes; wait a moment so the rows (and their translation) are on screen.
+        filterGroup$(); showAdvanced$(); settings$(); glass.language;
+        const timer = window.setTimeout(() => {
+            if (!settingsRoot) return;
+            const result = filterSettings(settingsRoot, q);
+            setSearchMatches(q.trim() ? result.matches : -1);
+            if (q.trim()) (result.best ?? settingsRoot).scrollIntoView({ block: 'nearest' });
+        }, 40);
+        onCleanup(() => window.clearTimeout(timer));
+    });
+
     function findAdvancedField(fields: ISettingsField[]): ISettingsField | undefined {
         if(!fields)
             return undefined;
@@ -107,6 +129,14 @@ const SettingsPage: Component<SettingsPageProps> = (props) => {
     <div class={styles.container} style="height: calc(100% - 20px); overflow-y: hidden;">
       <div class={styles.settingsMenu} style={props.settingsMenuStyle}>
           <h1 style="flex-shrink: 0">Settings</h1>
+          {/* Glass build: search across every setting; typing doesn't have to be exact (glass/settingsSearch.ts). */}
+          <div class="g-set-search">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            <input type="text" placeholder="Search settings" spellcheck={false} value={search$()}
+              onInput={(e) => setSearch(e.currentTarget.value)}
+              onKeyDown={(e) => { if (e.key === 'Escape' && search$()) { e.stopPropagation(); setSearch(''); } }} />
+            <Show when={search$()}><button title="Clear search" onClick={() => setSearch('')}>✕</button></Show>
+          </div>
             <ScrollContainer wrapperStyle={{"padding-right": "4px"}}>
               <div classList={{[styles.settingsMenuItem]: true, [styles.active]: !filterGroup$()}} onClick={()=>setFilterGroup(undefined)} use:focusable={{
                 onPress: () => setFilterGroup(undefined),
@@ -169,7 +199,10 @@ const SettingsPage: Component<SettingsPageProps> = (props) => {
               </Show>
             </div>
       </div>
-      <div class={styles.settingsContainer} style={props.settingsContainerStyle}>
+      <div class={styles.settingsContainer} style={props.settingsContainerStyle} ref={settingsRoot}>
+        <Show when={search$().trim() && searchMatches$() === 0}>
+          <div class="g-set-search-empty">No settings match</div>
+        </Show>
         <ScrollContainer>
           <Show when={filterGroup$() === GLASS_GROUP} fallback={<>
             <Show when={!filterGroup$()}><GlassAppearance /></Show>

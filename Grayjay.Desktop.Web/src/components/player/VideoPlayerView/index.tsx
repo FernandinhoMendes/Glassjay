@@ -126,6 +126,9 @@ export type VideoPlayerViewHandle = {
     setVolume?: (v: number) => void;
     /** Seconds left in the current video, if known. */
     getRemaining?: () => number | undefined;
+    /** Glass build: picture-in-picture. Resolves false when it can't be used (casting, audio only). */
+    togglePip?: () => Promise<boolean>;
+    isPip?: () => boolean;
 };
 
 function absoluteUrl(relativeUrl: string): string {
@@ -1626,6 +1629,15 @@ const VideoPlayerView: Component<VideoProps> = (props) => {
                 if (!videoElement) return undefined;
                 const d = videoElement.duration, t = videoElement.currentTime;
                 return Number.isFinite(d) && d > 0 && Number.isFinite(t) ? Math.max(0, d - t) : undefined;
+            },
+            // Glass build: picture-in-picture (the engine's own floating video window).
+            isPip: () => !!videoElement && (document as any).pictureInPictureElement === videoElement,
+            togglePip: async () => {
+                const d = document as any;
+                if (d.pictureInPictureElement) { await d.exitPictureInPicture(); return true; }
+                if (!videoElement || isCasting() || isAudioOnly() || !d.pictureInPictureEnabled) return false;
+                await (videoElement as any).requestPictureInPicture();
+                return true;
             }
         });
     });
@@ -1668,6 +1680,19 @@ const VideoPlayerView: Component<VideoProps> = (props) => {
     };
 
     const handleMouseMove = (e: MouseEvent) => {
+        showControls();
+    };
+
+    // Glass build: the mouse wheel changes the volume. Anywhere over the video in fullscreen; over the
+    // volume control otherwise, so the wheel still scrolls the page under a normal-sized player.
+    const handleWheel = (e: WheelEvent) => {
+        if (e.ctrlKey || isCasting() || e.deltaY === 0 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+        const target = e.target as Element | null;
+        if (target?.closest?.('[class*="_menu_"]')) return;
+        if (!isFullscreen() && !target?.closest?.('.g-vol-zone')) return;
+        e.preventDefault();
+        const next = Math.round((volume() + (e.deltaY < 0 ? 0.05 : -0.05)) * 100) / 100;
+        void setVolume(Math.min(1, Math.max(0, next)));
         showControls();
     };
 
@@ -1850,6 +1875,7 @@ const VideoPlayerView: Component<VideoProps> = (props) => {
                 cursor: areControlsVisible() ? undefined : "none"
             }} 
             onMouseMove={handleMouseMove}
+            on:wheel={handleWheel}
             onMouseLeave={hideControls}
             onDblClick={handleDblClick}
             use:focusable={focusableOpts()}>

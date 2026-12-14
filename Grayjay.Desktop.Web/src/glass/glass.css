@@ -3058,3 +3058,33 @@ body:not([data-input-source="pointer"]) .g-pill-item:focus-visible { background:
 .g-firstlang-name { font-size: 16px; font-weight: 600; }
 .g-firstlang-hint { font-size: 13px; opacity: 0.65; }
 .g-firstlang-foot { font-size: 12px; opacity: 0.5; margin-top: 16px; }
+
+/* Settings search (glass/settingsSearch.ts): the box above the group list, and hiding what doesn't match. */
+.g-search-hide { display: none !important; }
+.g-set-search {
+  flex: none; display: flex; align-items: center; gap: 8px; box-sizing: border-box;
+  margin: 0 10px 12px 6px; padding: 0 10px 0 12px; height: 38px; border-radius: 999px;
+  background: rgba(127, 127, 127, 0.16); border: 1px solid rgba(127, 127, 127, 0.28);
+  color: var(--g-text, #fff);
+}
+.g-set-search:focus-within { border-color: rgba(var(--g-accent-rgb, 1, 155, 231), 0.8); }
+.g-set-search svg { flex: none; opacity: 0.7; }
+.g-set-search input {
+  all: unset; flex: 1 1 auto; min-width: 0; width: 100%; font-size: 14px; color: inherit; cursor: text;
+}
+.g-set-search input::placeholder { color: inherit; opacity: 0.55; }
+.g-set-search button {
+  all: unset; flex: none; cursor: pointer; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 11px; opacity: 0.75;
+}
+.g-set-search button:hover { opacity: 1; background: rgba(127, 127, 127, 0.3); }
+.g-set-search-empty { padding: 48px 24px; text-align: center; font-size: 16px; color: var(--g-text-dim, rgba(255,255,255,.7)); }
+
+/* Seek bar: the time under the pointer (PlayerControlsView). Sits between the bar and the preview picture. */
+.g-seek-time {
+  position: absolute; bottom: 96px; transform: translateX(-50%); z-index: 1000; pointer-events: none;
+  padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: #fff; background: rgba(20, 20, 24, 0.72); border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  white-space: nowrap;
+}

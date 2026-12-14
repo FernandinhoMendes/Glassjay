@@ -10,6 +10,10 @@ export type Backdrop = 'thumbnails' | 'video' | 'gradient';
 export type NavStyle = 'sidebar' | 'pill';
 export type ThemeMode = 'system' | 'light' | 'dark' | 'amoled' | 'original';
 export type LayoutMode = 'standard' | 'tv';
+export type StartPage = 'home' | 'subscriptions' | 'playlists' | 'watchLater' | 'history';
+export const START_PAGES: Record<StartPage, string> = {
+  home: '/web/home', subscriptions: '/web/subscriptions', playlists: '/web/playlists', watchLater: '/web/watchLater', history: '/web/history',
+};
 
 /** How much bigger everything is in the TV layout. */
 // CEF zoom LEVEL, not a factor: factor = 1.2^level (0 = 100%, 1.4 = about 129%).
@@ -38,6 +42,12 @@ export interface GlassSettings {
   /** Video page: hide the recommendations list / the comments. */
   hideRecommendations: boolean;
   hideComments: boolean;
+  /** Video page: when a video ends and nothing is queued, play the first recommended one. */
+  autoplayNext: boolean;
+  /** Home: show an empty page instead of the recommended videos. */
+  hideHomeFeed: boolean;
+  /** The page the app opens on. */
+  startPage: StartPage;
   /** First-run language question has been answered. */
   languageAsked: boolean;
 }
@@ -59,6 +69,9 @@ const DEFAULTS: GlassSettings = {
   language: 'en',
   hideRecommendations: false,
   hideComments: false,
+  autoplayNext: false,
+  hideHomeFeed: false,
+  startPage: 'home',
   languageAsked: false,
 };
 
@@ -111,6 +124,9 @@ function sanitize(raw: any): Partial<GlassSettings> {
   if (['en', 'pt-PT', 'es'].includes(raw.language)) out.language = raw.language;
   if (typeof raw.hideRecommendations === 'boolean') out.hideRecommendations = raw.hideRecommendations;
   if (typeof raw.hideComments === 'boolean') out.hideComments = raw.hideComments;
+  if (typeof raw.autoplayNext === 'boolean') out.autoplayNext = raw.autoplayNext;
+  if (typeof raw.hideHomeFeed === 'boolean') out.hideHomeFeed = raw.hideHomeFeed;
+  if (typeof raw.startPage === 'string' && raw.startPage in START_PAGES) out.startPage = raw.startPage;
   if (typeof raw.languageAsked === 'boolean') out.languageAsked = raw.languageAsked;
   return out;
 }
