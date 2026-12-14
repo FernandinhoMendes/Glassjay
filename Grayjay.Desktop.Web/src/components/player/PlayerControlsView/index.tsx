@@ -575,14 +575,18 @@ const PlayerControlsView: Component<PlayerControlsProps> = (props) => {
             <Show when={props.video} keyed>{video =>
                 <SeekThumbnailView url={video.url} positionMs={seekHover()?.positionMs} left={seekHover()?.left ?? 0} />
             }</Show>
+            {/* Glass build: the time under the pointer while hovering the seek bar. */}
+            <Show when={seekHover()}>
+                <div class="g-seek-time g-no-i18n" style={{ left: `${seekHover()!.left}px` }}>{formatDuration(Duration.fromMillis(seekHover()!.positionMs))}</div>
+            </Show>
             <div class={styles.progressBarInteractiveArea} onMouseDown={startScrubbing} onMouseOut={onMouseOut} onMouseUp={stopScrubbing} onMouseMove={onMouseMove} />
 
             <div class={styles.leftButtonContainer} style={props.leftButtonContainerStyle}>
                 <img src={play} class={styles.play} alt="play" style={{display: !props.isPlaying ? "block" : "none" }} onClick={(ev)=>onPlay(ev)} onDblClick={(e) => e.stopPropagation()} />
                 <img src={pause} class={styles.pause} alt="pause" style={{display: props.isPlaying ? "block" : "none" }} onClick={(ev)=>onPause(ev)} onDblClick={(e) => e.stopPropagation()} />
-                <img src={props.volume ? ic_volume : ic_mute} class={styles.volume} alt="volume" onClick={(ev)=> onToggleVolume(ev)} onDblClick={(e) => e.stopPropagation()} />
+                <img src={props.volume ? ic_volume : ic_mute} class={styles.volume + " g-vol-zone"} alt="volume" onClick={(ev)=> onToggleVolume(ev)} onDblClick={(e) => e.stopPropagation()} />
                 <Show when={props.volume !== undefined}>
-                    <div style="position: relative; height: 24px; width: 92px; flex-shrink: 0" onDblClick={(e) => e.stopPropagation()}>
+                    <div class="g-vol-zone" style="position: relative; height: 24px; width: 92px; flex-shrink: 0" onDblClick={(e) => e.stopPropagation()}>
                         <div ref={volumeBar} class={styles.volumeBar} />
                         <div class={styles.volumeBarProgress} style={{ width: `${volumeWidth()}px` }} />
                         <div class={styles.volumeBarHandle} style={{ left: `${volumeWidth()}px` }} />

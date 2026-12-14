@@ -1,6 +1,6 @@
 // "Appearance" section of Settings for the glass skin. Changes apply live.
 import { Component, For, JSX, Show } from 'solid-js';
-import { ACCENTS, Backdrop, LayoutMode, NavStyle, ThemeMode, glass, resetGlass, setGlass } from './settings';
+import { ACCENTS, Backdrop, LayoutMode, NavStyle, StartPage, ThemeMode, glass, resetGlass, setGlass } from './settings';
 import { focusable } from '../focusable'; void focusable;
 import Toggle from '../components/basics/inputs/Toggle';
 import grayjayLogo from '../assets/glassjay.svg';
@@ -131,6 +131,24 @@ const GlassAppearance: Component = () => {
         <Row inline title="Hide comments" description="Removes the comments under the video. The description stays.">
           <div class="ga-toggle-wrap" use:focusable={{ onPress: () => setGlass('hideComments', !glass.hideComments) }}><Toggle value={glass.hideComments} onToggle={(v) => setGlass('hideComments', v)} /></div>
         </Row>
+        <Row inline title="Autoplay next video" description="When a video ends and nothing is queued, plays the first recommended video.">
+          <div class="ga-toggle-wrap" use:focusable={{ onPress: () => setGlass('autoplayNext', !glass.autoplayNext) }}><Toggle value={glass.autoplayNext} onToggle={(v) => setGlass('autoplayNext', v)} /></div>
+        </Row>
+      </div>
+
+      <div class="ga-label ga-label-out">Home and start</div>
+      <div class="ga-card">
+        <Row inline title="Hide recommendations on Home" description="Home stays empty instead of showing recommended videos. Search and your other pages work as usual.">
+          <div class="ga-toggle-wrap" use:focusable={{ onPress: () => setGlass('hideHomeFeed', !glass.hideHomeFeed) }}><Toggle value={glass.hideHomeFeed} onToggle={(v) => setGlass('hideHomeFeed', v)} /></div>
+        </Row>
+        <Row title="Start page" description="The page Glassjay opens on." />
+        <Segmented<StartPage> value={glass.startPage} onChange={(v) => setGlass('startPage', v)} options={[
+          { value: 'home', label: 'Home' },
+          { value: 'subscriptions', label: 'Subscriptions' },
+          { value: 'playlists', label: 'Playlists' },
+          { value: 'watchLater', label: 'Watch Later' },
+          { value: 'history', label: 'History' },
+        ]} />
       </div>
 
       <div class="ga-label ga-label-out">Language</div>

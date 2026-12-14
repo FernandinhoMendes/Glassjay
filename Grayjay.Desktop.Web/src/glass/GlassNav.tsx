@@ -2,7 +2,7 @@
 // "Navigation" appearance setting is "Floating pill"; the sidebar hides then.
 import { Component, For, Show, createMemo, createSignal, createEffect, on, onMount, onCleanup } from 'solid-js';
 import { useLocation, useNavigate } from '@solidjs/router';
-import { glass } from './settings';
+import { START_PAGES, glass, glassLoaded } from './settings';
 import { useVideo, VideoState } from '../contexts/VideoProvider';
 import UIOverlay from '../state/UIOverlay';
 import { focusable } from '../focusable'; void focusable;
@@ -30,7 +30,8 @@ const ITEMS: Item[] = [
   { name: 'History', icon: history, path: '/web/history' },
   { name: 'Sources', icon: sources, path: '/web/sources' },
 ];
-const SETTINGS: Item = { name: 'Settings', icon: settings, action: () => UIOverlay.overlaySettings() };
+let startPageDone = false;
+const SETTINGS: Item ={ name: 'Settings', icon: settings, action: () => UIOverlay.overlaySettings() };
 
 const GlassNav: Component = () => {
   const location = useLocation();
@@ -64,6 +65,13 @@ const GlassNav: Component = () => {
     onCleanup(() => { rcObs.disconnect(); ovObs?.disconnect(); });
   });
   const selected = (it: Item) => !!it.path && (it.match ?? [it.path]).includes(location.pathname);
+
+  // Start page (Settings → Appearance): once per launch, if the app is still on Home when the saved setting arrives.
+  createEffect(() => {
+    if (startPageDone || !glassLoaded()) return;
+    startPageDone = true;
+    if (glass.startPage !== 'home' && ITEMS[0].match!.includes(location.pathname)) navigate(START_PAGES[glass.startPage], { replace: true });
+  });
 
   // Gliding highlight: one glass capsule behind the items that slides to the current one.
   let navRef: HTMLElement | undefined;

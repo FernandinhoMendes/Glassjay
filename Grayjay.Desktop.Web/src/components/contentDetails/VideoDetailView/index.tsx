@@ -34,6 +34,8 @@ import { friendlyAudioName, sortAudioByQuality, splitAudioTracks, languageName }
 import AmbientGlow from "../../../glass/Ambient";
 import { friendlyVideoName } from "../../../glass/videoCodec";
 import { glass, setGlass } from "../../../glass/settings";
+import { pickAutoplay } from "../../../glass/autoplay";
+import iconPip from "../../../glass/icon_pip.svg";
 import { cancelSleep, setSleepPlayer, sleepLabel, sleepState$, startSleepEndOfVideo, startSleepMinutes } from "../../../glass/sleepTimer";
 import SettingsMenu, { Menu, MenuItem, IMenuItemGroup, IMenuItemOption, MenuItemButton, IMenuFilter } from "../../menus/Overlays/SettingsMenu";
 import ExceptionModel from "../../../backend/exceptions/ExceptionModel";
@@ -207,7 +209,7 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
             return undefined;
         }
     });
-    const [recomPager$] = createResource<Pager<IPlatformContent>>(() => glass.hideRecommendations ? undefined : videoLoaded$(), async (videoLoaded: any) => {
+    const [recomPager$] = createResource<Pager<IPlatformContent>>(() => glass.hideRecommendations && !glass.autoplayNext ? undefined : videoLoaded$(), async (videoLoaded: any) => {
         if(!videoLoaded)
             return undefined;
         const result =  await DetailsBackend.recommendationsPager(videoLoaded.url);
@@ -468,6 +470,13 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
         if (currentVideo) {
             await WatchLaterBackend.remove(currentVideo.url);
             await video?.actions?.refetchWatchLater();
+        }
+
+        // Glass build: autoplay the next recommended video when nothing is queued (glass/autoplay.ts).
+        // Only if the same video is still open: the user may have moved on while the lines above ran.
+        if (nextIndex === undefined && glass.autoplayNext && videoLoaded$()?.url === currentVideo?.url) {
+            const next = pickAutoplay(currentVideo?.url, recomPager$()?.data as any[]);
+            if (next) video?.actions.openVideo(next as any);
         }
     };
 
@@ -1578,7 +1587,13 @@ const VideoDetailView: Component<VideoDetailsProps> = (props) => {
                             } } as IMenuItemOption
                         ]
                     }
-                } as MenuItem
+                } as MenuItem,
+                // Glass build: picture-in-picture (the video floats over other windows).
+                new MenuItemButton("Picture-in-picture", iconPip, undefined, async () => {
+                    const failed = () => UIOverlay.toast("Picture-in-picture isn't available for this video");
+                    try { if (!(await videoPlayerViewHandle$()?.togglePip?.())) failed(); }
+                    catch (e) { console.warn("Picture-in-picture failed", e); failed(); }
+                })
             ]
         } as Menu;
     });

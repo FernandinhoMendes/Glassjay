@@ -17,6 +17,7 @@ import EmptyContentView from '../../components/EmptyContentView';
 import { focusable } from '../../focusable'; void focusable;
 import LiveChatWindow from '../../components/LiveChatWindow';
 import UIOverlay from '../../state/UIOverlay';
+import { glass, setGlass } from '../../glass/settings';
 
 const HomePage: Component = () => {
   const homePager = StateGlobal.home$;
@@ -54,7 +55,17 @@ const HomePage: Component = () => {
             }}
           />
         } />
-        <Show when={homePager.state == 'ready'}>
+        {/* Glass build: Settings → Appearance → "Hide recommendations on Home" leaves Home empty. */}
+        <Show when={glass.hideHomeFeed}>
+          <EmptyContentView icon={iconHome} title='Home recommendations are hidden' description='Search, or open your subscriptions. You can turn them back on in Settings → Appearance.' actions={[
+            {
+              icon: iconHome,
+              title: "Show recommendations",
+              action: ()=>setGlass('hideHomeFeed', false)
+            }
+          ]} />
+        </Show>
+        <Show when={!glass.hideHomeFeed && homePager.state == 'ready'}>
           <Show when={homePager() && homePager()!.data.length > 0}>
             <ScrollContainer ref={scrollContainerRef}>
               <ContentGrid pager={homePager()} outerContainerRef={scrollContainerRef} openChannelButton={true} />
