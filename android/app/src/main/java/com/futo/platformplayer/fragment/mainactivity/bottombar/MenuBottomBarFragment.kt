@@ -323,6 +323,42 @@ class MenuBottomBarFragment : MainActivityFragment() {
                 _layoutBottomBarButtons.addView(menuButton)
                 _bottomButtons.add(menuButton)
             }
+
+            if (!_gliderHooked) {
+                _gliderHooked = true;
+                _layoutBottomBarButtons.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> post { moveGlider(false) } }
+            }
+        }
+
+        // Glassjay: one bubble that slides to the selected tab, instead of each tab drawing its own.
+        private var _gliderHooked = false;
+        private var _gliderTarget = Float.NaN;
+        private fun moveGlider(animate: Boolean) {
+            val glider = findViewById<View>(R.id.bottom_bar_glider) ?: return;
+            val active = _bottomButtons.firstOrNull { it.isActiveTab };
+            if (active == null || active.width == 0) {
+                _gliderTarget = Float.NaN;
+                glider.animate().alpha(0f).setDuration(150).start();
+                return;
+            }
+            val inset = resources.displayMetrics.density;
+            val width = (active.width - 2 * inset).toInt();
+            if (glider.layoutParams.width != width) {
+                glider.layoutParams = glider.layoutParams.apply { this.width = width };
+            }
+            val target = active.left + inset;
+            if (target == _gliderTarget && glider.alpha == 1f)
+                return;
+            val wasHidden = _gliderTarget.isNaN();
+            _gliderTarget = target;
+            glider.animate().cancel();
+            if (!animate || wasHidden) {
+                glider.translationX = target;
+                glider.animate().alpha(1f).setDuration(180).start();
+            } else {
+                glider.animate().translationX(target).alpha(1f).setDuration(380)
+                    .setInterpolator(android.view.animation.OvershootInterpolator(1.3f)).start();
+            }
         }
 
         private fun updateMoreButtons(buttons: MutableList<ButtonDefinition>) {
@@ -387,6 +423,7 @@ class MenuBottomBarFragment : MainActivityFragment() {
         private fun updateMenuIcons() {
             for(button in _bottomButtons.toList())
                 button.updateActive(_fragment);
+            moveGlider(true);
             for(button in _moreButtons.toList())
                 button.updateActive(_fragment, true);
         }
@@ -570,6 +607,9 @@ class MenuBottomBarFragment : MainActivityFragment() {
             }
 
             private var _isBottomTab = false;
+            private var _activeKnown = false;
+            var isActiveTab = false
+                private set;
             private var _root: LinearLayout? = null;
 
             /** Glassjay: the selected bottom tab sits in a lighter glass capsule, tinted with the accent. */
@@ -578,8 +618,24 @@ class MenuBottomBarFragment : MainActivityFragment() {
                     this.alpha = if (isActive) 1f else 0.5f;
                     return;
                 }
-                this.alpha = if (isActive) 1f else 0.62f;
-                _root?.setBackgroundResource(if (isActive) R.drawable.glass_tab_selected else 0);
+                val changed = _activeKnown && isActive != isActiveTab;
+                _activeKnown = true;
+                isActiveTab = isActive;
+                val alpha = if (isActive) 1f else 0.62f;
+                if (changed) {
+                    this.animate().alpha(alpha).setDuration(220).start();
+                    if (isActive) {
+                        // The icon pops as its tab is picked.
+                        _buttonImage.animate().cancel();
+                        _buttonImage.scaleX = 0.72f;
+                        _buttonImage.scaleY = 0.72f;
+                        _buttonImage.animate().scaleX(1f).scaleY(1f).setDuration(340)
+                            .setInterpolator(android.view.animation.OvershootInterpolator(2.6f)).start();
+                    }
+                } else if (!changed) {
+                    this.animate().cancel();
+                    this.alpha = alpha;
+                }
                 val color = context.getColor(if (isActive) R.color.glass_accent_light else R.color.glass_tab_text);
                 _buttonImage.imageTintList = if (isActive) android.content.res.ColorStateList.valueOf(color) else null;
                 _textButton.setTextColor(color);

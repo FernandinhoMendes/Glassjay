@@ -233,3 +233,6 @@ android/ is FUTO's Grayjay Android app (tag 422), added as a git subtree. Change
   empty gap above "Explore Subscription Groups".
 - Slide-up sheets can be swiped down to close and show a grab handle (SlideUpMenuOverlay.kt,
   overlay_slide_up_menu.xml, glass_sheet_handle.xml).
+- Floating pill tabs: one selected-tab bubble slides between tabs and the picked icon pops
+  (MenuBottomBarFragment.kt, bottom_bar_glider in fragment_overview_bottom_bar.xml); tab labels get side
+  padding so long ones stay inside the bubble (view_bottom_menu_button.xml).
