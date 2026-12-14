@@ -17,7 +17,8 @@ param(
   [switch]$SkipBuild,
   [int]$Patch = 1,   # Glassjay's own fixes on top of one official version: 1.<official>.<patch>
   [string]$MinGit,
-  [string]$Iscc
+  [string]$Iscc,
+  [string]$Branch = 'main'   # branch whose commits become the update patch (its desktop files must match the checkout)
 )
 
 $ErrorActionPreference = 'Continue'
@@ -49,6 +50,12 @@ if ((subst | Select-String ([regex]::Escape($Repo.Substring(0,2)) + '\\:'))) { D
 
 Step "Checking the source"
 if ((& $GitExe -c safe.directory=* -C $Repo rev-parse --abbrev-ref HEAD).Trim() -ne 'main') { Die "Source is not on branch 'main'." }
+if ($Branch -ne 'main') {
+  # The app is built from the checkout, the patch from $Branch: both must have the same desktop files.
+  & $GitExe -c safe.directory=* -C $Repo diff --quiet $Branch HEAD -- . ':(exclude)android' ':(exclude)MODIFIED.md' ':(exclude)Glassjay.Build' ':(exclude).gitmodules'
+  if ($LASTEXITCODE -ne 0) { Die "Branch '$Branch' and the checkout differ outside android/." }
+  Write-Host "    update patch from branch '$Branch'"
+}
 if (& $GitExe -c safe.directory=* -C $Repo status --porcelain --untracked-files=no) { Write-Host "    note: uncommitted edits are not in the update patch" -ForegroundColor Yellow }
 $base = [int]((& $GitExe -c safe.directory=* -C $Repo show 'glass-base:Grayjay.ClientServer/AppVersion.json' | Out-String | ConvertFrom-Json).Version)
 Write-Host "    based on official Grayjay v$base"
@@ -56,7 +63,7 @@ Write-Host "    based on official Grayjay v$base"
 Step "Exporting the glass changes"
 New-Item -ItemType Directory -Force $Upd | Out-Null
 # Raw bytes straight from git (PowerShell pipes would re-encode the binary parts).
-$psi = New-Object System.Diagnostics.ProcessStartInfo $GitExe, "-c safe.directory=* -c core.autocrlf=false -C `"$Repo`" format-patch --binary --no-signature --stdout glass-base..main"
+$psi = New-Object System.Diagnostics.ProcessStartInfo $GitExe, "-c safe.directory=* -c core.autocrlf=false -C `"$Repo`" format-patch --binary --no-signature --stdout glass-base..$Branch"
 $psi.RedirectStandardOutput = $true; $psi.UseShellExecute = $false
 $p = [System.Diagnostics.Process]::Start($psi); $fs = [IO.File]::Create((Join-Path $Upd 'glass.patch')); $p.StandardOutput.BaseStream.CopyTo($fs); $fs.Close(); $p.WaitForExit()
 if ($p.ExitCode -ne 0) { Die "format-patch failed" }
